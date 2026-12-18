@@ -1,7 +1,5 @@
 # Reza
 
-> **Experimental:** the sound, parameters and kit format may change between versions, without migration. Keep the version you used for projects you care about.
-
 A drum synthesizer for macOS, as a **VST3** and **Audio Unit** instrument, built around **musicality** and **easy mixing**. It has no internal sequencer: play it from your DAW or from [Trado](https://github.com/valongo-audio/trado-casal).
 
 - **16 independent voices** (`Bank A` + `Bank B`) with a General MIDI default map, choke on the hats and an optional Synth + Sample Layer (WAV / AIFF).
@@ -11,11 +9,11 @@ A drum synthesizer for macOS, as a **VST3** and **Audio Unit** instrument, built
 
 ## Status
 
-Reza is **Experimental** (see the note at the top). Builds are Universal (`x86_64` + `arm64`), macOS 10.15 or later, JUCE 8 + CMake. Main target hosts: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12.
+Reza is in **Open Public Beta**, like Trado and Casal. Builds are Universal (`x86_64` + `arm64`), macOS 10.15 or later, JUCE 8 + CMake. Main target hosts: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12.
 
 ## Install
 
-Reza comes in the signed and notarized [Trado & Casal installer for macOS](https://github.com/valongo-audio/trado-casal/releases), from version `v1.0.0-beta.7`. Leave **Reza (Experimental) — VST3** and **— Audio Unit** checked; both also install the factory kits and voices. You can untick Trado, Casal and Pazo if you only want Reza.
+Reza comes in the signed and notarized [Trado & Casal installer for macOS](https://github.com/valongo-audio/trado-casal/releases), from version `v1.0.0-beta.7`. Leave Reza's **VST3** and **Audio Unit** components checked; both also install the factory kits and voices. You can untick Trado, Casal and Pazo if you only want Reza.
 
 - [Reza on valongoaudio.com](https://valongoaudio.com/reza/)
 - [Online user guide](https://valongoaudio.com/docs/reza/)
