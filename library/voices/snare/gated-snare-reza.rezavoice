@@ -1,4 +1,4 @@
-<REZA_VOICE version="6" name="Gated Snare Reza">
+<REZA_VOICE version="1" name="Gated Snare Reza">
   <SYNTH model="4" tune="0" decay="30" tone="35" punch="50" drive="0" filter="0" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="1"/>
   <GEAR humanize="12" gear_pitch_depth="100" gear_pitch_time="100" gear_body_noise="-10" gear_vel_curve="0"/>
   <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="0" sculpt_filt_cutoff="1200" sculpt_filt_env="0" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400"/>

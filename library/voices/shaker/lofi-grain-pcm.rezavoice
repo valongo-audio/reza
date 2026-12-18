@@ -1,4 +1,4 @@
-<REZA_VOICE version="6" name="Lofi Grain PCM">
+<REZA_VOICE version="1" name="Lofi Grain PCM">
   <SYNTH model="2" tune="-2" decay="34" tone="50" punch="50" drive="0" filter="0" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0"/>
   <GEAR humanize="35" gear_pitch_depth="100" gear_pitch_time="100" gear_body_noise="0" gear_vel_curve="0"/>
   <SCULPT sculpt_color_mode="3" sculpt_color_amt="42" sculpt_filt_mode="1" sculpt_filt_cutoff="4500" sculpt_filt_env="20" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400"/>

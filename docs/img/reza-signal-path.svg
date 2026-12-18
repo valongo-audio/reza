@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-label="Reza signal path: each voice goes through its channel strip, then to Main or to a direct output; the room send returns into the Main sum before the Drum Buss">
+  <defs>
+    <linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b1b21"/><stop offset="100%" stop-color="#15151a"/></linearGradient>
+    <linearGradient id="glows" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f2704e" stop-opacity="0.92"/><stop offset="100%" stop-color="#f79a62" stop-opacity="0.95"/></linearGradient>
+    <clipPath id="clips"><rect x="0" y="0" width="236" height="114" rx="8"/></clipPath>
+    <marker id="aAccs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f2704e"/></marker>
+    <marker id="aSofts" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8e8e9c"/></marker>
+  </defs>
+  <rect width="760" height="276" rx="10" fill="url(#bgs)"/>
+  <text x="60" y="26" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em">VOICE</text>
+  <text x="212" y="26" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em">CHANNEL STRIP</text>
+  <text x="372" y="26" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em">MAIN</text>
+  <text x="536" y="26" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em">DRUM BUSS</text>
+  <g transform="translate(16, 36)">
+    <rect width="88" height="84" rx="8" fill="#222229" stroke="#f2704e" stroke-opacity="0.6" stroke-width="1.25"/>
+    <text x="14" y="24" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Voice</text>
+    <text x="14" y="43" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Engine</text>
+    <text x="14" y="58" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">+ Drive</text>
+  </g>
+  <g transform="translate(128, 36)">
+    <rect width="168" height="84" rx="8" fill="#222229" stroke="#383844" stroke-opacity="1" stroke-width="1.25"/>
+    <text x="14" y="24" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Channel strip</text>
+    <text x="14" y="43" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Filter · EQ · Comp</text>
+    <text x="14" y="58" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">VOL · Mute/Solo · Pan</text>
+  </g>
+  <g transform="translate(328, 36)">
+    <rect width="88" height="84" rx="8" fill="#222229" stroke="#383844" stroke-opacity="1" stroke-width="1.25"/>
+    <text x="14" y="24" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Main sum</text>
+  </g>
+  <g transform="translate(448, 36)">
+    <rect width="176" height="84" rx="8" fill="#222229" stroke="#383844" stroke-opacity="1" stroke-width="1.25"/>
+    <text x="14" y="24" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Drum Buss</text>
+    <text x="14" y="43" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Glue · Drive · Trans</text>
+    <text x="14" y="58" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Boom · Tilt · Mix</text>
+    <text x="14" y="73" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Output · Clip</text>
+  </g>
+  <g transform="translate(656, 46)">
+    <rect width="88" height="64" rx="8" fill="#222229" stroke="#383844" stroke-opacity="1" stroke-width="1.25"/>
+    <text x="14" y="24" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Main</text>
+    <text x="14" y="43" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Channels 1–2</text>
+  </g>
+  <line x1="104" y1="78" x2="124" y2="78" stroke="#f2704e" stroke-width="2" marker-end="url(#aAccs)"/>
+  <line x1="296" y1="78" x2="324" y2="78" stroke="#f2704e" stroke-width="2" marker-end="url(#aAccs)"/>
+  <line x1="416" y1="78" x2="444" y2="78" stroke="#f2704e" stroke-width="2" marker-end="url(#aAccs)"/>
+  <line x1="624" y1="78" x2="652" y2="78" stroke="#8e8e9c" stroke-width="2" marker-end="url(#aSofts)"/>
+  <text x="310" y="70" text-anchor="middle" fill="#d5d1c8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600">MAIN</text>
+  <path d="M 250 122 V 190 H 324" fill="none" stroke="#f2704e" stroke-width="2" stroke-linejoin="round" marker-end="url(#aAccs)"/>
+  <text x="262" y="183" text-anchor="start" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">ROOM send</text>
+  <g transform="translate(328, 166)">
+    <rect width="88" height="48" rx="8" fill="#222229" stroke="#383844" stroke-width="1.25"/>
+    <text x="14" y="22" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="650">Space</text>
+    <text x="14" y="38" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">room reverb</text>
+  </g>
+  <path d="M 372 164 V 124" fill="none" stroke="#f2704e" stroke-width="2" stroke-linejoin="round" marker-end="url(#aAccs)"/>
+  <text x="384" y="148" text-anchor="start" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">return</text>
+  <path d="M 160 122 V 246 H 650" fill="none" stroke="#8e8e9c" stroke-width="2" stroke-linejoin="round" marker-end="url(#aSofts)"/>
+  <g transform="translate(656, 222)">
+    <rect width="88" height="40" rx="8" fill="#1e1e25" stroke="#32323d" stroke-width="1.2"/>
+    <text x="44" y="18" text-anchor="middle" fill="#d5d1c8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" letter-spacing="0.04em">DIRECT OUTS</text>
+    <text x="44" y="31" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">D1–D16</text>
+  </g>
+  <text x="172" y="238" text-anchor="start" fill="#d5d1c8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600">OUT = D1–D16</text>
+  <text x="172" y="264" text-anchor="start" fill="#8e8e9c" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">no room, no Drum Buss</text>
+</svg>

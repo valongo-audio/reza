@@ -90,7 +90,7 @@ inline std::filesystem::path resolveLiveDirectory (const std::filesystem::path& 
     return {};
 }
 
-// Instance state tracked for monotonic editRev bumps: everything serialized in <REZA version="17">.
+// Instance state tracked for monotonic editRev bumps: everything serialized in <REZA version="1">.
 struct TrackedState
 {
     KitSnapshot snapshot = KitSnapshot::makeDefault();

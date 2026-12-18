@@ -34,12 +34,15 @@ build-universal:
 		echo "universal: $$b"; \
 	done
 
-test: configure
-	cmake --build $(BUILD_DIR) --target reza_tests
+# TEST_BUILD_DIR reuses another configured build, so CI does not compile JUCE twice: make test TEST_BUILD_DIR=build-universal.
+TEST_BUILD_DIR ?= $(BUILD_DIR)
+
+test: $(if $(filter $(BUILD_DIR),$(TEST_BUILD_DIR)),configure)
+	cmake --build $(TEST_BUILD_DIR) --target reza_tests
 ifeq ($(strip $(T)),)
-	ctest --test-dir $(BUILD_DIR) --output-on-failure -V
+	ctest --test-dir $(TEST_BUILD_DIR) --output-on-failure -V
 else
-	cd $(BUILD_DIR) && ./reza_tests $(T)
+	cd $(TEST_BUILD_DIR) && ./reza_tests $(T)
 endif
 
 # Skips the tests prefixed slow_ (over ~2 s each); for the inner loop of a step, not to close it.

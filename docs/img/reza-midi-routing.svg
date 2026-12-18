@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 184" width="760" height="184" role="img" aria-label="Reza MIDI routing: Trado, a piano roll or a keyboard sends MIDI notes to Reza, which produces Main plus 16 direct audio outputs">
+  <defs>
+    <linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b1b21"/><stop offset="100%" stop-color="#15151a"/></linearGradient>
+    <linearGradient id="glowr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f2704e" stop-opacity="0.92"/><stop offset="100%" stop-color="#f79a62" stop-opacity="0.95"/></linearGradient>
+    <clipPath id="clipr"><rect x="0" y="0" width="236" height="114" rx="8"/></clipPath>
+    <marker id="aAccr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f2704e"/></marker>
+    <marker id="aSoftr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8e8e9c"/></marker>
+  </defs>
+  <rect width="760" height="184" rx="10" fill="url(#bgr)"/>
+  <text x="140" y="29" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="0.06em">TRACK A · OR MIDI REGION</text>
+  <text x="466" y="29" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="0.06em">TRACK B · REZA</text>
+  <g transform="translate(24, 44)">
+    <rect width="232" height="114" rx="8" fill="#222229" stroke="#383844" stroke-width="1.25"/>
+    <text x="18" y="28" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="650">Trado, piano roll or keyboard</text>
+    <text x="18" y="49" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Anything that sends MIDI notes</text>
+    <g transform="translate(18, 65)">
+      <rect x="0" y="0" width="21" height="10" rx="2.5" fill="#e65b55"/>
+      <rect x="25" y="0" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="50" y="0" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="75" y="0" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="100" y="0" width="21" height="10" rx="2.5" fill="#e65b55"/>
+      <rect x="125" y="0" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="150" y="0" width="21" height="10" rx="2.5" fill="#e65b55"/>
+      <rect x="175" y="0" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="0" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="25" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="50" y="14" width="21" height="10" rx="2.5" fill="#e9bf49"/>
+      <rect x="75" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="100" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="125" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="150" y="14" width="21" height="10" rx="2.5" fill="#e9bf49"/>
+      <rect x="175" y="14" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="0" y="28" width="21" height="10" rx="2.5" fill="#3ec48f"/>
+      <rect x="25" y="28" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="50" y="28" width="21" height="10" rx="2.5" fill="#3ec48f"/>
+      <rect x="75" y="28" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="100" y="28" width="21" height="10" rx="2.5" fill="#3ec48f"/>
+      <rect x="125" y="28" width="21" height="10" rx="2.5" fill="#2a2a31"/>
+      <rect x="150" y="28" width="21" height="10" rx="2.5" fill="#3ec48f"/>
+      <rect x="175" y="28" width="21" height="10" rx="2.5" fill="#3ec48f"/>
+    </g>
+  </g>
+  <line x1="262" y1="101" x2="340" y2="101" stroke="#f2704e" stroke-width="2" marker-end="url(#aAccr)"/>
+  <rect x="279" y="75" width="44" height="20" rx="10" fill="#2a1d19" stroke="#f2704e" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="301" y="89" text-anchor="middle" fill="#f2704e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">MIDI</text>
+  <text x="301" y="120" text-anchor="middle" fill="#8e8e9c" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11">notes</text>
+  <g transform="translate(348, 44)">
+    <g clip-path="url(#clipr)"><rect width="236" height="114" rx="8" fill="#222229"/><rect x="0" y="0" width="236" height="3" fill="url(#glowr)"/></g>
+    <rect width="236" height="114" rx="8" fill="none" stroke="#f2704e" stroke-opacity="0.55" stroke-width="1.25"/>
+    <circle cx="18" cy="24" r="4" fill="#f2704e"/>
+    <text x="29" y="28" text-anchor="start" fill="#f3efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="650">Reza</text>
+    <text x="220" y="27" text-anchor="end" fill="#f2704e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="0.04em">VST3 / AU</text>
+    <text x="18" y="49" text-anchor="start" fill="#a8a8b3" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Drum synth · 16 voices, one per note</text>
+    <g transform="translate(18, 63)">
+      <rect x="0" y="0" width="21" height="16" rx="3.5" fill="#e65b55" fill-opacity="0.9"/>
+      <rect x="25" y="0" width="21" height="16" rx="3.5" fill="#e9bf49" fill-opacity="0.9"/>
+      <rect x="50" y="0" width="21" height="16" rx="3.5" fill="#c9a23a" fill-opacity="0.9"/>
+      <rect x="75" y="0" width="21" height="16" rx="3.5" fill="#3ec48f" fill-opacity="0.9"/>
+      <rect x="100" y="0" width="21" height="16" rx="3.5" fill="#3ac4c4" fill-opacity="0.9"/>
+      <rect x="125" y="0" width="21" height="16" rx="3.5" fill="#e58c42" fill-opacity="0.9"/>
+      <rect x="150" y="0" width="21" height="16" rx="3.5" fill="#b9b13f" fill-opacity="0.9"/>
+      <rect x="175" y="0" width="21" height="16" rx="3.5" fill="#6f7be0" fill-opacity="0.9"/>
+      <rect x="0" y="20" width="21" height="16" rx="3.5" fill="#e65b55" fill-opacity="0.55"/>
+      <rect x="25" y="20" width="21" height="16" rx="3.5" fill="#e9bf49" fill-opacity="0.55"/>
+      <rect x="50" y="20" width="21" height="16" rx="3.5" fill="#c9a23a" fill-opacity="0.55"/>
+      <rect x="75" y="20" width="21" height="16" rx="3.5" fill="#3ec48f" fill-opacity="0.55"/>
+      <rect x="100" y="20" width="21" height="16" rx="3.5" fill="#3ac4c4" fill-opacity="0.55"/>
+      <rect x="125" y="20" width="21" height="16" rx="3.5" fill="#e58c42" fill-opacity="0.55"/>
+      <rect x="150" y="20" width="21" height="16" rx="3.5" fill="#b9b13f" fill-opacity="0.55"/>
+      <rect x="175" y="20" width="21" height="16" rx="3.5" fill="#6f7be0" fill-opacity="0.55"/>
+    </g>
+  </g>
+  <line x1="590" y1="101" x2="640" y2="101" stroke="#8e8e9c" stroke-width="2" marker-end="url(#aSoftr)"/>
+  <text x="615" y="90" text-anchor="middle" fill="#d5d1c8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">AUDIO</text>
+  <g transform="translate(648, 56)">
+    <rect width="96" height="90" rx="8" fill="#1e1e25" stroke="#32323d" stroke-width="1.2"/>
+    <g transform="translate(23, 14)" stroke="#f2704e" stroke-width="2.2" stroke-linecap="round">
+      <line x1="0.0" y1="12" x2="0.0" y2="20"/>
+      <line x1="6.5" y1="6" x2="6.5" y2="26"/>
+      <line x1="13.0" y1="1" x2="13.0" y2="31"/>
+      <line x1="19.5" y1="8" x2="19.5" y2="24"/>
+      <line x1="26.0" y1="3" x2="26.0" y2="29"/>
+      <line x1="32.5" y1="9" x2="32.5" y2="23"/>
+      <line x1="39.0" y1="4" x2="39.0" y2="28"/>
+      <line x1="45.5" y1="10" x2="45.5" y2="22"/>
+      <line x1="52.0" y1="13" x2="52.0" y2="19"/>
+    </g>
+  <text x="48" y="62" text-anchor="middle" fill="#d5d1c8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em">MAIN</text>
+  <text x="48" y="77" text-anchor="middle" fill="#8e8e9c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="0.04em">+ D1–D16</text>
+  </g>
+</svg>

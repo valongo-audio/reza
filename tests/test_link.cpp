@@ -28,7 +28,7 @@
 #include <unistd.h>
 
 // Compile-time LinkBus layout parity checks.
-static_assert (linkbus::kLayoutVersion == 2, "LinkBus layout version must match casal-trado v2");
+static_assert (linkbus::kLayoutVersion == 1, "LinkBus layout version must match casal-trado v1");
 static_assert (linkbus::kMagic == 0x42574c50u, "LinkBus magic must match PLWB");
 static_assert (static_cast<std::uint8_t> (linkbus::Kind::reza) == 3u, "Kind::reza must equal 3");
 static_assert (sizeof (linkbus::Presence) == 944, "Presence size must equal 944 bytes");
@@ -597,9 +597,9 @@ TEST (link_push_invalid_xml_and_bad_wrappers_leave_kit_untouched_and_write_error
     const std::string validInner = serializeStateXml (factory_kits::byId ("classic-club")->build(), "Valid");
 
     std::string wrongVersionXml = validInner;
-    const auto vpos = wrongVersionXml.find ("version=\"17\"");
+    const auto vpos = wrongVersionXml.find ("version=\"1\"");
     CHECK (vpos != std::string::npos);
-    wrongVersionXml.replace (vpos, 12, "version=\"16\"");
+    wrongVersionXml.replace (vpos, 11, "version=\"17\"");
 
     std::string outOfRangeXml = validInner;
     const auto tunePos = outOfRangeXml.find ("tune=\"");
@@ -616,7 +616,7 @@ TEST (link_push_invalid_xml_and_bad_wrappers_leave_kit_untouched_and_write_error
         wrapPatch (bridge.id(), "reza", "1.5", validInner),
         wrapPatch (bridge.id(), "reza", "abc", validInner),
         "<PAZO_PATCH id=\"" + bridge.id() + "\" kind=\"reza\" edit_rev=\"0\"/>",
-        wrapPatch (bridge.id(), "reza", "0", "<REZA version=\"17\"/>"),
+        wrapPatch (bridge.id(), "reza", "0", "<REZA version=\"1\"/>"),
         wrapPatch (bridge.id(), "reza", "0", wrongVersionXml),
         wrapPatch (bridge.id(), "reza", "0", outOfRangeXml),
         wrapPatch (bridge.id(), "reza", "0", validInner) + "<TRAILING/>",
@@ -748,7 +748,7 @@ TEST (link_end_to_end_with_installed_pazo_link_binary_when_bus_is_idle)
     if (! std::filesystem::is_regular_file (binPath, ec))
         return;
 
-    // Only run against /valink2.<uid> when no live DAW plugin instances are active on the machine.
+    // Only run against /valink1.<uid> when no live DAW plugin instances are active on the machine.
     ScopedTempDir tmp;
     std::filesystem::create_directories (tmp.liveDir, ec);
     const std::string envPrefix = "PAZO_LIVE_DIR=" + shellEscapeSingleQuotes (tmp.liveDir.string()) + " ";
@@ -770,7 +770,7 @@ TEST (link_end_to_end_with_installed_pazo_link_binary_when_bus_is_idle)
     LiveBridge bridge;
     std::thread worker ([&]
     {
-        // Empty segment arg -> resolves default "/valink2.<uid>"
+        // Empty segment arg -> resolves default "/valink1.<uid>"
         bridge.start (host.adapter(), {}, tmp.liveDir, linkbus::nowMs());
         bridge.setTrack ("Reza Binary Track", linkbus::nowMs());
         instanceId = bridge.id();
@@ -816,7 +816,7 @@ TEST (link_end_to_end_with_installed_pazo_link_binary_when_bus_is_idle)
     stopWorker.store (true, std::memory_order_release);
     worker.join();
 
-    // Verify clean vacate on /valink2.<uid> (back to empty instances list).
+    // Verify clean vacate on /valink1.<uid> (back to empty instances list).
     std::string postListOut;
     int postListCode = -1;
     CHECK (runCommandCapture (envPrefix + binCmd + " list", postListOut, postListCode));

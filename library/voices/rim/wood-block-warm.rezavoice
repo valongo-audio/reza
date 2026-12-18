@@ -1,4 +1,4 @@
-<REZA_VOICE version="6" name="Wood Block Warm">
+<REZA_VOICE version="1" name="Wood Block Warm">
   <SYNTH model="1" tune="-4" decay="58" tone="40" punch="50" drive="0" filter="0" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0"/>
   <GEAR humanize="20" gear_pitch_depth="100" gear_pitch_time="100" gear_body_noise="0" gear_vel_curve="0"/>
   <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="1800" sculpt_filt_env="30" sculpt_filt_reso="24" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400"/>

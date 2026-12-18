@@ -110,7 +110,7 @@ bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::str
 {
     MiniXmlParser parser (xml);
 
-    // 1. Root tag must be <REZA version="17"> (not self-closing, not closing)
+    // 1. Root tag must be <REZA version="1"> (not self-closing, not closing)
     XmlTag rootTag;
     if (! parser.parseNextTag (rootTag))
         return false;

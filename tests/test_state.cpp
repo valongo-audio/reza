@@ -53,7 +53,7 @@ TEST (state_roundtrip_xml)
 
     const std::string origName = "House & Techno <Live>";
     const std::string xml = serializeStateXml (orig, origName);
-    CHECK (xml.find ("<REZA version=\"17\">") != std::string::npos);
+    CHECK (xml.find ("<REZA version=\"1\">") != std::string::npos);
 
     KitSnapshot loaded = KitSnapshot::makeDefault();
     std::string loadedName = "Untouched";
@@ -157,7 +157,7 @@ TEST (state_cc_map_and_ccvoice_round_trip_and_are_strict)
                    { 1, CcKind::Voice, static_cast<int> (VoiceParam::Decay) },
                    { 20, CcKind::Master, static_cast<int> (MasterParam::Drive) } };
     const std::string xml = serializeStateXml (kit, "With CC", in);
-    CHECK (xml.find ("<REZA version=\"17\">") != std::string::npos);
+    CHECK (xml.find ("<REZA version=\"1\">") != std::string::npos);
     {
         KitSnapshot snap; std::string name; CcSettings out;
         CHECK (deserializeStateXml (xml, snap, name, &out));
@@ -269,15 +269,15 @@ TEST (state_strict_rejection_leaves_target_intact)
     checkRejected ("not xml at all");
     checkRejected ("<OTHER version=\"1\"/>");
 
-    // Wrong versions (legacy version="1".."13" must be strictly rejected without migration)
+    // Wrong versions (anything but the current version="1" must be strictly rejected without migration)
     {
-        const auto pos = validXml.find ("version=\"17\"");
+        const auto pos = validXml.find ("version=\"1\"");
         CHECK (pos != std::string::npos);
 
-        for (const char* badVer : { "version=\"16\"", "version=\"15\"", "version=\"14\"", "version=\"13\"", "version=\"12\"", "version=\"11\"", "version=\"10\"", "version=\"9\"", "version=\"8\"", "version=\"7\"", "version=\"6\"", "version=\"5\"", "version=\"4\"", "version=\"3\"", "version=\"2\"", "version=\"1\"", "version=\"0\"" })
+        for (const char* badVer : { "version=\"17\"", "version=\"16\"", "version=\"6\"", "version=\"5\"", "version=\"3\"", "version=\"2\"", "version=\"0\"" })
         {
             std::string bad = validXml;
-            bad.replace (pos, 12, badVer);
+            bad.replace (pos, 11, badVer);
             checkRejected (bad);
         }
     }
@@ -479,7 +479,7 @@ TEST (voice_preset_roundtrip_and_single_voice_isolation)
     const VoiceSnapshot orig = VoiceSnapshot::fromKitSnapshot (kit, 0);
     const std::string presetName = "Tek Punch & Layer";
     const std::string xml = serializeVoiceXml (orig, presetName, 0);
-    CHECK (xml.find ("<REZA_VOICE version=\"6\"") != std::string::npos);
+    CHECK (xml.find ("<REZA_VOICE version=\"1\"") != std::string::npos);
     CHECK (xml.find ("<SCULPT sculpt_color_mode=\"3\" sculpt_color_amt=\"18.2\"") != std::string::npos);
 
     VoiceSnapshot loaded = VoiceSnapshot::makeDefault();
@@ -543,7 +543,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
 {
     // Optional <SAMPLE> omitted must parse cleanly with disabled sample defaults
     const std::string minimalXml =
-        "<REZA_VOICE version=\"6\" name=\"Dry 808 Kick\">\n"
+        "<REZA_VOICE version=\"1\" name=\"Dry 808 Kick\">\n"
         "  <SYNTH model=\"1\" tune=\"0\" decay=\"62\" tone=\"45\" punch=\"58\" drive=\"10\" filter=\"0\" syn_wave=\"0\" syn_mod=\"0\" syn_noise_filter=\"1\" syn_noise_reso=\"0\" syn_noise_gate=\"0\"/>\n"
         "  <GEAR humanize=\"15\" gear_pitch_depth=\"110\" gear_pitch_time=\"95\" gear_body_noise=\"0\" gear_vel_curve=\"0\"/>\n"
         "  <SCULPT sculpt_color_mode=\"0\" sculpt_color_amt=\"0\" sculpt_filt_mode=\"0\" sculpt_filt_cutoff=\"1200\" sculpt_filt_env=\"0\" sculpt_filt_reso=\"20\" sculpt_snap_amt=\"0\" sculpt_snap_freq=\"400\" sculpt_excite_amt=\"0\" sculpt_excite_focus=\"1400\"/>\n"
@@ -580,9 +580,9 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
     // Wrong version
     {
         std::string badVer = minimalXml;
-        const auto pos = badVer.find ("version=\"6\"");
+        const auto pos = badVer.find ("version=\"1\"");
         CHECK (pos != std::string::npos);
-        badVer.replace (pos, 11, "version=\"5\""); // the previous .rezavoice has no SYN attributes and is rejected without migration
+        badVer.replace (pos, 11, "version=\"6\""); // the previous .rezavoice (version 6) is rejected without migration
         checkRejected (badVer);
     }
 
@@ -607,7 +607,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
     // Missing <SCULPT> (a version="4" voice always carries it)
     {
         const std::string noSculpt =
-            "<REZA_VOICE version=\"6\" name=\"Bad\">\n"
+            "<REZA_VOICE version=\"1\" name=\"Bad\">\n"
             "  <SYNTH model=\"0\" tune=\"0\" decay=\"50\" tone=\"50\" punch=\"50\" drive=\"0\" filter=\"0\" syn_wave=\"0\" syn_mod=\"0\" syn_noise_filter=\"1\" syn_noise_reso=\"0\" syn_noise_gate=\"0\"/>\n"
             "  <GEAR humanize=\"20\" gear_pitch_depth=\"100\" gear_pitch_time=\"100\" gear_body_noise=\"0\" gear_vel_curve=\"0\"/>\n"
             "</REZA_VOICE>\n";
@@ -617,7 +617,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
     // Missing <GEAR>
     {
         const std::string noGear =
-            "<REZA_VOICE version=\"6\" name=\"Bad\">\n"
+            "<REZA_VOICE version=\"1\" name=\"Bad\">\n"
             "  <SYNTH model=\"0\" tune=\"0\" decay=\"50\" tone=\"50\" punch=\"50\" drive=\"0\" filter=\"0\" syn_wave=\"0\" syn_mod=\"0\" syn_noise_filter=\"1\" syn_noise_reso=\"0\" syn_noise_gate=\"0\"/>\n"
             "</REZA_VOICE>\n";
         checkRejected (noGear);
@@ -626,7 +626,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
     // A .rezavoice with only the 4 original <SAMPLE> attributes must load cleanly with defaults for the Sample Layer params
     {
         const std::string legacySampleVoiceXml =
-            "<REZA_VOICE version=\"6\" name=\"Legacy v1 Sample Voice\">\n"
+            "<REZA_VOICE version=\"1\" name=\"Legacy v1 Sample Voice\">\n"
             "  <SYNTH model=\"0\" tune=\"0\" decay=\"55\" tone=\"50\" punch=\"60\" drive=\"5\" filter=\"0\" syn_wave=\"0\" syn_mod=\"0\" syn_noise_filter=\"1\" syn_noise_reso=\"0\" syn_noise_gate=\"0\"/>\n"
             "  <GEAR humanize=\"20\" gear_pitch_depth=\"100\" gear_pitch_time=\"100\" gear_body_noise=\"0\" gear_vel_curve=\"0\"/>\n"
             "  <SCULPT sculpt_color_mode=\"0\" sculpt_color_amt=\"0\" sculpt_filt_mode=\"0\" sculpt_filt_cutoff=\"1200\" sculpt_filt_env=\"0\" sculpt_filt_reso=\"20\" sculpt_snap_amt=\"0\" sculpt_snap_freq=\"400\" sculpt_excite_amt=\"0\" sculpt_excite_focus=\"1400\"/>\n"
@@ -648,7 +648,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
     // Duplicate <SAMPLE>
     {
         const std::string dupSample =
-            "<REZA_VOICE version=\"6\" name=\"Dup\">\n"
+            "<REZA_VOICE version=\"1\" name=\"Dup\">\n"
             "  <SYNTH model=\"0\" tune=\"0\" decay=\"50\" tone=\"50\" punch=\"50\" drive=\"0\" filter=\"0\" syn_wave=\"0\" syn_mod=\"0\" syn_noise_filter=\"1\" syn_noise_reso=\"0\" syn_noise_gate=\"0\"/>\n"
             "  <GEAR humanize=\"20\" gear_pitch_depth=\"100\" gear_pitch_time=\"100\" gear_body_noise=\"0\" gear_vel_curve=\"0\"/>\n"
             "  <SCULPT sculpt_color_mode=\"0\" sculpt_color_amt=\"0\" sculpt_filt_mode=\"0\" sculpt_filt_cutoff=\"1200\" sculpt_filt_env=\"0\" sculpt_filt_reso=\"20\" sculpt_snap_amt=\"0\" sculpt_snap_freq=\"400\" sculpt_excite_amt=\"0\" sculpt_excite_focus=\"1400\"/>\n"
@@ -661,7 +661,7 @@ TEST (voice_preset_optional_sample_and_strict_rejection)
 
 TEST (state_syn_knobs_roundtrip_and_reject_out_of_range)
 {
-    // <REZA version="17"> carries the five SYN attributes of every voice; <REZA_VOICE version="6"> too.
+    // <REZA version="1"> carries the five SYN attributes of every voice; <REZA_VOICE version="1"> too.
     KitSnapshot kit = KitSnapshot::makeDefault();
     const auto at = [&kit] (int v, VoiceParam p) -> float& { return kit.values[static_cast<std::size_t> (voiceParamIndex (v, p))]; };
     at (3, VoiceParam::Model) = static_cast<float> (static_cast<int> (Model::MReza));
@@ -695,7 +695,7 @@ TEST (state_syn_knobs_roundtrip_and_reject_out_of_range)
 
     const VoiceSnapshot voice = VoiceSnapshot::fromKitSnapshot (kit, 3);
     const std::string voiceXml = serializeVoiceXml (voice, "Syn Voice", 3);
-    CHECK (voiceXml.find ("<REZA_VOICE version=\"6\"") != std::string::npos);
+    CHECK (voiceXml.find ("<REZA_VOICE version=\"1\"") != std::string::npos);
     CHECK (voiceXml.find (" syn_wave=\"2\" syn_mod=\"3\" syn_noise_filter=\"2\" syn_noise_reso=\"62.5\" syn_noise_gate=\"1\"/>") != std::string::npos);
     VoiceSnapshot voiceLoaded = VoiceSnapshot::makeDefault();
     std::string voiceName;
