@@ -11,7 +11,7 @@
 <ENGINE id="pcm" version="1">
   <!-- Kick A: ROM pcm/bd_n36.wav (note 36) -->
   <KICKA>
-    <PARAM name="baseFreqHz" value="57.4"/>
+    <PARAM name="baseFreqHz" value="64.3"/>
     <PARAM name="pitchRatio" value="1"/>
     <PARAM name="holdMs" value="0"/>
     <CURVE name="decayMs" type="knots5" k0="10" k1="40" k2="2000" k3="10000" k4="100000"/>
@@ -42,7 +42,7 @@
   </KICKA>
   <!-- Kick B: ROM bd_n35.wav (note 35) -->
   <KICKB>
-    <PARAM name="baseFreqHz" value="57.2"/>
+    <PARAM name="baseFreqHz" value="49"/>
     <PARAM name="pitchRatio" value="1"/>
     <PARAM name="holdMs" value="0"/>
     <CURVE name="decayMs" type="knots5" k0="9" k1="25" k2="2000" k3="10000" k4="100000"/>

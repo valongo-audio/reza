@@ -320,8 +320,8 @@
   <HAT>
     <PARAM name="baseFreqHz" value="787"/>
     <PARAM name="glideMs" value="5"/>
-    <PARAM name="chOutGain" value="0.44"/>
-    <PARAM name="ohOutGain" value="0.4"/>
+    <PARAM name="chOutGain" value="0.28"/>
+    <PARAM name="ohOutGain" value="0.32"/>
 
     <CURVE name="chDecayMs" type="knots5" k0="88" k1="540" k2="4500" k3="18000" k4="120000"/>
     <PARAM name="chAttackMs" value="0.15"/>
@@ -363,7 +363,7 @@
   <CRASH>
     <PARAM name="baseFreqHz" value="787"/>
     <PARAM name="glideMs" value="5"/>
-    <PARAM name="outGain" value="0.5"/>
+    <PARAM name="outGain" value="0.375"/>
 
     <CURVE name="decayMs" type="knots5" k0="160" k1="550" k2="3600" k3="3600" k4="3600"/>
     <PARAM name="attackMs" value="0.15"/>
@@ -394,7 +394,7 @@
   <RIDE>
     <PARAM name="baseFreqHz" value="880"/>
     <PARAM name="glideMs" value="5"/>
-    <PARAM name="outGain" value="0.45"/>
+    <PARAM name="outGain" value="0.34"/>
 
     <CURVE name="decayMs" type="knots5" k0="140" k1="500" k2="3600" k3="3600" k4="3600"/>
     <PARAM name="attackMs" value="0.05"/>
