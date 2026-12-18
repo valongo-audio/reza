@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ENGINE id="club" version="1">
+  <KICK>
+    <PARAM name="baseFreqHzA" value="52.75"/>
+    <PARAM name="baseFreqHzB" value="49"/>
+    <PARAM name="coherentInitPhase" value="-0.3"/>
+    <PARAM name="minBodyAttMs" value="1.2"/>
+
+    <CURVE name="bodyDecayMs" type="knots5" k0="62" k1="131" k2="261.533936" k3="396" k4="500"/>
+    <PARAM name="refDecayMs" value="261.533936"/>
+    <PARAM name="holdMsA" value="68"/>
+    <PARAM name="holdMsB" value="68"/>
+    <PARAM name="decay1Ms" value="470"/>
+    <PARAM name="decay2Ms" value="305"/>
+    <PARAM name="decayKnee" value="0.28"/>
+    <PARAM name="flamHeadroom" value="0.36"/>
+    <PARAM name="maxPeak" value="1.36"/>
+    <PARAM name="flamClickVelScale" value="0.95"/>
+
+    <PARAM name="fastPitchAttMs" value="0.2"/>
+    <CURVE name="fastPitchDecayMs" type="knots5" k0="55" k1="68" k2="106" k3="177" k4="252"/>
+    <CURVE name="fastPitchPunchScale" type="knots5" k0="1.3" k1="1.25" k2="1" k3="0.96" k4="0.97"/>
+    <PARAM name="slowPitchAttMs" value="0.2"/>
+    <CURVE name="slowPitchDecayMs" type="knots5" k0="95" k1="115" k2="165" k3="230" k4="310"/>
+    <CURVE name="sweepDepth" type="knots5" k0="3.05" k1="3.52" k2="4.56" k3="4.4" k4="4.54"/>
+    <CURVE name="sweepToneScale" type="knots5" k0="1.24" k1="1.19" k2="1" k3="0.98" k4="0.96"/>
+    <CURVE name="slowDepth" type="lin" a="0.06" b="0.04"/>
+    <PARAM name="pitchCurveLin" value="0.7"/>
+    <PARAM name="pitchCurveQuad" value="0.3"/>
+
+    <PARAM name="impAttMs" value="1.7"/>
+    <CURVE name="impDecayMs" type="lin" a="2.4" b="0.6"/>
+    <PARAM name="impFlamTarget" value="0.96"/>
+    <PARAM name="velHarmBase" value="0.45"/>
+    <PARAM name="velHarmVel" value="0.55"/>
+    <CURVE name="h2Amt" type="knots5" k0="0.047" k1="0.049" k2="0.051" k3="0.056" k4="0.053"/>
+    <PARAM name="h2PitchBase" value="0.78"/>
+    <PARAM name="h2EnvWeight" value="0.2"/>
+    <PARAM name="h2PitchAmt" value="0.15"/>
+    <CURVE name="h3Amt" type="knots5" k0="0.102" k1="0.102" k2="0.103" k3="0.104" k4="0.098"/>
+    <PARAM name="h3SteadyWeight" value="0.8"/>
+    <PARAM name="h3EnvWeight" value="0.2"/>
+    <PARAM name="h3PitchWeight" value="0.05"/>
+    <CURVE name="impAmt" type="knots5" k0="0.048" k1="0.096" k2="0.132" k3="0.156" k4="0.168"/>
+    <PARAM name="impVelBase" value="0.3"/>
+    <PARAM name="impVelAmt" value="0.7"/>
+
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="clickNoiseLpHz" value="10500"/>
+    <PARAM name="brightScaleBase" value="0.58"/>
+    <PARAM name="brightScaleVel" value="0.42"/>
+    <CURVE name="bodyLpHz" type="exp" lo="480" hi="780"/>
+    <PARAM name="bodyLpQ" value="0.74"/>
+    <CURVE name="clickBpHz" type="exp" lo="1100" hi="1550"/>
+    <PARAM name="clickBpQ" value="1.45"/>
+
+    <CURVE name="clickEnvDecayMs" type="lin" a="1.8" b="0.7"/>
+    <CURVE name="noiseEnvDecayMs" type="lin" a="1.8" b="0.2"/>
+    <CURVE name="clickToneHz" type="lin" a="1050" b="250"/>
+    <CURVE name="clickAmt" type="knots5" k0="0.03" k1="0.11" k2="0.18" k3="0.25" k4="0.32"/>
+    <PARAM name="clickVelBase" value="0.22"/>
+    <PARAM name="clickVelAmt" value="0.78"/>
+    <PARAM name="clickToneGain" value="0.72"/>
+    <PARAM name="beaterNoiseGain" value="0.85"/>
+    <PARAM name="bodyOutGain" value="0.635"/>
+    <PARAM name="satBaseWarmth" value="0.08"/>
+  </KICK>
+  <SNARE>
+    <PARAM name="baseFreqHzA" value="152.5"/>
+    <PARAM name="baseFreqHzB" value="166"/>
+    <PARAM name="body2InitPhase" value="0.15"/>
+
+    <CURVE name="bodyDecayMs" type="exp" lo="94" hi="426"/>
+    <CURVE name="noiseDecayMs" type="exp" lo="90" hi="1600"/>
+    <PARAM name="body2DecayRatio" value="0.85"/>
+    <PARAM name="bodyMinAttMs" value="3.2"/>
+    <PARAM name="noiseMinAttMs" value="2.8"/>
+    <PARAM name="bodyHeadroom" value="0.12"/>
+    <PARAM name="bodyMaxPeak" value="1.14"/>
+    <PARAM name="pitchAttMs" value="0.2"/>
+    <CURVE name="pitchDecayMs" type="lin" a="12" b="4"/>
+    <CURVE name="snapDecayMs" type="lin" a="3" b="1.5"/>
+
+    <CURVE name="holdBaseA" type="lin" a="28" b="16"/>
+    <CURVE name="holdBaseB" type="lin" a="12" b="3"/>
+    <PARAM name="holdMinMs" value="8"/>
+    <PARAM name="holdMaxMs" value="50"/>
+    <CURVE name="noiseDecayScale" type="exp" lo="0.28" hi="2.8"/>
+    <CURVE name="toneNoiseDecayScale" type="knots5" k0="0.235" k1="0.7767" k2="1" k3="1.1266" k4="1.207"/>
+    <PARAM name="noiseDecay1Ms" value="680"/>
+    <PARAM name="noiseDecay2Ms" value="280"/>
+    <PARAM name="noiseKnee" value="0.25"/>
+
+    <CURVE name="bodyMix" type="lin" a="0.92" b="0"/>
+    <PARAM name="pitchCurveLin" value="0.78"/>
+    <PARAM name="pitchCurveQuad" value="0.22"/>
+    <PARAM name="body1Ratio" value="1"/>
+    <CURVE name="body1TuneRatio" type="knots5" k0="0.612" k1="0.812" k2="1" k3="1.178" k4="1.356"/>
+    <CURVE name="body1PitchDepth" type="lin" a="0.1" b="0.05"/>
+    <PARAM name="body2Ratio" value="1.2084"/>
+    <CURVE name="body2TuneRatio" type="knots5" k0="0.676" k1="0.844" k2="1" k3="1.145" k4="1.29"/>
+    <CURVE name="body2PitchDepth" type="lin" a="0.08" b="0.04"/>
+    <PARAM name="q40Threshold" value="0.1"/>
+    <PARAM name="q40CouplingDepth" value="0.005"/>
+    <PARAM name="q40MinFreqHz" value="40"/>
+    <PARAM name="q40ProductGain" value="0.01"/>
+    <PARAM name="body1Gain" value="0.29"/>
+    <PARAM name="body2Gain" value="0.69"/>
+    <PARAM name="bodyHarm2" value="0.16"/>
+    <PARAM name="bodyHarm3" value="0.06"/>
+    <PARAM name="bodyHarmTrans" value="4"/>
+
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="airLpHz" value="16500"/>
+    <PARAM name="airLpQ" value="0.707"/>
+    <PARAM name="velCutBase" value="0.44"/>
+    <PARAM name="velCutVel" value="0.56"/>
+    <CURVE name="wireHpHz" type="exp" lo="2000" hi="2200"/>
+    <PARAM name="wireHpQ" value="0.62"/>
+    <CURVE name="wireBpHz" type="exp" lo="1900" hi="2350"/>
+    <PARAM name="wireBpQ" value="0.85"/>
+    <CURVE name="peakBpHz" type="exp" lo="6400" hi="7200"/>
+    <PARAM name="peakBpMinHz" value="3500"/>
+    <PARAM name="peakBpMaxHz" value="11500"/>
+    <PARAM name="peakBpQ" value="1.1"/>
+    <CURVE name="wireLpHz" type="knots5" k0="10500" k1="12800" k2="13800" k3="14000" k4="14200"/>
+    <PARAM name="wireLpMinBaseHz" value="2400"/>
+    <PARAM name="wireLpMinDynHz" value="1300"/>
+    <PARAM name="wireLpQ" value="0.707"/>
+    <PARAM name="dampBase" value="1"/>
+    <PARAM name="dampEnv" value="0"/>
+
+    <PARAM name="velSnappyBase" value="0.24"/>
+    <PARAM name="velSnappyVel" value="0.76"/>
+    <CURVE name="snappyMix" type="knots5" k0="0.028" k1="0.5" k2="1" k3="2" k4="3"/>
+    <CURVE name="snapAmt" type="knots5" k0="0" k1="0.15" k2="0.25" k3="0.35" k4="0.45"/>
+    <PARAM name="snapVelBase" value="0.14"/>
+    <PARAM name="snapVelVel" value="0.86"/>
+    <PARAM name="wireHpMix" value="0.72"/>
+    <PARAM name="wireBpMix" value="0.06"/>
+    <PARAM name="wirePeakMix" value="0.34"/>
+    <PARAM name="snappyOutGain" value="0.16"/>
+    <PARAM name="snapHpMix" value="0.44"/>
+    <PARAM name="snapBpMix" value="0.76"/>
+    <PARAM name="snapPeakMix" value="0.32"/>
+    <PARAM name="snapOutGain" value="0.11"/>
+    <PARAM name="outGain" value="0.94"/>
+    <PARAM name="satBaseWarmth" value="0.09"/>
+  </SNARE>
+  <CLAP>
+    <PARAM name="baseFreqHz" value="1350"/>
+    <PARAM name="glideMs" value="5"/>
+
+    <PARAM name="numBursts" value="5"/>
+    <ARRAY name="burstTimesMs" values="0.9,11.7,22.2,32.7,40.5"/>
+    <ARRAY name="burstWeights" values="0.86,0.94,0.92,0.98,1"/>
+    <CURVE name="burstDecayMs" type="lin" a="14.3" b="-5.67"/>
+
+    <CURVE name="tailDecayMs" type="exp" lo="82" hi="645"/>
+    <PARAM name="tailAttBaseMs" value="2.2"/>
+    <PARAM name="tailAttVelMs" value="1.4"/>
+    <PARAM name="fastDecayScale" value="0.8"/>
+    <PARAM name="slowDecayScale" value="2.75"/>
+    <PARAM name="slowLevel" value="0.21"/>
+
+    <PARAM name="postHpHz" value="265"/>
+    <PARAM name="postHpQ" value="0.707"/>
+    <PARAM name="velScaleBase" value="0.56"/>
+    <PARAM name="velScaleVel" value="0.44"/>
+    <PARAM name="slapCenterHz" value="1120"/>
+    <CURVE name="slapToneRatio" type="exp" lo="0.7" hi="1.5"/>
+    <PARAM name="slapBpQ" value="1.65"/>
+    <PARAM name="airFreqRatio" value="3.35"/>
+    <PARAM name="airBpQ" value="0.85"/>
+    <PARAM name="tailCenterHz" value="860"/>
+    <CURVE name="tailToneRatio" type="exp" lo="0.72" hi="1.44"/>
+    <PARAM name="tailBpQ" value="1.4"/>
+    <CURVE name="baseTailLpHz" type="exp" lo="11400" hi="19800"/>
+    <PARAM name="baseTailLpMinHz" value="2200"/>
+    <PARAM name="baseTailLpMaxHz" value="15200"/>
+    <PARAM name="darkFloorRatio" value="2"/>
+    <PARAM name="darkFloorMinHz" value="1250"/>
+    <PARAM name="darkFloorMaxHz" value="3200"/>
+    <PARAM name="darkCurveBase" value="0.34"/>
+    <PARAM name="darkCurveEnv" value="0.66"/>
+    <PARAM name="tailLpMinHz" value="1200"/>
+    <PARAM name="tailLpMaxHz" value="15200"/>
+    <PARAM name="tailLpQ" value="0.707"/>
+    <PARAM name="openTailLpMaxHz" value="18500"/>
+
+    <PARAM name="airEnvBase" value="0.25"/>
+    <PARAM name="airEnvAmt" value="0.75"/>
+    <CURVE name="burstLevelPunch" type="lin" a="0.74" b="0.56"/>
+    <PARAM name="burstVelBase" value="0.24"/>
+    <PARAM name="burstVelAmt" value="0.76"/>
+    <PARAM name="tailPunchBase" value="0.58"/>
+    <PARAM name="tailPunchInv" value="0.16"/>
+    <PARAM name="slapMainGain" value="1.18"/>
+    <CURVE name="slapAirTone" type="lin" a="0.95" b="0.7"/>
+    <PARAM name="slapAirVelBase" value="0.35"/>
+    <PARAM name="slapAirVelAmt" value="0.65"/>
+    <PARAM name="reverbTailGain" value="1.18"/>
+    <PARAM name="reverbMainGain" value="0.52"/>
+    <PARAM name="slapMixGain" value="0.94"/>
+    <PARAM name="reverbMixGain" value="0.78"/>
+    <PARAM name="outGain" value="1.18"/>
+    <PARAM name="satBaseWarmth" value="0.09"/>
+  </CLAP>
+  <RIM>
+    <PARAM name="baseFreqHz" value="466.16"/>
+    <PARAM name="glideMs" value="5"/>
+    <PARAM name="airLpHz" value="11000"/>
+    <PARAM name="airLpQ" value="0.707"/>
+
+    <CURVE name="decayMs" type="exp" lo="22" hi="140"/>
+    <PARAM name="mainAttAccentMs" value="0.18"/>
+    <PARAM name="mainAttGhostMs" value="1.35"/>
+    <PARAM name="snapAttAccentMs" value="0.14"/>
+    <PARAM name="snapAttGhostMs" value="1.1"/>
+    <CURVE name="snapDecayMs" type="lin" a="2.6" b="4.2"/>
+    <PARAM name="pulseAttAccentMs" value="0.04"/>
+    <PARAM name="pulseAttGhostMs" value="0.75"/>
+    <PARAM name="pulseDecBaseMs" value="1.45"/>
+    <PARAM name="pulseDecVelMs" value="1.2"/>
+    <PARAM name="pulseDecPunchMs" value="0.40"/>
+
+    <ARRAY name="modeHz" values="215.2,470.8,1667"/>
+    <ARRAY name="modeDecayScale" values="0.905,0.739,0.144"/>
+    <PARAM name="decSecMin" value="0.012"/>
+    <PARAM name="decSecMax" value="0.22"/>
+    <PARAM name="modeMinHz" value="65"/>
+    <PARAM name="modeMaxSrRatio" value="0.42"/>
+    <PARAM name="qTimeFactor" value="2.2"/>
+    <PARAM name="qMin" value="2.2"/>
+    <PARAM name="qMax" value="20.0"/>
+    <PARAM name="brightToneWeight" value="0.56"/>
+    <PARAM name="brightVelWeight" value="0.44"/>
+    <CURVE name="crackBpHz" type="exp" lo="2100" hi="4600"/>
+    <PARAM name="crackBpMinHz" value="1200"/>
+    <PARAM name="crackBpMaxHz" value="9500"/>
+    <PARAM name="crackBpQ" value="1.65"/>
+    <PARAM name="hpBaseHz" value="0"/>
+    <PARAM name="hpMinHz" value="45"/>
+    <PARAM name="hpMaxHz" value="240"/>
+    <PARAM name="hpQ" value="0.707"/>
+
+    <CURVE name="pulsePunch" type="lin" a="0.72" b="0.56"/>
+    <PARAM name="pulseVelBase" value="0.35"/>
+    <PARAM name="pulseVelAmt" value="0.65"/>
+    <CURVE name="mode0Gain" type="lin" a="1.15" b="-0.30"/>
+    <CURVE name="mode1Gain" type="lin" a="0.39" b="0.16"/>
+    <CURVE name="mode2Gain" type="lin" a="0.58" b="0.71"/>
+    <PARAM name="velSnapBase" value="0.18"/>
+    <PARAM name="velSnapVel" value="0.82"/>
+    <CURVE name="crackPunch" type="lin" a="0.32" b="0.46"/>
+    <PARAM name="bodyMixGain" value="1.0"/>
+    <PARAM name="crackMixGain" value="0.0"/>
+    <PARAM name="clipDrive" value="5.05"/>
+    <PARAM name="clipPosLimit" value="0.35"/>
+    <PARAM name="clipNegLimit" value="0.29"/>
+    <PARAM name="clipPosKnee" value="0.95"/>
+    <PARAM name="clipNegKnee" value="0.80"/>
+    <PARAM name="outGain" value="1.80"/>
+    <PARAM name="satBaseWarmth" value="0.0"/>
+  </RIM>
+  <TOM>
+    <ARRAY name="baseFreqHz" values="84.2,109.2,139.8"/>
+    <ARRAY name="decayScale" values="1.0,0.56,0.45"/>
+    <ARRAY name="lowRatio" values="0.686,0.640,0.630"/>
+    <ARRAY name="highRatio" values="1.38,1.76,1.80"/>
+    <ARRAY name="lowAmp" values="0.49,0.56,0.47"/>
+    <ARRAY name="highAmp" values="0.04,0.09,0.10"/>
+    <ARRAY name="oscAsym" values="0.25,0.08,0.10"/>
+    <ARRAY name="regGain" values="0.642,0.665,0.674"/>
+    <PARAM name="tuneLinSpan" value="0.316"/>
+    <PARAM name="oscDrive" value="1.58"/>
+    <PARAM name="vcaClipDrive" value="1.75"/>
+    <PARAM name="glideMs" value="5"/>
+    <PARAM name="phaseMainInit" value="0"/>
+    <PARAM name="phaseLowInit" value="0"/>
+    <PARAM name="phaseHighInit" value="0.12"/>
+
+    <CURVE name="decayMs" type="knots5" k0="410" k1="600" k2="690" k3="830" k4="900"/>
+    <PARAM name="ghostDecayThreshold" value="1.45"/>
+    <PARAM name="ghostDecayKeep" value="0.72"/>
+    <PARAM name="ghostDecayNew" value="0.28"/>
+    <PARAM name="ampAttAccentMs" value="2.5"/>
+    <PARAM name="ampAttGhostMs" value="3.8"/>
+    <PARAM name="atkAttAccentMs" value="0.35"/>
+    <PARAM name="atkAttGhostMs" value="1.15"/>
+    <PARAM name="velPitchBase" value="0.3"/>
+    <PARAM name="velPitchVel" value="0.7"/>
+    <PARAM name="flamHeadroom" value="0.14"/>
+    <PARAM name="maxPeak" value="1.18"/>
+    <PARAM name="pitchAttMs" value="0.16"/>
+    <CURVE name="pitchDecayMs" type="lin" a="380" b="120"/>
+    <CURVE name="atkDecayMs" type="lin" a="12" b="8"/>
+
+    <PARAM name="tailDampBase" value="0.55"/>
+    <PARAM name="tailDampEnv" value="0.45"/>
+    <PARAM name="brightToneWeight" value="0.55"/>
+    <PARAM name="brightVelWeight" value="0.45"/>
+    <CURVE name="pitchSweepDepth" type="lin" a="0.14" b="0.24"/>
+    <CURVE name="lowAmpTone" type="lin" a="1.05" b="-0.10"/>
+    <CURVE name="highAmpTone" type="lin" a="0.70" b="0.60"/>
+    <PARAM name="highAmpPitchBase" value="0.70"/>
+    <PARAM name="highAmpPitchAmt" value="0.30"/>
+    <CURVE name="stickBpHz" type="exp" lo="280" hi="820"/>
+    <PARAM name="stickBpQ" value="0.55"/>
+    <PARAM name="velStickBase" value="0.18"/>
+    <PARAM name="velStickVel" value="0.82"/>
+    <CURVE name="stickPunch" type="lin" a="0.12" b="0.32"/>
+    <CURVE name="bodyLpHz" type="exp" lo="650" hi="3200"/>
+    <PARAM name="bodyLpMinHz" value="240"/>
+    <PARAM name="bodyLpMaxHz" value="12000"/>
+    <PARAM name="bodyLpQ" value="0.78"/>
+    <PARAM name="stickMixGain" value="0.85"/>
+    <PARAM name="satBaseWarmth" value="0.02"/>
+  </TOM>
+  <HAT>
+    <PARAM name="baseFreqHz" value="787"/>
+    <PARAM name="glideMs" value="5"/>
+    <PARAM name="chOutGain" value="0.44"/>
+    <PARAM name="ohOutGain" value="0.4"/>
+
+    <CURVE name="chDecayMs" type="knots5" k0="88" k1="540" k2="4500" k3="18000" k4="120000"/>
+    <PARAM name="chAttackMs" value="0.15"/>
+    <PARAM name="chGhostAttackMs" value="1.2"/>
+    <PARAM name="chSoftPunchAttackMs" value="6"/>
+    <CURVE name="chPunchBoost" type="knots5" k0="0" k1="0" k2="0" k3="0.35" k4="0.8"/>
+    <PARAM name="chPunchBoostMs" value="11"/>
+
+    <CURVE name="ohDecayMs" type="knots5" k0="82" k1="900" k2="4500" k3="18000" k4="120000"/>
+    <PARAM name="ohAttackMs" value="0.15"/>
+    <PARAM name="ohGhostAttackMs" value="1.2"/>
+
+    <CURVE name="chToneTilt" type="lin" a="-0.6" b="1.2"/>
+    <CURVE name="ohToneTilt" type="lin" a="-0.6" b="1.2"/>
+    <CURVE name="toneLpHz" type="knots5" k0="4500" k1="10500" k2="22000" k3="22000" k4="22000"/>
+    <PARAM name="chHpHz" value="20"/>
+    <PARAM name="ohHpHz" value="90"/>
+    <PARAM name="satBaseWarmth" value="0"/>
+
+    <PARAM name="romDurationMs" value="710"/>
+    <PARAM name="romSampleRate" value="48000"/>
+    <PARAM name="romEnvTauMs" value="101"/>
+    <ARRAY name="romMetalFreqs" values="241,349,467,619,787,1087"/>
+    <PARAM name="romMetalGain" value="0.78"/>
+    <PARAM name="romNoiseGain" value="0.58"/>
+    <PARAM name="romBpHz" value="7200"/>
+    <PARAM name="romBpQ" value="1.05"/>
+    <PARAM name="romHpHz" value="2600"/>
+    <PARAM name="romLpHz" value="14600"/>
+    <PARAM name="romAttackPeakMs" value="15"/>
+    <PARAM name="romSeed" value="9091"/>
+    <PARAM name="chRomDurationMs" value="320"/>
+    <PARAM name="chRomEnvTauMs" value="36"/>
+    <PARAM name="chRomBpHz" value="7600"/>
+    <PARAM name="chRomHpHz" value="3100"/>
+    <PARAM name="chRomAttackPeakMs" value="3.2"/>
+    <PARAM name="chRomSeed" value="9094"/>
+  </HAT>
+  <CRASH>
+    <PARAM name="baseFreqHz" value="787"/>
+    <PARAM name="glideMs" value="5"/>
+    <PARAM name="outGain" value="0.5"/>
+
+    <CURVE name="decayMs" type="knots5" k0="160" k1="550" k2="3600" k3="3600" k4="3600"/>
+    <PARAM name="attackMs" value="0.15"/>
+    <PARAM name="ghostAttackMs" value="1.8"/>
+    <PARAM name="softPunchAttackMs" value="8"/>
+    <CURVE name="punchBoost" type="knots5" k0="0" k1="0" k2="0" k3="0.35" k4="0.8"/>
+    <PARAM name="punchBoostMs" value="24"/>
+
+    <CURVE name="tunePitchRatio" type="knots5" k0="0.78" k1="0.872" k2="1" k3="1.235" k4="1.45"/>
+    <CURVE name="toneTilt" type="lin" a="-0.6" b="1.2"/>
+    <CURVE name="toneLpHz" type="knots5" k0="3200" k1="9500" k2="22000" k3="22000" k4="22000"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="satBaseWarmth" value="0"/>
+
+    <PARAM name="romDurationMs" value="915"/>
+    <PARAM name="romSampleRate" value="48000"/>
+    <PARAM name="romEnvTauMs" value="320"/>
+    <ARRAY name="romMetalFreqs" values="211,317,443,587,761,1033"/>
+    <PARAM name="romMetalGain" value="0.82"/>
+    <PARAM name="romNoiseGain" value="0.62"/>
+    <PARAM name="romBpHz" value="6200"/>
+    <PARAM name="romBpQ" value="0.95"/>
+    <PARAM name="romHpHz" value="1800"/>
+    <PARAM name="romLpHz" value="13800"/>
+    <PARAM name="romAttackPeakMs" value="32"/>
+    <PARAM name="romSeed" value="9092"/>
+  </CRASH>
+  <RIDE>
+    <PARAM name="baseFreqHz" value="880"/>
+    <PARAM name="glideMs" value="5"/>
+    <PARAM name="outGain" value="0.45"/>
+
+    <CURVE name="decayMs" type="knots5" k0="140" k1="500" k2="3600" k3="3600" k4="3600"/>
+    <PARAM name="attackMs" value="0.05"/>
+    <PARAM name="ghostAttackMs" value="1.2"/>
+    <PARAM name="softPunchAttackMs" value="5"/>
+    <CURVE name="punchBoost" type="knots5" k0="0" k1="0" k2="0" k3="0.35" k4="0.8"/>
+    <PARAM name="punchBoostMs" value="14"/>
+
+    <CURVE name="tunePitchRatio" type="knots5" k0="0.778" k1="0.888" k2="1" k3="1.32" k4="1.58"/>
+    <CURVE name="toneTilt" type="lin" a="-0.6" b="1.2"/>
+    <CURVE name="toneLpHz" type="knots5" k0="3200" k1="9500" k2="22000" k3="22000" k4="22000"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="satBaseWarmth" value="0"/>
+
+    <PARAM name="romDurationMs" value="925"/>
+    <PARAM name="romSampleRate" value="48000"/>
+    <PARAM name="romEnvTauMs" value="340"/>
+    <ARRAY name="romMetalFreqs" values="257,373,503,659,839,1151"/>
+    <PARAM name="romMetalGain" value="0.86"/>
+    <PARAM name="romNoiseGain" value="0.48"/>
+    <PARAM name="romBpHz" value="7600"/>
+    <PARAM name="romBpQ" value="1.2"/>
+    <PARAM name="romHpHz" value="2200"/>
+    <PARAM name="romLpHz" value="14800"/>
+    <PARAM name="romAttackPeakMs" value="2"/>
+    <PARAM name="romSeed" value="9093"/>
+  </RIDE>
+</ENGINE>

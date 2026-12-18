@@ -1,0 +1,6 @@
+<REZA_VOICE version="6" name="Rise Bloom Reza">
+  <SYNTH model="4" tune="6" decay="60" tone="65" punch="70" drive="0" filter="0" syn_wave="0" syn_mod="1" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0"/>
+  <GEAR humanize="12" gear_pitch_depth="110" gear_pitch_time="100" gear_body_noise="45" gear_vel_curve="0"/>
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="0" sculpt_filt_cutoff="1200" sculpt_filt_env="0" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400"/>
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12"/>
+</REZA_VOICE>

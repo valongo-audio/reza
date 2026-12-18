@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- REZA engine profiles: one row per family for the single SynCircuit. Starting values, all
+     provisional (level, dice tune range and dice mode weights included). baseHz: Kick/Snare A;B,
+     Tom Low/Mid/High. depthOct = D100 (octaves), pmIndex = PM index (rad) of Sine at audio rate at Punch 100,
+     Pitch Depth 100 % and full velocity. bodyT60Ms at Decay 0/50/100 (exponential between points). noiseCutHz =
+     Tone 0 -> 100. noiseClap: 0 = Exp, 1 = Clap. diceModeWeights: Drop, Rise, Sine, Random. -->
+<ENGINE id="reza" version="1">
+  <KICK>
+    <ARRAY name="baseHz" values="50,45"/>
+    <PARAM name="depthOct" value="4"/>
+    <PARAM name="pmIndex" value="1.5"/>
+    <PARAM name="tauMs" value="12"/>
+    <PARAM name="rateMinHz" value="0.5"/>
+    <PARAM name="rateMaxHz" value="300"/>
+    <ARRAY name="bodyT60Ms" values="90,450,1600"/>
+    <PARAM name="noiseDecayRatio" value="0.15"/>
+    <CURVE name="noiseCutHz" type="exp" lo="300" hi="4000"/>
+    <PARAM name="noiseQ" value="0.7"/>
+    <PARAM name="noiseMix" value="0.08"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="1.103"/>
+    <PARAM name="diceTuneSt" value="3"/>
+    <ARRAY name="diceModeWeights" values="1,0.05,0.2,0.15"/>
+  </KICK>
+  <SNARE>
+    <ARRAY name="baseHz" values="185,165"/>
+    <PARAM name="depthOct" value="1.5"/>
+    <PARAM name="pmIndex" value="2"/>
+    <PARAM name="tauMs" value="6"/>
+    <PARAM name="rateMinHz" value="2"/>
+    <PARAM name="rateMaxHz" value="1500"/>
+    <ARRAY name="bodyT60Ms" values="60,180,600"/>
+    <PARAM name="noiseDecayRatio" value="1.3"/>
+    <CURVE name="noiseCutHz" type="exp" lo="1800" hi="11000"/>
+    <PARAM name="noiseQ" value="0.8"/>
+    <PARAM name="noiseMix" value="0.6"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="1.034"/>
+    <PARAM name="diceTuneSt" value="5"/>
+    <ARRAY name="diceModeWeights" values="1,0.1,0.3,0.3"/>
+  </SNARE>
+  <CLAP>
+    <ARRAY name="baseHz" values="900"/>
+    <PARAM name="depthOct" value="1"/>
+    <PARAM name="pmIndex" value="2"/>
+    <PARAM name="tauMs" value="3"/>
+    <PARAM name="rateMinHz" value="5"/>
+    <PARAM name="rateMaxHz" value="2000"/>
+    <ARRAY name="bodyT60Ms" values="30,90,300"/>
+    <PARAM name="noiseDecayRatio" value="2.5"/>
+    <CURVE name="noiseCutHz" type="exp" lo="800" hi="5000"/>
+    <PARAM name="noiseQ" value="1.6"/>
+    <PARAM name="noiseMix" value="0.92"/>
+    <PARAM name="noiseClap" value="1"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="1.656"/>
+    <PARAM name="diceTuneSt" value="5"/>
+    <ARRAY name="diceModeWeights" values="1,0.1,0.2,0.3"/>
+  </CLAP>
+  <TOM>
+    <ARRAY name="baseHz" values="90,120,160"/>
+    <PARAM name="depthOct" value="2"/>
+    <PARAM name="pmIndex" value="1.5"/>
+    <PARAM name="tauMs" value="25"/>
+    <PARAM name="rateMinHz" value="0.5"/>
+    <PARAM name="rateMaxHz" value="400"/>
+    <ARRAY name="bodyT60Ms" values="120,380,1200"/>
+    <PARAM name="noiseDecayRatio" value="0.4"/>
+    <CURVE name="noiseCutHz" type="exp" lo="300" hi="5000"/>
+    <PARAM name="noiseQ" value="0.9"/>
+    <PARAM name="noiseMix" value="0.12"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.684"/>
+    <PARAM name="diceTuneSt" value="6"/>
+    <ARRAY name="diceModeWeights" values="1,0.6,0.2,0.2"/>
+  </TOM>
+  <RIM>
+    <ARRAY name="baseHz" values="420"/>
+    <PARAM name="depthOct" value="1"/>
+    <PARAM name="pmIndex" value="2.5"/>
+    <PARAM name="tauMs" value="2"/>
+    <PARAM name="rateMinHz" value="5"/>
+    <PARAM name="rateMaxHz" value="2000"/>
+    <ARRAY name="bodyT60Ms" values="15,45,150"/>
+    <PARAM name="noiseDecayRatio" value="0.6"/>
+    <CURVE name="noiseCutHz" type="exp" lo="1500" hi="9000"/>
+    <PARAM name="noiseQ" value="1.2"/>
+    <PARAM name="noiseMix" value="0.35"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="1.760"/>
+    <PARAM name="diceTuneSt" value="5"/>
+    <ARRAY name="diceModeWeights" values="1,0.1,0.5,0.3"/>
+  </RIM>
+  <CH>
+    <ARRAY name="baseHz" values="3200"/>
+    <PARAM name="depthOct" value="0.5"/>
+    <PARAM name="pmIndex" value="3"/>
+    <PARAM name="tauMs" value="1"/>
+    <PARAM name="rateMinHz" value="50"/>
+    <PARAM name="rateMaxHz" value="6000"/>
+    <ARRAY name="bodyT60Ms" values="30,85,270"/>
+    <PARAM name="noiseDecayRatio" value="1"/>
+    <CURVE name="noiseCutHz" type="exp" lo="7000" hi="16000"/>
+    <PARAM name="noiseQ" value="0.7"/>
+    <PARAM name="noiseMix" value="0.9"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="1.316"/>
+    <PARAM name="diceTuneSt" value="4"/>
+    <ARRAY name="diceModeWeights" values="0.5,0.1,1,0.5"/>
+  </CH>
+  <OH>
+    <ARRAY name="baseHz" values="3200"/>
+    <PARAM name="depthOct" value="0.5"/>
+    <PARAM name="pmIndex" value="3"/>
+    <PARAM name="tauMs" value="1"/>
+    <PARAM name="rateMinHz" value="50"/>
+    <PARAM name="rateMaxHz" value="6000"/>
+    <ARRAY name="bodyT60Ms" values="120,450,1500"/>
+    <PARAM name="noiseDecayRatio" value="1"/>
+    <CURVE name="noiseCutHz" type="exp" lo="7000" hi="16000"/>
+    <PARAM name="noiseQ" value="0.7"/>
+    <PARAM name="noiseMix" value="0.9"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.714"/>
+    <PARAM name="diceTuneSt" value="4"/>
+    <ARRAY name="diceModeWeights" values="0.5,0.1,1,0.5"/>
+  </OH>
+  <CRASH>
+    <ARRAY name="baseHz" values="2400"/>
+    <PARAM name="depthOct" value="0.5"/>
+    <PARAM name="pmIndex" value="3.5"/>
+    <PARAM name="tauMs" value="2"/>
+    <PARAM name="rateMinHz" value="50"/>
+    <PARAM name="rateMaxHz" value="5000"/>
+    <ARRAY name="bodyT60Ms" values="250,1100,3200"/>
+    <PARAM name="noiseDecayRatio" value="1"/>
+    <CURVE name="noiseCutHz" type="exp" lo="3500" hi="12000"/>
+    <PARAM name="noiseQ" value="0.6"/>
+    <PARAM name="noiseMix" value="0.9"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.972"/>
+    <PARAM name="diceTuneSt" value="4"/>
+    <ARRAY name="diceModeWeights" values="0.4,0.1,1,0.5"/>
+  </CRASH>
+  <RIDE>
+    <ARRAY name="baseHz" values="3800"/>
+    <PARAM name="depthOct" value="0.3"/>
+    <PARAM name="pmIndex" value="3"/>
+    <PARAM name="tauMs" value="2"/>
+    <PARAM name="rateMinHz" value="50"/>
+    <PARAM name="rateMaxHz" value="5000"/>
+    <ARRAY name="bodyT60Ms" values="250,1000,3500"/>
+    <PARAM name="noiseDecayRatio" value="0.8"/>
+    <CURVE name="noiseCutHz" type="exp" lo="6500" hi="16000"/>
+    <PARAM name="noiseQ" value="0.8"/>
+    <PARAM name="noiseMix" value="0.88"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.750"/>
+    <PARAM name="diceTuneSt" value="4"/>
+    <ARRAY name="diceModeWeights" values="0.4,0.1,1,0.4"/>
+  </RIDE>
+  <COWBELL>
+    <ARRAY name="baseHz" values="560"/>
+    <PARAM name="depthOct" value="0.5"/>
+    <PARAM name="pmIndex" value="3"/>
+    <PARAM name="tauMs" value="2"/>
+    <PARAM name="rateMinHz" value="20"/>
+    <PARAM name="rateMaxHz" value="3000"/>
+    <ARRAY name="bodyT60Ms" values="30,105,450"/>
+    <PARAM name="noiseDecayRatio" value="0.3"/>
+    <CURVE name="noiseCutHz" type="exp" lo="1000" hi="6000"/>
+    <PARAM name="noiseQ" value="1"/>
+    <PARAM name="noiseMix" value="0.15"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.762"/>
+    <PARAM name="diceTuneSt" value="6"/>
+    <ARRAY name="diceModeWeights" values="0.5,0.1,1,0.3"/>
+  </COWBELL>
+  <CONGA>
+    <ARRAY name="baseHz" values="300"/>
+    <PARAM name="depthOct" value="1"/>
+    <PARAM name="pmIndex" value="1.5"/>
+    <PARAM name="tauMs" value="10"/>
+    <PARAM name="rateMinHz" value="1"/>
+    <PARAM name="rateMaxHz" value="1000"/>
+    <ARRAY name="bodyT60Ms" values="80,260,800"/>
+    <PARAM name="noiseDecayRatio" value="0.3"/>
+    <CURVE name="noiseCutHz" type="exp" lo="1000" hi="6000"/>
+    <PARAM name="noiseQ" value="1"/>
+    <PARAM name="noiseMix" value="0.15"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="0.3"/>
+    <PARAM name="level" value="0.854"/>
+    <PARAM name="diceTuneSt" value="5"/>
+    <ARRAY name="diceModeWeights" values="1,0.3,0.3,0.15"/>
+  </CONGA>
+  <SHAKER>
+    <ARRAY name="baseHz" values="5000"/>
+    <PARAM name="depthOct" value="0.2"/>
+    <PARAM name="pmIndex" value="2.5"/>
+    <PARAM name="tauMs" value="1"/>
+    <PARAM name="rateMinHz" value="50"/>
+    <PARAM name="rateMaxHz" value="6000"/>
+    <ARRAY name="bodyT60Ms" values="30,90,300"/>
+    <PARAM name="noiseDecayRatio" value="1"/>
+    <CURVE name="noiseCutHz" type="exp" lo="4000" hi="14000"/>
+    <PARAM name="noiseQ" value="0.8"/>
+    <PARAM name="noiseMix" value="0.95"/>
+    <PARAM name="noiseClap" value="0"/>
+    <PARAM name="noiseAttackMs" value="12"/>
+    <PARAM name="level" value="1.668"/>
+    <PARAM name="diceTuneSt" value="3"/>
+    <ARRAY name="diceModeWeights" values="0.4,0.1,0.8,1"/>
+  </SHAKER>
+</ENGINE>

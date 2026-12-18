@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PCM engine data: one ROM per voice, played by RomPlayer. decayMs k2 is the VCA time constant that rough-fits the
+     default take on the decay255 ROM, k0 its decay0 take, k4 leaves the whole ROM. The Reza control at 50 is the
+     default; toneLpHz and toneTilt are neutral at 50. level = 0.8 x the ROM peak.
+     baseFreqHz is the fundamental measured on the ROM (the Conga: High Tom x 1.5). The synth* fields are the DSP
+     recipe of each table for -DREZA_ROMS_DIR=OFF only (provisional).
+     snappyHz/snappyCutDb/snappyBoostDb split the snares at a complementary crossover whose high band
+     follows Punch (0 dB at 50, so the ROM is unchanged; 0 Hz = off on every other voice); the kicks keep the ROM's
+     0-80 ms plateau at Decay 50 (decayMs k2 2000); the Crash is tamed at Tone 50 (toneLpHz k2 11500, level 0.5)
+     and gets its raw ROM brightness back above 50. -->
+<ENGINE id="pcm" version="1">
+  <!-- Kick A: ROM pcm/bd_n36.wav (note 36) -->
+  <KICKA>
+    <PARAM name="baseFreqHz" value="57.4"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="10" k1="40" k2="2000" k3="10000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.8"/>
+    <PARAM name="synthLengthMs" value="320"/>
+    <PARAM name="synthToneHz" value="150"/>
+    <PARAM name="synthToneEndHz" value="57.4"/>
+    <PARAM name="synthPitchMs" value="10"/>
+    <PARAM name="synthToneMs" value="120"/>
+    <PARAM name="synthToneShape" value="0.2"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.15"/>
+    <PARAM name="synthNoiseMs" value="4"/>
+    <PARAM name="synthNoiseBpHz" value="3000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="11"/>
+  </KICKA>
+  <!-- Kick B: ROM bd_n35.wav (note 35) -->
+  <KICKB>
+    <PARAM name="baseFreqHz" value="57.2"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="9" k1="25" k2="2000" k3="10000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.81"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="140"/>
+    <PARAM name="synthToneEndHz" value="57.2"/>
+    <PARAM name="synthPitchMs" value="12"/>
+    <PARAM name="synthToneMs" value="90"/>
+    <PARAM name="synthToneShape" value="0.2"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.15"/>
+    <PARAM name="synthNoiseMs" value="4"/>
+    <PARAM name="synthNoiseBpHz" value="3000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="12"/>
+  </KICKB>
+  <!-- Snare A: ROM sd_n38.wav (note 38) -->
+  <SNAREA>
+    <PARAM name="baseFreqHz" value="174.8"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="9" k1="15" k2="650" k3="1000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="1800"/>
+    <PARAM name="snappyCutDb" value="-24"/>
+    <PARAM name="snappyBoostDb" value="4.5"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="1"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="330"/>
+    <PARAM name="synthToneEndHz" value="174.8"/>
+    <PARAM name="synthPitchMs" value="8"/>
+    <PARAM name="synthToneMs" value="45"/>
+    <PARAM name="synthToneShape" value="0.1"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.8"/>
+    <PARAM name="synthNoiseMs" value="70"/>
+    <PARAM name="synthNoiseBpHz" value="5500"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="13"/>
+  </SNAREA>
+  <!-- Snare B: ROM sd_n40.wav (note 40) -->
+  <SNAREB>
+    <PARAM name="baseFreqHz" value="179.8"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="11" k1="20" k2="900" k3="1200" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="1800"/>
+    <PARAM name="snappyCutDb" value="-24"/>
+    <PARAM name="snappyBoostDb" value="4.5"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.91"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="360"/>
+    <PARAM name="synthToneEndHz" value="179.8"/>
+    <PARAM name="synthPitchMs" value="8"/>
+    <PARAM name="synthToneMs" value="40"/>
+    <PARAM name="synthToneShape" value="0.1"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.9"/>
+    <PARAM name="synthNoiseMs" value="90"/>
+    <PARAM name="synthNoiseBpHz" value="6500"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="14"/>
+  </SNAREB>
+  <!-- Clap: ROM clap_n39.wav (note 39) -->
+  <CLAP>
+    <PARAM name="baseFreqHz" value="1000"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="10" k1="75" k2="568" k3="2000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.83"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="1"/>
+    <PARAM name="synthNoiseMs" value="90"/>
+    <PARAM name="synthNoiseBpHz" value="1200"/>
+    <PARAM name="synthNoiseBursts" value="4"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="15"/>
+  </CLAP>
+  <!-- Rimshot: ROM rim_n37.wav (note 37) -->
+  <RIM>
+    <PARAM name="baseFreqHz" value="450"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="21" k1="55" k2="140" k3="600" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.81"/>
+    <PARAM name="synthLengthMs" value="120"/>
+    <PARAM name="synthToneHz" value="1700"/>
+    <PARAM name="synthToneEndHz" value="1650"/>
+    <PARAM name="synthPitchMs" value="2"/>
+    <PARAM name="synthToneMs" value="12"/>
+    <PARAM name="synthToneShape" value="0.6"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.3"/>
+    <PARAM name="synthNoiseMs" value="6"/>
+    <PARAM name="synthNoiseBpHz" value="4500"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="16"/>
+  </RIM>
+  <!-- Low Tom: ROM lt_n41.wav (note 41) -->
+  <LOWTOM>
+    <PARAM name="baseFreqHz" value="97.2"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="39" k1="52" k2="70" k3="450" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.72"/>
+    <PARAM name="synthLengthMs" value="700"/>
+    <PARAM name="synthToneHz" value="150"/>
+    <PARAM name="synthToneEndHz" value="97.2"/>
+    <PARAM name="synthPitchMs" value="8"/>
+    <PARAM name="synthToneMs" value="95"/>
+    <PARAM name="synthToneShape" value="0.1"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.1"/>
+    <PARAM name="synthNoiseMs" value="15"/>
+    <PARAM name="synthNoiseBpHz" value="2000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="17"/>
+  </LOWTOM>
+  <!-- Mid Tom: ROM mt_n45.wav (note 45) -->
+  <MIDTOM>
+    <PARAM name="baseFreqHz" value="120.1"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="39" k1="52" k2="70" k3="450" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.79"/>
+    <PARAM name="synthLengthMs" value="700"/>
+    <PARAM name="synthToneHz" value="185"/>
+    <PARAM name="synthToneEndHz" value="120.1"/>
+    <PARAM name="synthPitchMs" value="8"/>
+    <PARAM name="synthToneMs" value="90"/>
+    <PARAM name="synthToneShape" value="0.1"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.1"/>
+    <PARAM name="synthNoiseMs" value="15"/>
+    <PARAM name="synthNoiseBpHz" value="2400"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="18"/>
+  </MIDTOM>
+  <!-- High Tom: ROM ht_n48.wav (note 48) -->
+  <HIGHTOM>
+    <PARAM name="baseFreqHz" value="144.25"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="39" k1="52" k2="70" k3="450" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.72"/>
+    <PARAM name="synthLengthMs" value="700"/>
+    <PARAM name="synthToneHz" value="235"/>
+    <PARAM name="synthToneEndHz" value="144.25"/>
+    <PARAM name="synthPitchMs" value="8"/>
+    <PARAM name="synthToneMs" value="85"/>
+    <PARAM name="synthToneShape" value="0.1"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.1"/>
+    <PARAM name="synthNoiseMs" value="15"/>
+    <PARAM name="synthNoiseBpHz" value="2800"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="19"/>
+  </HIGHTOM>
+  <!-- Closed Hat: ROM chh_n42.wav (note 42) -->
+  <CH>
+    <PARAM name="baseFreqHz" value="8000"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="3" k1="11" k2="31" k3="160" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.75"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.5"/>
+    <PARAM name="synthNoiseMs" value="30"/>
+    <PARAM name="synthNoiseBpHz" value="9000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0.8"/>
+    <PARAM name="synthSeed" value="20"/>
+  </CH>
+  <!-- Open Hat: ROM ohh_n46.wav (note 46) -->
+  <OH>
+    <PARAM name="baseFreqHz" value="8000"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="3" k1="35" k2="700" k3="2000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.67"/>
+    <PARAM name="synthLengthMs" value="400"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.5"/>
+    <PARAM name="synthNoiseMs" value="200"/>
+    <PARAM name="synthNoiseBpHz" value="9000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0.8"/>
+    <PARAM name="synthSeed" value="21"/>
+  </OH>
+  <!-- Crash: ROM crash_n49.wav (note 49) -->
+  <CRASH>
+    <PARAM name="baseFreqHz" value="5000"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="3" k1="60" k2="1362" k3="4000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="11500" k3="24000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.5"/>
+    <PARAM name="synthLengthMs" value="1300"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.6"/>
+    <PARAM name="synthNoiseMs" value="600"/>
+    <PARAM name="synthNoiseBpHz" value="7000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0.9"/>
+    <PARAM name="synthSeed" value="22"/>
+  </CRASH>
+  <!-- Ride: ROM ride_n51.wav (note 51) -->
+  <RIDE>
+    <PARAM name="baseFreqHz" value="4500"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="11" k1="110" k2="1350" k3="4000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.5"/>
+    <PARAM name="synthLengthMs" value="1300"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.3"/>
+    <PARAM name="synthNoiseMs" value="700"/>
+    <PARAM name="synthNoiseBpHz" value="5000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="1"/>
+    <PARAM name="synthSeed" value="23"/>
+  </RIDE>
+  <!-- Cowbell: ROM cow_n56.wav (note 56) -->
+  <COWBELL>
+    <PARAM name="baseFreqHz" value="560"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="22" k1="75" k2="251" k3="1000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.88"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="560"/>
+    <PARAM name="synthToneEndHz" value="560"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="90"/>
+    <PARAM name="synthToneShape" value="0.9"/>
+    <PARAM name="synthTone2Ratio" value="1.48"/>
+    <PARAM name="synthNoiseMix" value="0"/>
+    <PARAM name="synthNoiseMs" value="1"/>
+    <PARAM name="synthNoiseBpHz" value="1000"/>
+    <PARAM name="synthNoiseBursts" value="1"/>
+    <PARAM name="synthMetalMix" value="0"/>
+    <PARAM name="synthSeed" value="24"/>
+  </COWBELL>
+  <!-- Shaker: ROM tamb_n54.wav (note 54) -->
+  <SHAKER>
+    <PARAM name="baseFreqHz" value="6000"/>
+    <PARAM name="pitchRatio" value="1"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="10" k1="160" k2="2741" k3="10000" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="2500" k1="7000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.93"/>
+    <PARAM name="synthLengthMs" value="300"/>
+    <PARAM name="synthToneHz" value="0"/>
+    <PARAM name="synthToneEndHz" value="0"/>
+    <PARAM name="synthPitchMs" value="1"/>
+    <PARAM name="synthToneMs" value="1"/>
+    <PARAM name="synthToneShape" value="0"/>
+    <PARAM name="synthTone2Ratio" value="0"/>
+    <PARAM name="synthNoiseMix" value="0.7"/>
+    <PARAM name="synthNoiseMs" value="70"/>
+    <PARAM name="synthNoiseBpHz" value="8000"/>
+    <PARAM name="synthNoiseBursts" value="2"/>
+    <PARAM name="synthMetalMix" value="0.6"/>
+    <PARAM name="synthSeed" value="25"/>
+  </SHAKER>
+  <!-- Conga: no ROM of its own; the High Tom ROM played 1.5x faster and shorter (invented). -->
+  <CONGA>
+    <PARAM name="baseFreqHz" value="216.375"/>
+    <PARAM name="pitchRatio" value="1.5"/>
+    <PARAM name="holdMs" value="0"/>
+    <CURVE name="decayMs" type="knots5" k0="30" k1="50" k2="90" k3="400" k4="100000"/>
+    <CURVE name="toneLpHz" type="knots5" k0="1200" k1="4000" k2="48000" k3="48000" k4="48000"/>
+    <CURVE name="toneTilt" type="knots5" k0="0" k1="0" k2="0" k3="0.3" k4="0.6"/>
+    <PARAM name="hpHz" value="20"/>
+    <PARAM name="punchDepth" value="0.6"/>
+    <PARAM name="punchMs" value="12"/>
+    <PARAM name="snappyHz" value="0"/>
+    <PARAM name="snappyCutDb" value="0"/>
+    <PARAM name="snappyBoostDb" value="0"/>
+    <PARAM name="toneSmoothMs" value="5"/>
+    <PARAM name="satWarmth" value="0"/>
+    <PARAM name="level" value="0.72"/>
+  </CONGA>
+</ENGINE>

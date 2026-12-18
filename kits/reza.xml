@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factory note map for Reza (16 rows, one per drum slot; the first role of a list is the main one).
+     Covers all 21 Trado Drummer/song roles: the Trado roles are the contract of styles and songs, this map is the adapter.
+     - The Clap row (39) carries the three clap roles, clap first (the main one): clap_room and clap_click fold into it. Measured on the
+       factory songs: 212 of the 221 steps where clap_room or clap_click hit are also a clap step (there the louder one sounds, as with
+       the toms); the other 9 sound on the Clap row on their own step, so no hit is lost.
+     - Cowbell (56) carries the role cowbell, so Reza's Cowbell pad can be played from Trado.
+     - The six GM toms fall in three rows: Low Tom (45) plays tom6 and tom5, Mid Tom (47) tom3 and tom4,
+       High Tom (48) tom2 and tom1. When two of them meet in a step the louder one sounds.
+     - FX / Zap (54) is not a row of this kit; Clap Room (58) and Clap Click (59) are folded into the Clap row.
+     Keep identical to kits/reza.xml of the Reza repository.
+     No channel attribute: loading it keeps the instance's current MIDI channel. -->
+<TRADOKIT version="1" name="Reza">
+  <ROW out="36" name="Kick A" role="kick" icon="kick"/>
+  <ROW out="35" name="Kick B" role="kick_sub" icon="kick"/>
+  <ROW out="38" name="Snare A" role="snare" icon="snare"/>
+  <ROW out="40" name="Snare B" role="snare_alt" icon="snare"/>
+  <ROW out="37" name="Rimshot" role="rim" icon="rimshot"/>
+  <ROW out="39" name="Clap" role="clap clap_room clap_click" icon="clap"/>
+  <ROW out="42" name="Closed Hat" role="hat" icon="hatClosed"/>
+  <ROW out="46" name="Open Hat" role="hat_open" icon="hatOpen"/>
+  <ROW out="70" name="Shaker" role="shaker" icon="hatClosed"/>
+  <ROW out="45" name="Low Tom" role="tom6 tom5" icon="tomLow"/>
+  <ROW out="47" name="Mid Tom" role="tom3 tom4" icon="tomLowMid"/>
+  <ROW out="48" name="High Tom" role="tom2 tom1" icon="tomHigh"/>
+  <ROW out="63" name="Conga" role="perc" icon="tomLowMid"/>
+  <ROW out="56" name="Cowbell" role="cowbell" icon="rimshot"/>
+  <ROW out="49" name="Crash" role="crash" icon="crash"/>
+  <ROW out="51" name="Ride" role="ride" icon="ride"/>
+</TRADOKIT>

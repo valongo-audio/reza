@@ -1,0 +1,298 @@
+cmake_minimum_required(VERSION 3.22)
+
+# macOS: x86_64 for local builds; CI and releases build Universal with
+# -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" (make build-universal).
+set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "Build architecture for macOS")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS deployment version" FORCE)
+
+project(Reza VERSION 1.0.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(FetchContent)
+include(CTest)
+
+# Pin JUCE 8.0.16-security (AGPLv3)
+FetchContent_Declare(
+    JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG        8.0.16-security
+    GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(JUCE)
+
+# ---- Factory library generator (pure C++17): library/ -> build/generated/RezaFactoryLibrary.h ----
+add_executable(reza_library_gen
+    tools/library_gen.cpp
+    Source/RezaState.cpp
+)
+
+target_include_directories(reza_library_gen PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+)
+
+target_compile_options(reza_library_gen PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+set(REZA_GENERATED_DIR ${CMAKE_BINARY_DIR}/generated)
+set(REZA_FACTORY_LIBRARY_HEADER ${REZA_GENERATED_DIR}/RezaFactoryLibrary.h)
+set(REZA_ENGINE_909_HEADER ${REZA_GENERATED_DIR}/RezaEngine909Data.h)
+set(REZA_ENGINE_808_HEADER ${REZA_GENERATED_DIR}/RezaEngine808Data.h)
+set(REZA_ENGINE_606_HEADER ${REZA_GENERATED_DIR}/RezaEngine606Data.h)
+set(REZA_ENGINE_707_HEADER ${REZA_GENERATED_DIR}/RezaEngine707Data.h)
+set(REZA_ENGINE_SYN_HEADER ${REZA_GENERATED_DIR}/RezaEngineSynData.h)
+set(REZA_ENGINE_ROMS_HEADER ${REZA_GENERATED_DIR}/RezaEngineRoms.h)
+
+# ROM tables: 6-bit tables for the CLUB voices (club/{chat,hat,crash,ride}.wav) and 8-bit tables for the PCM ones
+# (pcm/*.wav, 15 files). REZA_ROMS_DIR is the folder that holds both; the default is the CC0 set in library/roms
+# (traceability in library/roms/SOURCES.md). Pass -DREZA_ROMS_DIR=OFF (or an empty value) to synthesize every table
+# by DSP from library/engines/club.xml and pcm.xml instead. A relative path is resolved against the source tree.
+set(REZA_ROMS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/library/roms" CACHE STRING "Folder with the ROM WAVs (club/ and pcm/ subfolders); OFF or empty = DSP synthesis")
+set(_reza_roms_dir "${REZA_ROMS_DIR}")
+string(STRIP "${_reza_roms_dir}" _reza_roms_dir)
+if(_reza_roms_dir STREQUAL "" OR _reza_roms_dir MATCHES "^(OFF|off|FALSE|false|NO|no|0|N|n)$")
+    set(REZA_ROMS_ENABLED OFF)
+else()
+    set(REZA_ROMS_ENABLED ON)
+    get_filename_component(_reza_roms_dir "${_reza_roms_dir}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
+
+if(REZA_ROMS_ENABLED)
+    set(REZA_ROMS_909_DIR "${_reza_roms_dir}/club")
+    set(REZA_ROMS_707_DIR "${_reza_roms_dir}/pcm")
+    set(REZA_ROM_FILES
+        "${REZA_ROMS_909_DIR}/chat.wav"
+        "${REZA_ROMS_909_DIR}/hat.wav"
+        "${REZA_ROMS_909_DIR}/crash.wav"
+        "${REZA_ROMS_909_DIR}/ride.wav"
+    )
+    foreach(_rom707 IN ITEMS bd_n36 bd_n35 sd_n38 sd_n40 clap_n39 rim_n37 lt_n41 mt_n45 ht_n48 chh_n42 ohh_n46 crash_n49 ride_n51 cow_n56 tamb_n54)
+        list(APPEND REZA_ROM_FILES "${REZA_ROMS_707_DIR}/${_rom707}.wav")
+    endforeach()
+    foreach(_rom_file IN LISTS REZA_ROM_FILES)
+        if(NOT EXISTS "${_rom_file}")
+            message(FATAL_ERROR "REZA_ROMS_DIR='${REZA_ROMS_DIR}' requires ${_rom_file} (or pass -DREZA_ROMS_DIR=OFF for DSP synthesis)")
+        endif()
+    endforeach()
+    set(REZA_ROM_GEN_ARGS --roms ${REZA_ROMS_909_DIR} --roms-pcm ${REZA_ROMS_707_DIR})
+    set(REZA_ROM_GEN_DEPS ${REZA_ROM_FILES})
+    message(STATUS "Reza ROMs: WAV tables from ${_reza_roms_dir}")
+else()
+    set(REZA_ROM_GEN_ARGS --synth-roms)
+    set(REZA_ROM_GEN_DEPS)
+    message(STATUS "Reza ROMs: REZA_ROMS_DIR is OFF (DSP synthesis from library/engines/club.xml and pcm.xml)")
+endif()
+
+# Any change under library/ (kits, manifest, samples, engines) re-validates and regenerates headers.
+file(GLOB_RECURSE REZA_LIBRARY_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/library/*)
+list(FILTER REZA_LIBRARY_FILES EXCLUDE REGEX "\\.DS_Store$")
+
+add_custom_command(
+    OUTPUT ${REZA_FACTORY_LIBRARY_HEADER} ${REZA_ENGINE_909_HEADER} ${REZA_ENGINE_808_HEADER} ${REZA_ENGINE_606_HEADER} ${REZA_ENGINE_707_HEADER} ${REZA_ENGINE_SYN_HEADER} ${REZA_ENGINE_ROMS_HEADER}
+    COMMAND reza_library_gen ${CMAKE_CURRENT_SOURCE_DIR}/library ${REZA_FACTORY_LIBRARY_HEADER} ${REZA_ENGINE_909_HEADER} ${REZA_ENGINE_ROMS_HEADER} --engine-warm ${REZA_ENGINE_808_HEADER} --engine-snap ${REZA_ENGINE_606_HEADER} --engine-pcm ${REZA_ENGINE_707_HEADER} --engine-reza ${REZA_ENGINE_SYN_HEADER} ${REZA_ROM_GEN_ARGS}
+    DEPENDS reza_library_gen ${REZA_LIBRARY_FILES} ${REZA_ROM_GEN_DEPS}
+    COMMENT "Validating library/ and generating RezaFactoryLibrary.h, RezaEngine909Data.h, RezaEngine808Data.h, RezaEngine606Data.h, RezaEngine707Data.h, RezaEngineSynData.h and RezaEngineRoms.h"
+    VERBATIM
+)
+
+add_custom_target(reza_factory_library DEPENDS ${REZA_FACTORY_LIBRARY_HEADER} ${REZA_ENGINE_909_HEADER} ${REZA_ENGINE_808_HEADER} ${REZA_ENGINE_606_HEADER} ${REZA_ENGINE_707_HEADER} ${REZA_ENGINE_SYN_HEADER} ${REZA_ENGINE_ROMS_HEADER})
+
+# ---- Main Instrument Plugin Target (VST3 + AU) ----
+juce_add_plugin(Reza
+    COMPANY_NAME               "Valongo Audio"
+    BUNDLE_ID                  "com.valongoaudio.reza"
+    PRODUCT_NAME               "Reza"
+    PLUGIN_MANUFACTURER_CODE   Vlng
+    PLUGIN_CODE                Reza
+    FORMATS                    VST3 AU
+    IS_SYNTH                   TRUE
+    NEEDS_MIDI_INPUT           TRUE
+    NEEDS_MIDI_OUTPUT          FALSE
+    IS_MIDI_EFFECT             FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD    TRUE
+    VST3_CATEGORIES            Instrument Drum
+    AU_MAIN_TYPE               kAudioUnitType_MusicDevice
+)
+
+juce_generate_juce_header(Reza)
+
+target_sources(Reza PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    Source/RezaState.cpp
+    Source/ui/MixerConsoleView.cpp
+    Source/ui/RezaWidgets.cpp
+    Source/ui/VoicePanels.cpp
+)
+
+target_include_directories(Reza PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${REZA_GENERATED_DIR}
+)
+add_dependencies(Reza reza_factory_library)
+
+target_compile_definitions(Reza PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+)
+
+target_link_libraries(Reza
+    PRIVATE
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
+)
+
+# ---- Pure C++17 Unit Tests (zero JUCE dependency) ----
+add_executable(reza_tests
+    common/test_main.cpp
+    Source/RezaState.cpp
+    tests/test_params.cpp
+    tests/test_state.cpp
+    tests/test_dsp_primitives.cpp
+    tests/test_voices.cpp
+    tests/test_tom_registers.cpp
+    tests/test_master_bus.cpp
+    tests/test_room_reverb.cpp
+    tests/test_room_duck.cpp
+    tests/test_randomizer.cpp
+    tests/test_session_tools.cpp
+    tests/test_scope_and_input.cpp
+    tests/test_kit_metrics.cpp
+    tests/test_kit_loudness.cpp
+    tests/test_library_manifest.cpp
+    tests/test_library_validator.cpp
+    tests/test_factory_kits.cpp
+    tests/test_noalloc.cpp
+    tests/test_engine_safety.cpp
+    tests/test_midi_router.cpp
+    tests/test_pitch_bend.cpp
+    tests/test_cc_map.cpp
+    tests/test_cc_override.cpp
+    tests/test_midi_learn.cpp
+    tests/test_last_cc.cpp
+    tests/test_gear_visibility.cpp
+    tests/test_engine_808.cpp
+    tests/test_engine_606.cpp
+    tests/test_engine_707.cpp
+    tests/test_engine_syn.cpp
+    tests/test_engine_data_override.cpp
+    tests/test_sample_slot.cpp
+    tests/test_channel_eq_comp.cpp
+    tests/test_channel_strip_ui.cpp
+    tests/test_sculpt_ui.cpp
+    tests/test_syn_ui.cpp
+    tests/test_engine_ui.cpp
+    tests/test_voice_chain.cpp
+    tests/test_slot_sleep.cpp
+    tests/test_link.cpp
+)
+
+target_include_directories(reza_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+    ${CMAKE_CURRENT_SOURCE_DIR}/common
+    ${REZA_GENERATED_DIR}
+)
+add_dependencies(reza_tests reza_factory_library)
+
+target_compile_options(reza_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Tests read versioned assets (library/) through this path.
+target_compile_definitions(reza_tests PRIVATE REZA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_test(NAME reza_tests COMMAND reza_tests)
+
+# ---- Pure C++17 CLI WAV Audit Tool (zero JUCE dependency) ----
+add_executable(reza_render
+    tools/reza_render.cpp
+    Source/RezaState.cpp
+)
+
+target_include_directories(reza_render PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+    ${REZA_GENERATED_DIR}
+)
+add_dependencies(reza_render reza_factory_library)
+
+target_compile_options(reza_render PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# ---- Library validator (pure C++17) ----
+add_executable(reza_validate_library
+    tools/validate_library.cpp
+    Source/RezaState.cpp
+)
+
+target_include_directories(reza_validate_library PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+)
+
+target_compile_options(reza_validate_library PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# ---- Factory kits installer (pure C++17): `make build` runs it to refresh installed Kits/Factory/ ----
+add_executable(reza_factory_kits_install
+    tools/install_factory_kits.cpp
+    Source/RezaState.cpp
+)
+
+target_include_directories(reza_factory_kits_install PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+    ${REZA_GENERATED_DIR}
+)
+add_dependencies(reza_factory_kits_install reza_factory_library)
+
+target_compile_options(reza_factory_kits_install PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# ---- UI Snapshot Renderer (renders real RezaAudioProcessorEditor to PNG) ----
+juce_add_console_app(reza_ui_snapshot
+    PRODUCT_NAME "reza_ui_snapshot"
+)
+
+juce_generate_juce_header(reza_ui_snapshot)
+
+target_sources(reza_ui_snapshot PRIVATE
+    tools/reza_ui_snapshot.cpp
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    Source/RezaState.cpp
+    Source/ui/MixerConsoleView.cpp
+    Source/ui/RezaWidgets.cpp
+    Source/ui/VoicePanels.cpp
+)
+
+target_include_directories(reza_ui_snapshot PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+    ${REZA_GENERATED_DIR}
+)
+add_dependencies(reza_ui_snapshot reza_factory_library)
+
+target_compile_definitions(reza_ui_snapshot PRIVATE
+    REZA_UI_SNAPSHOT=1
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JucePlugin_Name="Reza"
+)
+
+target_link_libraries(reza_ui_snapshot PRIVATE
+    juce::juce_audio_utils
+)

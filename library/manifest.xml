@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factory library catalogue. KIT order is program order: Reza Signature is the startup kit (index 0), then the four modernised Classic kits; the five Init kits close the kit list. -->
+<REZA_LIBRARY version="1">
+  <GENRE id="classics" name="Signature &amp; Classics"/>
+  <GENRE id="techno" name="Techno"/>
+  <GENRE id="house" name="House &amp; Acid"/>
+  <GENRE id="electro-breaks" name="Electro &amp; Breaks"/>
+  <GENRE id="hiphop-trap" name="Hip-Hop &amp; Trap"/>
+  <GENRE id="synthwave-pop" name="Synthwave &amp; 80s Pop"/>
+  <GENRE id="dub-downtempo" name="Dub &amp; Downtempo"/>
+  <GENRE id="industrial" name="Industrial &amp; Hardcore"/>
+  <GENRE id="idm-experimental" name="IDM &amp; Experimental"/>
+  <GENRE id="init" name="Init · Raw Engines"/>
+  <KIT id="reza-signature" file="kits/classics/reza-signature.rezakit" genre="classics" engine="MIX" bpm="126" tags="Signature · Flagship · Hybrid · Modern · Punch" status="curated" notes="Startup kit: 5 Club, 4 Warm, 4 PCM and 3 Snap voices with SCULPT, Channel EQ/Comp, a discreet room and the Master Rack."/>
+  <KIT id="classic-club" file="kits/classics/classic-club.rezakit" genre="classics" engine="club" bpm="126" tags="Classic · Club · Modern · Punch" status="curated" notes="Modernised classic: subtle SCULPT, Channel EQ/Comp, a discreet room and the Master Rack. The neutral sound lives in Init Club."/>
+  <KIT id="classic-warm" file="kits/classics/classic-warm.rezakit" genre="classics" engine="warm" bpm="120" tags="Classic · Warm · Analog · Modern" status="curated" notes="Modernised classic: subtle SCULPT, Channel EQ/Comp, a discreet room and the Master Rack. The neutral sound lives in Init Warm."/>
+  <KIT id="classic-pcm" file="kits/classics/classic-pcm.rezakit" genre="classics" engine="pcm" bpm="118" tags="Classic · PCM · 12-Bit · Studio · Crisp" status="curated" notes="Modernised classic: subtle SCULPT, Channel EQ/Comp, a discreet room and the Master Rack. The neutral sound lives in Init PCM."/>
+  <KIT id="classic-snap" file="kits/classics/classic-snap.rezakit" genre="classics" engine="snap" bpm="128" tags="Classic · Snap · Tight · Analog · Crisp" status="curated" notes="Modernised classic: subtle SCULPT, Channel EQ/Comp, a discreet room and the Master Rack. The neutral sound lives in Init Snap."/>
+  <KIT id="session-house" file="kits/house/session-house.rezakit" genre="house" engine="MIX" bpm="124" tags="House · Club · PCM · Warm · Snap · Mixed · Groove · Ghost Notes" status="curated" notes="Mixed kit (6 Club, 4 PCM, 4 Warm, 2 Snap) with Punch compression, 18 % Snare Buzz and ghost notes through Vel Curve."/>
+  <KIT id="deep-warmth" file="kits/house/deep-warmth.rezakit" genre="house" engine="warm" bpm="120" tags="Deep House · Warm · Smooth · Analog" status="curated" notes="16 Warm voices tuned for deep house."/>
+  <KIT id="tech-house-punch" file="kits/house/tech-house-punch.rezakit" genre="house" engine="MIX" bpm="127" tags="Tech House · Punchy · Tight · Club · PCM · Warm · Snap · Mixed" status="curated" notes="Mixed kit (6 Club, 5 PCM, 3 Warm, 2 Snap): a snappy kick and dry tops."/>
+  <KIT id="detroit-techno" file="kits/techno/detroit-techno.rezakit" genre="techno" engine="club" bpm="132" tags="Techno · Driving · Detroit · Raw · Warehouse" status="curated" notes="Kick SCULPT (Sub, Snap, Excite), Channel EQ/Comp, and hats and ride with Excite and room. Conga and Cowbell stay on Club."/>
+  <KIT id="hypnotic-minimal" file="kits/techno/hypnotic-minimal.rezakit" genre="techno" engine="MIX" bpm="134" tags="Hypnotic · Minimal · Modular · Snap · Club · Warm · PCM · Mixed" status="curated" notes="Mixed kit (5 Snap, 5 Club, 4 Warm, 2 PCM): toms and conga with a velocity-sensitive band-pass Filter Env."/>
+  <KIT id="rumble-bunker" file="kits/techno/rumble-bunker.rezakit" genre="techno" engine="club" bpm="142" tags="Hard Techno · Rumble · Dark · Warehouse" status="curated" notes="Kick B on note 36 together with Kick A: a rumble layer (Sub + low-pass Filter Env + a low room with a 60 Hz room high-pass). Metals stay on Club."/>
+  <KIT id="electro-machine" file="kits/electro-breaks/electro-machine.rezakit" genre="electro-breaks" engine="warm" bpm="130" tags="Electro · Warm · Laser · Crisp · Dry" status="curated" notes="16 Warm voices: zapping Kick B, toms with Pitch Depth 160 %, a featured Cowbell and the room at 0 %."/>
+  <KIT id="uk-garage-2-step" file="kits/electro-breaks/uk-garage-2-step.rezakit" genre="electro-breaks" engine="MIX" bpm="132" tags="UKG · 2-Step · Skippy · Crisp · Tight · PCM · Club · Warm · Snap · Mixed" status="curated" notes="Mixed kit (6 PCM, 4 Club, 4 Warm, 2 Snap): a short kick, snares and rim tuned up, very short hats. The Shaker has no shared choke."/>
+  <KIT id="breakbeat-crunch" file="kits/electro-breaks/breakbeat-crunch.rezakit" genre="electro-breaks" engine="pcm" bpm="136" tags="Breakbeat · Jungle · PCM · Parallel · Grit" status="curated" notes="16 PCM voices: Bits on kick, snares and metals (SCULPT takes one colour mode, so the kick uses Bits rather than Sub), Glue 72 %, Mix 74 % and Snare Buzz 38 %."/>
+  <KIT id="sub-authority" file="kits/hiphop-trap/sub-authority.rezakit" genre="hiphop-trap" engine="warm" bpm="140" tags="Trap · Warm · Chromatic Bass · Modern · Sub" status="curated" notes="Kick B on note 84 with Chromatic ±12: a melodic Warm bass line on notes 72–96 (Kick A stays on 36) that avoids the Trado GM map (Conga 63, Shaker 70). 16 Warm voices."/>
+  <KIT id="boom-bap-dusty" file="kits/hiphop-trap/boom-bap-dusty.rezakit" genre="hiphop-trap" engine="MIX" bpm="92" tags="Boom Bap · Hip-Hop · 12-Bit · Dusty · PCM · Warm · Club · Snap · Mixed" status="curated" notes="Mixed kit (6 PCM, 4 Warm, 4 Club, 2 Snap): Bits 25–40 %, fast compression on the snare and Snare Buzz 22 %."/>
+  <KIT id="lo-fi-cassette" file="kits/hiphop-trap/lo-fi-cassette.rezakit" genre="hiphop-trap" engine="snap" bpm="84" tags="Lo-Fi · Tape · Mellow · Chill · Snap" status="curated" notes="16 Snap voices: low tuning, Bits on snares and hats, Tilt -32 and Mix 82 %."/>
+  <KIT id="neon-pcm" file="kits/synthwave-pop/neon-pcm.rezakit" genre="synthwave-pop" engine="pcm" bpm="112" tags="Synthwave · 80s · PCM · Big Room · Pop" status="curated" notes="16 PCM voices: snares and toms in a bright plate-style room (Size 68 %, Damp 14 %) with Excite on the highs."/>
+  <KIT id="midnight-organic" file="kits/dub-downtempo/midnight-organic.rezakit" genre="dub-downtempo" engine="warm" bpm="98" tags="Downtempo · Trip-Hop · Organic · Expressive · Warm" status="curated" notes="16 Warm voices: high Humanize, a negative Vel Curve, a Filter Env that opens on accents and Snare Buzz 28 %."/>
+  <KIT id="iron-foundry" file="kits/industrial/iron-foundry.rezakit" genre="industrial" engine="MIX" bpm="130" tags="Industrial · EBM · Metal · Dark · Aggressive · Club · Snap · PCM · Warm · Mixed" status="curated" notes="Mixed kit (5 Snap, 5 Club, 4 PCM, 2 Warm): a COLOR Metal showcase on snares, toms, rim and cowbell, fast compression and a cold concrete room."/>
+  <KIT id="fold-and-glitch" file="kits/idm-experimental/fold-and-glitch.rezakit" genre="idm-experimental" engine="snap" bpm="114" tags="Glitch · Modular · Micro · Fold · Negative Env" status="curated" notes="16 Snap voices: dry micro-percussion with Fold, a negative Env and Metal/Bits on the metals."/>
+  <KIT id="tape-dub" file="kits/dub-downtempo/tape-dub.rezakit" genre="dub-downtempo" engine="MIX" bpm="116" tags="Dub Techno · Tape · Deep · Spacious · Warm · Club · Snap · PCM · Mixed" status="curated" notes="Mixed kit (6 Warm, 4 Club, 4 Snap, 2 PCM): kicks with Sub and a low-pass Filter Env; rim, clap and Snare B through a dark filter with a long room, Mix 72 %."/>
+  <KIT id="acid-wire" file="kits/house/acid-wire.rezakit" genre="house" engine="snap" bpm="128" tags="Acid · Snap · Dry · Fold · Electro" status="curated" notes="Crash and Ride share choke group 2. Snap kit with Fold + Filter Env + Reso on snares and toms."/>
+  <KIT id="gabber-furnace" file="kits/industrial/gabber-furnace.rezakit" genre="industrial" engine="club" bpm="180" tags="Gabber · Hardcore · Fold · Distorted · Extreme" status="curated" notes="Fold 62–74 % on the kicks, Drive 88–95, Pitch Depth 185 %, Master Drive Hard and high-passed tops. Hats stay on Club."/>
+  <KIT id="martian-signals" file="kits/idm-experimental/martian-signals.rezakit" genre="idm-experimental" engine="MIX" bpm="105" tags="IDM · Experimental · Laser · Bits · Chromatic · Club · Warm · Snap · PCM · Mixed" status="curated" notes="Mixed kit (5 Club, 4 Warm, 4 Snap, 3 PCM). Kick B on note 84 with Chromatic ±12: a Club bass on notes 72–96. Zapping Kick A, toms with a resonant band-pass sweep and cymbals with Bits 72–82 %."/>
+  <KIT id="acid-tin" file="kits/house/acid-tin.rezakit" genre="house" engine="snap" bpm="126" tags="Acid · Snap · Tight · Driven" status="curated" notes="Tinny Snap kit for acid grooves."/>
+  <KIT id="pocket-minimal" file="kits/techno/pocket-minimal.rezakit" genre="techno" engine="snap" bpm="124" tags="Minimal · Snap · Dry · Soft" status="curated" notes="Tight, minimal Snap kit."/>
+  <KIT id="electro-crack" file="kits/electro-breaks/electro-crack.rezakit" genre="electro-breaks" engine="warm" bpm="128" tags="Electro · Warm · Snappy · Tight" status="curated" notes="Warm kit with a cracking, electro snare."/>
+  <KIT id="long-sub" file="kits/hiphop-trap/long-sub.rezakit" genre="hiphop-trap" engine="warm" bpm="90" tags="Hip Hop · Warm · Long Kick · Deep" status="curated" notes="Warm kit with long sub kicks."/>
+  <KIT id="dry-rig" file="kits/techno/dry-rig.rezakit" genre="techno" engine="warm" bpm="130" tags="Techno · Warm · Dry · Hard" status="curated" notes="Dry, close Warm kit."/>
+  <KIT id="italo-pulse" file="kits/synthwave-pop/italo-pulse.rezakit" genre="synthwave-pop" engine="pcm" bpm="122" tags="Italo · Synthpop · Darkwave · PCM · Tight" status="curated" notes="Dry and fast PCM kit: short decays, Snap and Excite on snare and clap, hats and shaker at decay 22."/>
+  <KIT id="warehouse-87" file="kits/house/warehouse-87.rezakit" genre="house" engine="pcm" bpm="122" tags="House · PCM · Mellow · Roomy" status="curated" notes="PCM kit with a mellow, warehouse feel."/>
+  <KIT id="sub-steel" file="kits/electro-breaks/sub-steel.rezakit" genre="electro-breaks" engine="MIX" bpm="120" tags="Electro · Warm · Club · Mixed" status="curated" notes="Mixed kit (6 Club, 10 Warm): low Warm drums with a Club clap and metals."/>
+  <KIT id="thump-pcm" file="kits/house/thump-pcm.rezakit" genre="house" engine="MIX" bpm="124" tags="House · PCM · Warm · Mixed" status="curated" notes="PCM kit with both kicks on the Warm engine."/>
+  <KIT id="tin-and-thunder" file="kits/techno/tin-and-thunder.rezakit" genre="techno" engine="MIX" bpm="130" tags="Techno · Snap · Club · Mixed" status="curated" notes="Snap kit with both kicks and the clap on the Club engine."/>
+  <KIT id="patchwork-four" file="kits/idm-experimental/patchwork-four.rezakit" genre="idm-experimental" engine="MIX" bpm="108" tags="IDM · Club · Warm · Snap · PCM" status="curated" notes="Four voices from each engine (Club, Warm, Snap, PCM)."/>
+  <KIT id="init-club" file="kits/init/init-club.rezakit" genre="init" engine="club" bpm="126" tags="Init · Raw · Club · Neutral" status="curated" notes="Neutral starting point: a copy of Classic Club with only the id and name changed."/>
+  <KIT id="init-warm" file="kits/init/init-warm.rezakit" genre="init" engine="warm" bpm="120" tags="Init · Raw · Warm · Neutral" status="curated" notes="Neutral starting point: a copy of Classic Warm with only the id and name changed."/>
+  <KIT id="init-pcm" file="kits/init/init-pcm.rezakit" genre="init" engine="pcm" bpm="120" tags="Init · Raw · PCM · Neutral" status="curated" notes="Neutral starting point, loudness-matched in song: PCM within ±0.6 dB, Crash volume +0.5, otherwise unchanged."/>
+  <KIT id="init-snap" file="kits/init/init-snap.rezakit" genre="init" engine="snap" bpm="120" tags="Init · Raw · Snap · Neutral" status="curated" notes="Neutral starting point, loudness-matched in song: Kick A/B raised and Open Hat lowered from +6 to +4.5 dB."/>
+  <KIT id="init-reza" file="kits/init/init-reza.rezakit" genre="init" engine="reza" bpm="120" tags="Init · Raw · Reza · Neutral" status="draft" notes="Neutral starting point: a copy of Init Club with all 16 voices on REZA and the engine defaults."/>
+  <VOICE id="short-punch-club" file="voices/kick/short-punch-club.rezavoice" type="kick" engine="club" status="curated" notes="Short, punchy kick with SCULPT shaping."/>
+  <VOICE id="hard-floor-club" file="voices/kick/hard-floor-club.rezavoice" type="kick" engine="club" status="curated" notes="Hard, floor-shaking kick."/>
+  <VOICE id="fold-gabber-club" file="voices/kick/fold-gabber-club.rezavoice" type="kick" engine="club" status="curated" notes="Gabber kick with Fold distortion."/>
+  <VOICE id="sub-glide-warm" file="voices/kick/sub-glide-warm.rezavoice" type="kick" engine="warm" status="curated" notes="Warm kick with a gliding sub. One COLOR mode: Sub 40 %."/>
+  <VOICE id="laser-zap-warm" file="voices/kick/laser-zap-warm.rezavoice" type="kick" engine="warm" status="curated" notes="Warm kick with a laser-like pitch zap."/>
+  <VOICE id="dusty-pcm-kick" file="voices/kick/dusty-pcm-kick.rezavoice" type="kick" engine="pcm" status="curated" notes="Dusty, lo-fi PCM kick."/>
+  <VOICE id="tight-analog-snap" file="voices/kick/tight-analog-snap.rezavoice" type="kick" engine="snap" status="curated" notes="Tight analog-style kick."/>
+  <VOICE id="crisp-pcm-kick" file="voices/kick/crisp-pcm-kick.rezavoice" type="kick" engine="pcm" status="curated" notes="Crisp PCM kick."/>
+  <VOICE id="crack-club" file="voices/snare/crack-club.rezavoice" type="snare" engine="club" status="curated" notes="Cracking Club snare with SCULPT shaping."/>
+  <VOICE id="electro-warm-snare" file="voices/snare/electro-warm-snare.rezavoice" type="snare" engine="warm" status="curated" notes="Electro snare on the Warm engine."/>
+  <VOICE id="acid-tight-snap" file="voices/snare/acid-tight-snap.rezavoice" type="snare" engine="snap" status="curated" notes="Tight acid snare."/>
+  <VOICE id="stadium-pcm" file="voices/snare/stadium-pcm.rezavoice" type="snare" engine="pcm" status="curated" notes="Big PCM snare for large rooms."/>
+  <VOICE id="metal-clang-snap" file="voices/snare/metal-clang-snap.rezavoice" type="snare" engine="snap" status="curated" notes="Metallic, clanging snare."/>
+  <VOICE id="dusty-boom-pcm" file="voices/snare/dusty-boom-pcm.rezavoice" type="snare" engine="pcm" status="curated" notes="Dusty PCM snare with a boomy body."/>
+  <VOICE id="wide-club-clap" file="voices/clap/wide-club-clap.rezavoice" type="clap" engine="club" status="curated" notes="Wide Club clap with SCULPT shaping."/>
+  <VOICE id="crisp-warm-clap" file="voices/clap/crisp-warm-clap.rezavoice" type="clap" engine="warm" status="curated" notes="Crisp clap on the Warm engine."/>
+  <VOICE id="dry-pcm-clap" file="voices/clap/dry-pcm-clap.rezavoice" type="clap" engine="pcm" status="curated" notes="Dry PCM clap."/>
+  <VOICE id="phase-slap-snap" file="voices/clap/phase-slap-snap.rezavoice" type="clap" engine="snap" status="curated" notes="Phasey slap clap."/>
+  <VOICE id="tick-club-hat" file="voices/closed-hat/tick-club-hat.rezavoice" type="closed-hat" engine="club" status="curated" notes="Short, ticking Club closed hat with SCULPT shaping."/>
+  <VOICE id="crunch-bits-warm" file="voices/closed-hat/crunch-bits-warm.rezavoice" type="closed-hat" engine="warm" status="curated" notes="Crunchy closed hat with Bits."/>
+  <VOICE id="sizzle-snap-hat" file="voices/closed-hat/sizzle-snap-hat.rezavoice" type="closed-hat" engine="snap" status="curated" notes="Sizzling Snap closed hat."/>
+  <VOICE id="crisp-pcm-hat" file="voices/closed-hat/crisp-pcm-hat.rezavoice" type="closed-hat" engine="pcm" status="curated" notes="Crisp PCM closed hat."/>
+  <VOICE id="long-club-open" file="voices/open-hat/long-club-open.rezavoice" type="open-hat" engine="club" status="curated" notes="Long Club open hat with SCULPT shaping."/>
+  <VOICE id="ring-steam-warm" file="voices/open-hat/ring-steam-warm.rezavoice" type="open-hat" engine="warm" status="curated" notes="Ringing, steamy open hat."/>
+  <VOICE id="analog-snap-open" file="voices/open-hat/analog-snap-open.rezavoice" type="open-hat" engine="snap" status="curated" notes="Analog-style Snap open hat."/>
+  <VOICE id="bright-pcm-open" file="voices/open-hat/bright-pcm-open.rezavoice" type="open-hat" engine="pcm" status="curated" notes="Bright PCM open hat."/>
+  <VOICE id="mid-club-tom" file="voices/tom/mid-club-tom.rezavoice" type="tom" engine="club" status="curated" notes="Mid Club tom with SCULPT shaping."/>
+  <VOICE id="boomy-warm-tom" file="voices/tom/boomy-warm-tom.rezavoice" type="tom" engine="warm" status="curated" notes="Boomy Warm tom."/>
+  <VOICE id="acid-reso-snap" file="voices/tom/acid-reso-snap.rezavoice" type="tom" engine="snap" status="curated" notes="Resonant acid tom."/>
+  <VOICE id="laser-zap-club" file="voices/tom/laser-zap-club.rezavoice" type="tom" engine="club" status="curated" notes="Club tom with a laser zap."/>
+  <VOICE id="rim-shot-club" file="voices/rim/rim-shot-club.rezavoice" type="rim" engine="club" status="curated" notes="Club rim shot with SCULPT shaping."/>
+  <VOICE id="wood-block-warm" file="voices/rim/wood-block-warm.rezavoice" type="rim" engine="warm" status="curated" notes="Woody, block-like Warm rim."/>
+  <VOICE id="sharp-pcm-rim" file="voices/rim/sharp-pcm-rim.rezavoice" type="rim" engine="pcm" status="curated" notes="Sharp PCM rim."/>
+  <VOICE id="bright-club-crash" file="voices/crash/bright-club-crash.rezavoice" type="crash" engine="club" status="curated" notes="Bright Club crash with SCULPT shaping."/>
+  <VOICE id="metallic-snap-crash" file="voices/crash/metallic-snap-crash.rezavoice" type="crash" engine="snap" status="curated" notes="Metallic Snap crash."/>
+  <VOICE id="bell-club-ride" file="voices/ride/bell-club-ride.rezavoice" type="ride" engine="club" status="curated" notes="Bell-like Club ride with SCULPT shaping."/>
+  <VOICE id="clang-pcm-ride" file="voices/ride/clang-pcm-ride.rezavoice" type="ride" engine="pcm" status="curated" notes="Clanging PCM ride. One COLOR mode: Metal 38 %."/>
+  <VOICE id="warm-conga" file="voices/conga/warm-conga.rezavoice" type="conga" engine="warm" status="curated" notes="Warm conga."/>
+  <VOICE id="tribal-club-conga" file="voices/conga/tribal-club-conga.rezavoice" type="conga" engine="club" status="curated" notes="Tribal Club conga."/>
+  <VOICE id="acid-blip-snap" file="voices/conga/acid-blip-snap.rezavoice" type="conga" engine="snap" status="curated" notes="Blippy acid conga."/>
+  <VOICE id="electro-warm-cowbell" file="voices/cowbell/electro-warm-cowbell.rezavoice" type="cowbell" engine="warm" status="curated" notes="Electro cowbell on the Warm engine."/>
+  <VOICE id="rusted-metal-snap" file="voices/cowbell/rusted-metal-snap.rezavoice" type="cowbell" engine="snap" status="curated" notes="Rusty metallic cowbell. One COLOR mode: Metal 68 %."/>
+  <VOICE id="maracas-warm-shaker" file="voices/shaker/maracas-warm-shaker.rezavoice" type="shaker" engine="warm" status="curated" notes="Maracas-style Warm shaker."/>
+  <VOICE id="lofi-grain-pcm" file="voices/shaker/lofi-grain-pcm.rezavoice" type="shaker" engine="pcm" status="curated" notes="Lo-fi, grainy PCM shaker."/>
+  <VOICE id="deep-drop-reza" file="voices/kick/deep-drop-reza.rezavoice" type="kick" engine="reza" status="draft" notes="Deep drop kick: Punch 100 and MOD RANGE 125 % (about five octaves of sweep in 13 ms) with a long sub."/>
+  <VOICE id="rise-bloom-reza" file="voices/tom/rise-bloom-reza.rezavoice" type="tom" engine="reza" status="draft" notes="Tom that rises into its note (Rise)."/>
+  <VOICE id="pm-bell-reza" file="voices/cowbell/pm-bell-reza.rezavoice" type="cowbell" engine="reza" status="draft" notes="Metallic cowbell: audio-rate Sine phase modulation (PM) with Punch 100 and Pitch Time 85 % (the rate is 1.4 times the note)."/>
+  <VOICE id="random-scatter-reza" file="voices/snare/random-scatter-reza.rezavoice" type="snare" engine="reza" status="draft" notes="Snare with a randomised pitch (Random): every hit differs, deterministic per render."/>
+  <VOICE id="reso-clap-reza" file="voices/clap/reso-clap-reza.rezavoice" type="clap" engine="reza" status="draft" notes="Clap with band-pass noise (BP) and Reso 70 %: tuned noise."/>
+  <VOICE id="hp-hat-reza" file="voices/closed-hat/hp-hat-reza.rezavoice" type="closed-hat" engine="reza" status="draft" notes="Closed hat with high-passed noise (HP): thin and bodiless."/>
+  <VOICE id="saw-glass-reza" file="voices/tom/saw-glass-reza.rezavoice" type="tom" engine="reza" status="draft" notes="Saw tom: the tone stays bright through the whole tail (Drive and Fold do not)."/>
+  <VOICE id="gated-snare-reza" file="voices/snare/gated-snare-reza.rezavoice" type="snare" engine="reza" status="draft" notes="Snare with Gate On: constant-level noise with a hard cut."/>
+</REZA_LIBRARY>
