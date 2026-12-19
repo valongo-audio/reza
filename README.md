@@ -1,11 +1,15 @@
 # Reza
 
-A drum synthesizer for macOS, as a **VST3** and **Audio Unit** instrument, built around **musicality** and **easy mixing**. It has no internal sequencer: play it from your DAW or from [Trado](https://github.com/valongo-audio/trado-casal).
+**A drum synthesizer that answers to your touch.**
 
-- **16 independent voices** (`Bank A` + `Bank B`) with a General MIDI default map, choke on the hats and an optional Synth + Sample Layer (WAV / AIFF).
-- **Five engines**, chosen per voice: `CLUB`, `WARM`, `PCM`, `SNAP` and `REZA`. Every sound is DSP; the only recorded audio inside the plug-in is the CC0 sample tables in `library/roms/`, and the Sample Layer only loads your own files.
-- **A fast channel strip** per voice (bipolar filter, EQ, compressor, drive, pan, volume, mute/solo, Humanize), a **17-bus stereo multi-out** (`Main` + 16 direct outs) and a mix-oriented **Drum Buss** (Glue, Drive, Transients, Boom, Tilt, Soft Clipper).
-- **SCULPT**, a per-voice design layer (colour, filter envelope, phase snap, exciter) that works on any engine.
+Play it softly and a drum turns darker, shorter and rounder. Lean in and it opens up and cracks. Reza gives you sixteen voices, five sound engines to mix inside one kit, and a Drum Buss that pulls it all together. Play it from Trado, your DAW or a pad controller.
+
+- **Velocity is more than volume:** A ghost note is quieter, darker, shorter and softer in its attack. An accent brings the brightness, the click and the full pitch drop.
+- **Five engines, one kit:** Each voice picks its own engine. Put a `WARM` kick under `PCM` hats and a `CLUB` clap, or move the whole kit to one engine from a single menu.
+- **Six knobs to the sound you want:** Tune, Decay, Tone, Punch, Drive and Filter on every voice. Add your own WAV or AIFF as a layer when you want some skin on the synth.
+- **A bus that makes it a kit:** Glue, drive, transients, boom, tilt and a soft clipper on Main. Prefer your own chain? Each voice also has a direct out.
+
+Every sound is DSP; the only recorded audio inside the plug-in is the CC0 sample tables in `library/roms/`, and the sample layer only loads your own files.
 
 ## Status
 
