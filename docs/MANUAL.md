@@ -63,7 +63,7 @@ Reza is a Universal (`x86_64` + `arm64`) VST3 and Audio Unit instrument for macO
 
 ### Install from the `.pkg`
 
-Reza comes in the same macOS installer as Trado, Casal and Pazo (`Trado-Casal-macOS-beta9.pkg`). In the *Customize* step it appears as two Reza components, **VST3** and **Audio Unit**. **Both are checked by default**, like Trado and Casal: untick the format your DAW does not use. Either choice also copies the factory kits and voices as files to `~/Library/Application Support/Valongo Audio/Reza/Kits/Factory` and `…/Voices/Factory`, where Pazo finds them (Reza itself has them built in), and puts Reza's licenses in `/Library/Application Support/Valongo Audio/Docs/Reza`. Then restart your DAW and rescan plug-ins.
+Reza comes in the same macOS installer as Trado, Casal and Pazo (`Trado-Casal-macOS-beta10.pkg`). In the *Customize* step it appears as two Reza components, **VST3** and **Audio Unit**. **Both are checked by default**, like Trado and Casal: untick the format your DAW does not use. Either choice also copies the factory kits and voices as files to `~/Library/Application Support/Valongo Audio/Reza/Kits/Factory` and `…/Voices/Factory`, where Pazo finds them (Reza itself has them built in), and puts Reza's licenses in `/Library/Application Support/Valongo Audio/Docs/Reza`. Then restart your DAW and rescan plug-ins.
 
 | Bundle | Folder (installer) |
 | --- | --- |
