@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Vector Punch" sourceVoice="0">
+  <SYNTH model="0" tune="0.7" decay="43" tone="70" punch="90" drive="29" filter="0" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="0" gear_pitch_depth="136" gear_pitch_time="68" gear_body_noise="-20" gear_vel_curve="20" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="35" sculpt_filt_mode="0" sculpt_filt_cutoff="1200" sculpt_filt_env="0" sculpt_filt_reso="20" sculpt_snap_amt="36" sculpt_snap_freq="335" sculpt_excite_amt="22" sculpt_excite_focus="2100" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

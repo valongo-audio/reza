@@ -1550,14 +1550,6 @@ namespace
 {
 constexpr int kFactoryVoiceBaseId = 3000; // menu ids kFactoryVoiceBaseId + index into factory_voices::all()
 
-/** Factory voice type that matches each of the 16 kit slots (library/voices/<type>/). */
-const char* factoryVoiceTypeForSlot (int voiceIndex) noexcept
-{
-    static constexpr const char* kTypes[kNumVoices] = { "kick", "snare", "clap", "closed-hat", "open-hat", "tom", "rim", "crash",
-                                                         "kick", "snare", "tom", "conga", "cowbell", "ride", "shaker", "tom" };
-    return voiceIndex >= 0 && voiceIndex < kNumVoices ? kTypes[voiceIndex] : "";
-}
-
 juce::String factoryVoiceTypeLabel (const juce::String& type)
 {
     if (type == "closed-hat") return "Closed Hat";
@@ -1570,7 +1562,7 @@ void addFactoryVoiceMenu (juce::PopupMenu& menu, int voiceIndex)
 {
     const auto& all = reza::factory_voices::all();
     std::vector<juce::String> types;
-    const juce::String own (factoryVoiceTypeForSlot (voiceIndex));
+    const juce::String own (reza::factory_voices::typeForSlot (voiceIndex));
     for (const auto& v : all)
     {
         const juce::String ty (v.type);

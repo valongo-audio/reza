@@ -224,7 +224,7 @@ TEST (params_snapshot_and_bank_clamping)
 
 TEST (params_factory_kits_valid)
 {
-    CHECK (factory_kits::all().size() == 41);
+    CHECK (factory_kits::all().size() == 80);
     std::set<std::string> seenNames;
     for (const auto& kit : factory_kits::all())
     {

@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Inhale Membrane Reza" sourceVoice="5">
+  <SYNTH model="4" tune="-2" decay="73" tone="38" punch="63" drive="4" filter="-7" syn_wave="1" syn_mod="1" syn_noise_filter="1" syn_noise_reso="42" syn_noise_gate="0" />
+  <GEAR humanize="47" gear_pitch_depth="82" gear_pitch_time="128" gear_body_noise="-49" gear_vel_curve="30" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="3300" sculpt_filt_env="21" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

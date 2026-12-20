@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Pixel Seam" sourceVoice="1">
+  <SYNTH model="2" tune="5" decay="38" tone="52" punch="87" drive="2" filter="-13" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="10" gear_pitch_depth="100" gear_pitch_time="100" gear_body_noise="0" gear_vel_curve="21" />
+  <SCULPT sculpt_color_mode="3" sculpt_color_amt="15" sculpt_filt_mode="0" sculpt_filt_cutoff="1200" sculpt_filt_env="0" sculpt_filt_reso="20" sculpt_snap_amt="30" sculpt_snap_freq="760" sculpt_excite_amt="8" sculpt_excite_focus="2900" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>
