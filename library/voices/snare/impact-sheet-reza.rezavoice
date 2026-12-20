@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Impact Sheet Reza" sourceVoice="1">
+  <SYNTH model="4" tune="-3" decay="64" tone="52" punch="76" drive="5" filter="-26" syn_wave="1" syn_mod="2" syn_noise_filter="1" syn_noise_reso="38" syn_noise_gate="1" />
+  <GEAR humanize="31" gear_pitch_depth="111" gear_pitch_time="92" gear_body_noise="1" gear_vel_curve="23" />
+  <SCULPT sculpt_color_mode="2" sculpt_color_amt="19" sculpt_filt_mode="1" sculpt_filt_cutoff="3300" sculpt_filt_env="0" sculpt_filt_reso="15" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

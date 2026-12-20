@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Harmonic Bloom" sourceVoice="5">
+  <SYNTH model="4" tune="1" decay="57" tone="48" punch="74" drive="5" filter="0" syn_wave="0" syn_mod="2" syn_noise_filter="1" syn_noise_reso="34" syn_noise_gate="0" />
+  <GEAR humanize="0" gear_pitch_depth="100" gear_pitch_time="83" gear_body_noise="-58" gear_vel_curve="-11" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="2100" sculpt_filt_env="24" sculpt_filt_reso="38" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="12" sculpt_excite_focus="2100" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

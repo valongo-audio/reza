@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Wood Slap Snap" sourceVoice="2">
+  <SYNTH model="3" tune="-4" decay="26" tone="44" punch="53" drive="5" filter="-10" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="36" gear_pitch_depth="100" gear_pitch_time="100" gear_body_noise="0" gear_vel_curve="19" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="2" sculpt_filt_cutoff="1500" sculpt_filt_env="24" sculpt_filt_reso="35" sculpt_snap_amt="16" sculpt_snap_freq="490" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

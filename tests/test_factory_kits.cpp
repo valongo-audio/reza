@@ -8,6 +8,7 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
@@ -173,22 +174,23 @@ TEST (factory_signature_and_classic_kits_open_the_library)
     }
 }
 
-// The shape of Library v1 as it stands in library/: ten genres in program order, Reza Signature first, the four Init kits
-// closing the list (in engine order), every kit in a declared genre, and no kit referencing any sample.
-TEST (factory_library_v1_has_ten_genres_in_order_and_init_kits_last)
+// Factory catalogue order: classic and genre kits, eight expansion families, then the five Init kits.
+TEST (factory_library_has_eighteen_genres_and_init_kits_last)
 {
     audit::LibraryManifest manifest;
     std::string error;
     CHECK (audit::parseLibraryManifest (readFile ("library/manifest.xml"), manifest, error));
 
     const char* const genres[] = { "classics", "techno", "house", "electro-breaks", "hiphop-trap", "synthwave-pop",
-                                   "dub-downtempo", "industrial", "idm-experimental", "init" };
-    CHECK (manifest.genres.size() == 10);
-    for (std::size_t i = 0; i < 10 && i < manifest.genres.size(); ++i)
+                                   "dub-downtempo", "industrial", "idm-experimental", "modern-club", "future-drums",
+                                   "analog-boutique", "digital-vintage", "organic-tribal", "industrial-design",
+                                   "cinematic", "experimental", "init" };
+    CHECK (manifest.genres.size() == std::size (genres));
+    for (std::size_t i = 0; i < std::size (genres) && i < manifest.genres.size(); ++i)
         CHECK (manifest.genres[i].id == genres[i]);
 
     const auto& all = factory_kits::all();
-    CHECK (all.size() == 41 && manifest.kits.size() == 41);
+    CHECK (all.size() == 80 && manifest.kits.size() == 80);
     if (all.size() < 5)
         return;
     CHECK (std::string (all.front().id) == "reza-signature");
@@ -210,17 +212,40 @@ TEST (factory_library_v1_has_ten_genres_in_order_and_init_kits_last)
         for (const auto& path : kit.build().samplePaths)
             CHECK (path.empty());
     }
-    CHECK (usedGenres.size() == 10); // no empty genre
+    CHECK (usedGenres.size() == std::size (genres)); // no empty genre
 }
 
 TEST (factory_library_holds_the_catalogue_kits_with_their_engines)
 {
-    CHECK (factory_kits::all().size() == 41);
+    CHECK (factory_kits::all().size() == 80);
+    const std::set<std::string> expansionGenres { "modern-club", "future-drums", "analog-boutique", "digital-vintage",
+                                                  "organic-tribal", "industrial-design", "cinematic", "experimental" };
+    std::map<std::string, int> expansionCounts;
+    std::array<int, kNumModels> expansionModels {};
     for (const auto& kit : factory_kits::all())
     {
+        const auto snapshot = kit.build();
+        CHECK (std::string (kit.engine) == audit::computeKitEngine (snapshot));
+        if (expansionGenres.count (kit.genreId) != 0)
+        {
+            ++expansionCounts[kit.genreId];
+            bool hasReza = false;
+            for (int v = 0; v < kNumVoices; ++v)
+            {
+                const auto model = snapshot.voiceModel (v);
+                ++expansionModels[static_cast<std::size_t> (model)];
+                hasReza = hasReza || model == Model::MReza;
+            }
+            CHECK (hasReza);
+            continue;
+        }
         const std::string id (kit.id);
-        CHECK (std::string (kit.engine) == ((id == "reza-signature" || id == "session-house" || id == "hypnotic-minimal" || id == "tech-house-punch" || id == "uk-garage-2-step" || id == "boom-bap-dusty" || id == "tape-dub" || id == "martian-signals" || id == "iron-foundry" || id == "sub-steel" || id == "thump-pcm" || id == "tin-and-thunder" || id == "patchwork-four") ? "MIX" : (id == "classic-warm" || id == "init-warm" || id == "deep-warmth" || id == "electro-machine" || id == "sub-authority" || id == "midnight-organic" || id == "electro-crack" || id == "long-sub" || id == "dry-rig") ? "warm" : (id == "classic-snap" || id == "init-snap" || id == "acid-wire" || id == "lo-fi-cassette" || id == "fold-and-glitch" || id == "acid-tin" || id == "pocket-minimal") ? "snap" : (id == "classic-pcm" || id == "init-pcm" || id == "breakbeat-crunch" || id == "italo-pulse" || id == "neon-pcm" || id == "warehouse-87") ? "pcm" : (id == "init-reza") ? "reza" : "club"));
+        CHECK (std::string (kit.engine) == ((id == "tidal-memory" || id == "violet-orbit" || id == "reza-signature" || id == "session-house" || id == "hypnotic-minimal" || id == "tech-house-punch" || id == "uk-garage-2-step" || id == "boom-bap-dusty" || id == "tape-dub" || id == "martian-signals" || id == "iron-foundry" || id == "sub-steel" || id == "thump-pcm" || id == "tin-and-thunder" || id == "patchwork-four") ? "MIX" : (id == "classic-warm" || id == "init-warm" || id == "deep-warmth" || id == "electro-machine" || id == "sub-authority" || id == "midnight-organic" || id == "electro-crack" || id == "long-sub" || id == "dry-rig") ? "warm" : (id == "classic-snap" || id == "init-snap" || id == "acid-wire" || id == "lo-fi-cassette" || id == "fold-and-glitch" || id == "acid-tin" || id == "pocket-minimal") ? "snap" : (id == "classic-pcm" || id == "init-pcm" || id == "breakbeat-crunch" || id == "italo-pulse" || id == "neon-pcm" || id == "warehouse-87") ? "pcm" : (id == "init-reza") ? "reza" : "club"));
     }
+    for (const auto& genre : expansionGenres)
+        CHECK (expansionCounts[genre] == (genre == "experimental" ? 9 : 4));
+    for (const auto count : expansionModels)
+        CHECK (count > 0);
 }
 
 // Init Warm, Snap and PCM, copies of the Classic ones (Init kits): every synthesis control neutral, no Humanize, room or
@@ -298,7 +323,15 @@ TEST (factory_voices_api_matches_the_library_files)
     std::string error;
     CHECK (audit::parseLibraryManifest (readFile ("library/manifest.xml"), manifest, error));
     CHECK (factory_voices::all().size() == manifest.voices.size());
-    CHECK (factory_voices::all().size() == 52); // 13 CLUB + 11 WARM + 10 SNAP + 10 PCM + 8 REZA
+    CHECK (factory_voices::all().size() == 132); // existing 52, plus 16 per engine
+    std::map<std::string, int> engineCounts;
+    for (const auto& entry : manifest.voices)
+        ++engineCounts[entry.engine];
+    CHECK (engineCounts["club"] == 29);
+    CHECK (engineCounts["warm"] == 27);
+    CHECK (engineCounts["snap"] == 26);
+    CHECK (engineCounts["pcm"] == 26);
+    CHECK (engineCounts["reza"] == 24);
 
     std::set<std::string> names;
     for (std::size_t i = 0; i < manifest.voices.size() && i < factory_voices::all().size(); ++i)
@@ -317,6 +350,11 @@ TEST (factory_voices_api_matches_the_library_files)
         // Same bytes once serialized: the embedded tables are exactly the file.
         CHECK (serializeVoiceXml (fromFile, fileName) == serializeVoiceXml (voice.build(), voice.name));
         CHECK (voice.build().isValid());
+        const int sourceSlot = factory_voices::slotForType (voice.type);
+        CHECK (sourceSlot >= 0 && sourceSlot < kNumVoices);
+        CHECK (std::string (factory_voices::typeForSlot (sourceSlot)) == voice.type);
+        const auto installedXml = serializeVoiceXml (voice.build(), voice.name, sourceSlot);
+        CHECK (installedXml.find ("sourceVoice=\"" + std::to_string (sourceSlot) + "\"") != std::string::npos);
         CHECK (names.insert (voice.name).second);
         CHECK (factory_voices::byId (voice.id) == &voice);
     }

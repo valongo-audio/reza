@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="High Palm Snap" sourceVoice="11">
+  <SYNTH model="3" tune="6" decay="29" tone="61" punch="77" drive="8" filter="3" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="40" gear_pitch_depth="77" gear_pitch_time="74" gear_body_noise="-11" gear_vel_curve="25" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="5400" sculpt_filt_env="24" sculpt_filt_reso="20" sculpt_snap_amt="21" sculpt_snap_freq="700" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>
