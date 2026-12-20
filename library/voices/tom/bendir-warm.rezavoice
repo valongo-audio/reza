@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Bendir Warm" sourceVoice="5">
+  <SYNTH model="1" tune="-3" decay="61" tone="38" punch="61" drive="6" filter="-7" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="42" gear_pitch_depth="84" gear_pitch_time="113" gear_body_noise="-28" gear_vel_curve="28" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="2900" sculpt_filt_env="19" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

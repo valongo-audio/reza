@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Temple Gong Reza" sourceVoice="12">
+  <SYNTH model="4" tune="-7" decay="76" tone="51" punch="95" drive="4" filter="-10" syn_wave="0" syn_mod="2" syn_noise_filter="1" syn_noise_reso="48" syn_noise_gate="0" />
+  <GEAR humanize="39" gear_pitch_depth="127" gear_pitch_time="73" gear_body_noise="-64" gear_vel_curve="32" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="1" sculpt_filt_cutoff="4300" sculpt_filt_env="13" sculpt_filt_reso="20" sculpt_snap_amt="0" sculpt_snap_freq="400" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

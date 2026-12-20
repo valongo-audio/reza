@@ -397,7 +397,7 @@ TEST (state_strict_rejection_leaves_target_intact)
 TEST (state_all_factory_kits_and_user_preset_file_roundtrip)
 {
     // Verify every embedded factory kit round-trips cleanly through XML
-    CHECK (factory_kits::all().size() == 41);
+    CHECK (factory_kits::all().size() == 80);
     for (const auto& kit : factory_kits::all())
     {
         const auto orig = kit.build();

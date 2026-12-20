@@ -78,6 +78,24 @@ inline const FactoryKit* byId (std::string_view id) noexcept
 namespace reza::factory_voices
 {
 
+/** Factory voice family for a kit slot. Kick A/B, Snare A/B and all three toms share a family. */
+inline const char* typeForSlot (int slot) noexcept
+{
+    static constexpr std::array<const char*, kNumVoices> types {{
+        "kick", "snare", "clap", "closed-hat", "open-hat", "tom", "rim", "crash",
+        "kick", "snare", "tom", "conga", "cowbell", "ride", "shaker", "tom" }};
+    return slot >= 0 && slot < kNumVoices ? types[static_cast<std::size_t> (slot)] : "";
+}
+
+/** Representative slot for a factory voice family, used for audibly correct single-voice renders. */
+inline int slotForType (std::string_view type) noexcept
+{
+    for (int slot = 0; slot < kNumVoices; ++slot)
+        if (type == typeForSlot (slot))
+            return slot;
+    return -1;
+}
+
 /** One `.rezavoice` of library/voices/ embedded by reza_library_gen. */
 struct FactoryVoice
 {

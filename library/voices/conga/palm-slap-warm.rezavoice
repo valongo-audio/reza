@@ -1,0 +1,6 @@
+<REZA_VOICE version="1" name="Palm Slap Warm" sourceVoice="11">
+  <SYNTH model="1" tune="5" decay="35" tone="65" punch="78" drive="8" filter="-1" syn_wave="0" syn_mod="0" syn_noise_filter="1" syn_noise_reso="0" syn_noise_gate="0" />
+  <GEAR humanize="47" gear_pitch_depth="81" gear_pitch_time="76" gear_body_noise="-15" gear_vel_curve="26" />
+  <SCULPT sculpt_color_mode="0" sculpt_color_amt="0" sculpt_filt_mode="0" sculpt_filt_cutoff="1200" sculpt_filt_env="0" sculpt_filt_reso="20" sculpt_snap_amt="22" sculpt_snap_freq="665" sculpt_excite_amt="0" sculpt_excite_focus="1400" />
+  <SAMPLE samplePath="" sample_mix="0" sample_pitch="0" sample_start="0" sample_decay="80" sample_filter="0" sample_reverse="0" sample_phase_invert="0" sample_chromatic="0" sample_chromatic_range="12" />
+</REZA_VOICE>

@@ -1034,18 +1034,6 @@ bool loadWaivers (const std::filesystem::path& libraryDir, std::vector<reza::aud
     return true;
 }
 
-/** Kit slot that each library voice type is judged in: the family thresholds of that slot apply. */
-int voiceTypeSlot (const std::string& type)
-{
-    static const std::pair<const char*, int> table[] = {
-        { "kick", 0 }, { "snare", 1 }, { "clap", 2 }, { "closed-hat", 3 }, { "open-hat", 4 }, { "tom", 5 }, { "rim", 6 },
-        { "crash", 7 }, { "conga", 11 }, { "cowbell", 12 }, { "ride", 13 }, { "shaker", 14 } };
-    for (const auto& e : table)
-        if (type == e.first)
-            return e.second;
-    return -1;
-}
-
 /** One-voice audit: each .rezavoice goes into its type's slot of Init Club and only that slot is judged. */
 int runVoiceAudit (const std::vector<std::string>& args)
 {
@@ -1087,7 +1075,7 @@ int runVoiceAudit (const std::vector<std::string>& args)
         ss << in.rdbuf();
         reza::VoiceSnapshot voice;
         std::string name;
-        const int slot = voiceTypeSlot (f.parent_path().filename().string());
+        const int slot = reza::factory_voices::slotForType (f.parent_path().filename().string());
         if (slot < 0 || ! reza::deserializeVoiceXml (ss.str(), voice, name))
         {
             std::cerr << f.string() << ": rejected (unknown type folder or invalid XML)\n";
@@ -1626,7 +1614,7 @@ int runRenderVoices (const std::vector<std::string>& args)
         ss << in.rdbuf();
         reza::VoiceSnapshot voice;
         std::string name;
-        const int slot = voiceTypeSlot (f.parent_path().filename().string());
+        const int slot = reza::factory_voices::slotForType (f.parent_path().filename().string());
         if (slot < 0 || ! reza::deserializeVoiceXml (ss.str(), voice, name))
         {
             std::cerr << f.string() << ": rejected (unknown type folder or invalid XML)\n";

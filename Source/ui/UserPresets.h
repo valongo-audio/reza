@@ -208,7 +208,7 @@ inline int installFactoryVoices()
     for (const auto& fv : reza::factory_voices::all())
     {
         const auto file = root.getChildFile (fv.type).getChildFile (juce::String (fv.id) + ".rezavoice");
-        const juce::String xml (reza::serializeVoiceXml (fv.build(), fv.name));
+        const juce::String xml (reza::serializeVoiceXml (fv.build(), fv.name, reza::factory_voices::slotForType (fv.type)));
         if (file.existsAsFile() && file.loadFileAsString() == xml)
             continue;
         if (file.getParentDirectory().createDirectory().wasOk() && file.replaceWithText (xml))
