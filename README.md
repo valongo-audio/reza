@@ -23,6 +23,15 @@ Reza comes in the signed and notarized [Trado & Casal installer for macOS](https
 - [Online user guide](https://valongoaudio.com/docs/reza/)
 - [Report a problem](https://github.com/valongo-audio/reza/issues)
 
+## DAW integrations (optional, experimental)
+
+With Pazo, your AI app can also work with your DAW through a third-party DAW MCP: **REAPER** (`pazo setup --reaper-mcp`), **Ableton Live** (`--ableton-mcp`) or **Bitwig Studio** (`--bitwig-mcp`). REAPER is the one we have tested most, with very good results. Try:
+
+- *“Set up a REAPER track with Trado playing Reza and make me a dark techno kit and groove.”*
+- *“List the FX on the Drums track in REAPER and add a gentle compressor after Reza.”*
+
+Credits: [REAPER MCP](https://github.com/TwelveTake-Studios/reaper-mcp) by TwelveTake Studios LLC, [AbletonMCP](https://github.com/ahujasid/ableton-mcp) by Siddharth Ahuja (`ahujasid`) and [WigAI](https://github.com/fabb/WigAI) by fabb, all MIT. They are independent projects, not bundled with Pazo. [Setup and limits](https://valongoaudio.com/docs/pazo/#optional-third-party-daw-mcp-servers-experimental).
+
 ## Build from source
 
 Requirements: Xcode, `brew install cmake ninja`, and `pluginval` in `/Applications` for validation.

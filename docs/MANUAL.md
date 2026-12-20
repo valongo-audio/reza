@@ -571,6 +571,15 @@ A CC (0–127) can move a Reza knob: Trado's CC lanes or your controller's knobs
 
 > **Use case: filter and distort the snare from Trado.** In Settings → *MIDI CC* press *Trado Link*, select Snare A and draw lanes 3 and 4 (CC 74 and 71) in Trado: the filter closes and the snare gets dirtier across the bar, with no DAW automation.
 
+## DAW integrations (optional, experimental)
+
+With Pazo, your AI app can also work with your DAW through a third-party DAW MCP: **REAPER** (`pazo setup --reaper-mcp`), **Ableton Live** (`--ableton-mcp`) or **Bitwig Studio** (`--bitwig-mcp`). REAPER is the one we have tested most, with very good results. Try:
+
+- *“Set up a REAPER track with Trado playing Reza and make me a dark techno kit and groove.”*
+- *“List the FX on the Drums track in REAPER and add a gentle compressor after Reza.”*
+
+Credits: [REAPER MCP](https://github.com/TwelveTake-Studios/reaper-mcp) by TwelveTake Studios LLC, [AbletonMCP](https://github.com/ahujasid/ableton-mcp) by Siddharth Ahuja (`ahujasid`) and [WigAI](https://github.com/fabb/WigAI) by fabb, all MIT. They are independent projects, not bundled with Pazo. [Setup and limits](https://valongoaudio.com/docs/pazo/#optional-third-party-daw-mcp-servers-experimental).
+
 ## Reza with Trado and Pazo
 
 ### Trado
