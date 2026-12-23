@@ -23,14 +23,9 @@ Reza comes in the signed and notarized [Trado & Casal installer for macOS](https
 - [Online user guide](https://valongoaudio.com/docs/reza/)
 - [Report a problem](https://github.com/valongo-audio/reza/issues)
 
-## DAW integrations (optional, alpha)
+## Working with a DAW MCP server
 
-With Pazo, your AI app can also work with your DAW through an optional third-party DAW MCP. Follow the chosen project’s own installation and connection documentation. The assistant uses the connected server’s available tools while Pazo Link handles the sequencers and Reza. Try:
-
-- *“Set up a REAPER track with Trado playing Reza and make me a dark techno kit and groove.”*
-- *“List the FX on the Drums track in REAPER and add a gentle compressor after Reza.”*
-
-Credits: [REAPER MCP](https://github.com/TwelveTake-Studios/reaper-mcp) by TwelveTake Studios LLC, [AbletonMCP](https://github.com/ahujasid/ableton-mcp) by Siddharth Ahuja (`ahujasid`) and [wigai-full](https://github.com/glassdimly/wigai-full) by glassdimly (fork of fabb’s WigAI), all MIT. They are independent projects, not bundled with Pazo. [Setup and limits](https://valongoaudio.com/docs/pazo/#optional-third-party-daw-mcp-servers-alpha).
+If your DAW has an MCP server connected to your AI app, Pazo can use it to add a Reza track with Trado in front and route it, then write the kit and the groove over Link as usual. Pazo neither bundles nor depends on any DAW MCP server. See [how Pazo works with a DAW MCP server](https://valongoaudio.com/docs/pazo/#working-with-a-daw-mcp-server) and the [list of DAW MCP servers](https://valongoaudio.com/docs/daw-mcp-servers/).
 
 ## Build from source
 
