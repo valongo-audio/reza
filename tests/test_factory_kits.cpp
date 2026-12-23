@@ -291,13 +291,13 @@ TEST (factory_init_707_is_neutral_apart_from_levels)
 
 TEST (factory_init_syn_is_a_copy_of_init_909_with_every_voice_on_syn)
 {
-    // A copy of Init 909 with the 16 voices on SYN, `draft`; a later step makes it neutral and loudness-matched.
+    // A copy of Init 909 with the 16 voices on SYN; curated with the rest of the library (owner verdict, 2026-12-23).
     const auto* syn = factory_kits::byId ("init-reza");
     const auto* ref = factory_kits::byId ("init-club");
     CHECK (syn != nullptr && ref != nullptr);
     if (syn == nullptr || ref == nullptr)
         return;
-    CHECK (std::string (syn->status) == "draft" && std::string (syn->engine) == "reza" && std::string (syn->genreId) == "init");
+    CHECK (std::string (syn->status) == "curated" && std::string (syn->engine) == "reza" && std::string (syn->genreId) == "init");
     const auto a = syn->build();
     const auto b = ref->build();
     for (int v = 0; v < kNumVoices; ++v)
