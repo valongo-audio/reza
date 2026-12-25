@@ -184,13 +184,13 @@ TEST (factory_library_has_eighteen_genres_and_init_kits_last)
     const char* const genres[] = { "classics", "techno", "house", "electro-breaks", "hiphop-trap", "synthwave-pop",
                                    "dub-downtempo", "industrial", "idm-experimental", "modern-club", "future-drums",
                                    "analog-boutique", "digital-vintage", "organic-tribal", "industrial-design",
-                                   "cinematic", "experimental", "init" };
+                                   "cinematic", "experimental", "reza-engine", "init" };
     CHECK (manifest.genres.size() == std::size (genres));
     for (std::size_t i = 0; i < std::size (genres) && i < manifest.genres.size(); ++i)
         CHECK (manifest.genres[i].id == genres[i]);
 
     const auto& all = factory_kits::all();
-    CHECK (all.size() == 80 && manifest.kits.size() == 80);
+    CHECK (all.size() == 92 && manifest.kits.size() == 92);
     if (all.size() < 5)
         return;
     CHECK (std::string (all.front().id) == "reza-signature");
@@ -217,7 +217,7 @@ TEST (factory_library_has_eighteen_genres_and_init_kits_last)
 
 TEST (factory_library_holds_the_catalogue_kits_with_their_engines)
 {
-    CHECK (factory_kits::all().size() == 80);
+    CHECK (factory_kits::all().size() == 92);
     const std::set<std::string> expansionGenres { "modern-club", "future-drums", "analog-boutique", "digital-vintage",
                                                   "organic-tribal", "industrial-design", "cinematic", "experimental" };
     std::map<std::string, int> expansionCounts;
@@ -237,6 +237,14 @@ TEST (factory_library_holds_the_catalogue_kits_with_their_engines)
                 hasReza = hasReza || model == Model::MReza;
             }
             CHECK (hasReza);
+            continue;
+        }
+        if (std::string (kit.genreId) == "reza-engine")
+        {
+            // The Reza Engine showcase: every voice on the REZA engine, no other engine.
+            CHECK (std::string (kit.engine) == "reza");
+            for (int v = 0; v < kNumVoices; ++v)
+                CHECK (snapshot.voiceModel (v) == Model::MReza);
             continue;
         }
         const std::string id (kit.id);

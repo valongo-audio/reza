@@ -49,7 +49,7 @@ TEST (library_manifest_matches_the_embedded_kits)
     LibraryManifest m;
     std::string error;
     CHECK (parseLibraryManifest (readFile (libraryPath ("manifest.xml")), m, error));
-    CHECK (m.genres.size() == 18);
+    CHECK (m.genres.size() == 19);
 
     // Program order and engine tag of the embedded kits (generated from this same manifest).
     CHECK (m.kits.size() == factory_kits::all().size());

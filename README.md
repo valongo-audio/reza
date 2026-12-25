@@ -17,7 +17,7 @@ Reza is in **Open Public Beta**, like Trado and Casal. Builds are Universal (`x8
 
 ## Install
 
-Reza comes in the signed and notarized [Trado & Casal installer for macOS](https://github.com/valongo-audio/trado-casal/releases/download/v1.0.0-beta.12/Trado-Casal-macOS-beta12.pkg) (latest: `v1.0.0-beta.12`). Leave Reza's **VST3** and **Audio Unit** components checked; both also install the factory kits and voices. You can untick Trado, Casal and Pazo if you only want Reza.
+Reza comes in the signed and notarized [Trado & Casal installer for macOS](https://github.com/valongo-audio/trado-casal/releases/download/v1.0.0-beta.19/Trado-Casal-macOS-beta19.pkg) (latest: `v1.0.0-beta.19`). Leave Reza's **VST3** and **Audio Unit** components checked; both also install the factory kits and voices. You can untick Trado, Casal and Pazo if you only want Reza.
 
 - [Reza on valongoaudio.com](https://valongoaudio.com/reza/)
 - [Online user guide](https://valongoaudio.com/docs/reza/)
