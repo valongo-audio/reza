@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -56,7 +57,8 @@ DuckRender renderPattern (double sr, float duckPct, const std::vector<Hit>& hits
 {
     ParamBank params;
     setupDuckParams (params, duckPct);
-    DrumEngine eng;
+    const auto engOwner = std::make_unique<DrumEngine>();
+    DrumEngine& eng = *engOwner;
     eng.prepare (sr);
     const auto n = static_cast<std::size_t> (sr * seconds);
     DuckRender out;

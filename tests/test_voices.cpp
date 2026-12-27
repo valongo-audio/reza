@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -32,7 +33,8 @@ TEST (slow_voices_all_16_x_models_render_cleanly)
             params.setMaster (MasterParam::Drive, 0.0f);
             params.setMaster (MasterParam::SoftClip, 0.0f);
 
-            DrumEngine engine;
+            const auto engineOwner = std::make_unique<DrumEngine>();
+            DrumEngine& engine = *engineOwner;
             engine.prepare (sr);
             engine.triggerVoice (v, 1.0f, params);
 
@@ -65,7 +67,8 @@ TEST (voices_closed_hat_chokes_open_hat_smoothly)
     params.setMaster (MasterParam::Drive, 0.0f);
     params.setMaster (MasterParam::SoftClip, 0.0f);
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (sr);
     engine.triggerVoice (4, 1.0f, params); // Open Hat (choke group 1)
 
@@ -107,7 +110,8 @@ TEST (voices_kick_fast_retrigger_no_nan_or_blowup)
     ParamBank params;
     params.setVoice (0, VoiceParam::Decay, 90.0f);
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (sr);
 
     // 16th notes at 150 BPM (~100ms apart = 4800 samples)
@@ -133,7 +137,8 @@ TEST (voices_closed_hat_mono_and_snare_roll_steal_clean)
     params.setVoice (1, VoiceParam::Decay, 95.0f); // long snare tail
     params.setVoice (3, VoiceParam::Decay, 95.0f); // long closed hat
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (sr);
 
     // 1/32 roll at 140 BPM (~53.5 ms = 2571 samples between hits)
@@ -270,7 +275,8 @@ TEST (voices_sample_layer_wav_aiff_decode_resample_and_mix)
         }
     }
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
 
     // Missing file must return false gracefully without crashing or throwing
@@ -370,7 +376,8 @@ TEST (voices_gm_multi_note_tom_mapping_and_override)
         params.setMaster (MasterParam::Drive, 0.0f);
         params.setMaster (MasterParam::SoftClip, 0.0f);
 
-        DrumEngine engine;
+        const auto engineOwner = std::make_unique<DrumEngine>();
+        DrumEngine& engine = *engineOwner;
         engine.prepare (sr);
         engine.noteOn (midiNote, 0.9f, 1, params);
 
@@ -418,7 +425,8 @@ TEST (voices_gm_multi_note_tom_mapping_and_override)
         ParamBank defaultParams;
         for (const int retiredNote : { 41, 43, 50 })
         {
-            DrumEngine silentEng;
+            const auto silentEngOwner = std::make_unique<DrumEngine>();
+            DrumEngine& silentEng = *silentEngOwner;
             silentEng.prepare (sr);
             silentEng.noteOn (retiredNote, 0.9f, 1, defaultParams);
             float peak = 0.0f;
@@ -440,7 +448,8 @@ TEST (voices_gm_multi_note_tom_mapping_and_override)
     overrideParams.setMidiNote (6, 41);  // Rimshot owns 41
     overrideParams.setMidiNote (11, 50); // Conga owns 50
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (sr);
     engine.noteOn (41, 0.9f, 1, overrideParams);
     for (int i = 0; i < 512; ++i)
@@ -472,7 +481,8 @@ TEST (voices_gm_clap_layer_mapping_override_and_polyphony)
 
     auto measureClapNote = [&] (int note)
     {
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (sr);
         eng.noteOn (note, 0.9f, 1, params);
         float earlyEnergy = 0.0f;
@@ -499,11 +509,13 @@ TEST (voices_gm_clap_layer_mapping_override_and_polyphony)
     CHECK (early59 == 0.0f && tail59 == 0.0f);
 
     // Clap polyphony on note 39 stacks overlapping hits cleanly without cutting the previous voice
-    DrumEngine stacked;
+    const auto stackedOwner = std::make_unique<DrumEngine>();
+    DrumEngine& stacked = *stackedOwner;
     stacked.prepare (sr);
     stacked.noteOn (39, 0.9f, 1, params);
 
-    DrumEngine single;
+    const auto singleOwner = std::make_unique<DrumEngine>();
+    DrumEngine& single = *singleOwner;
     single.prepare (sr);
     single.noteOn (39, 0.9f, 1, params);
 
@@ -530,7 +542,8 @@ TEST (voices_gm_clap_layer_mapping_override_and_polyphony)
     overrideParams.setMidiNote (12, 58); // Cowbell owns 58
     overrideParams.setMidiNote (15, 59); // Mid Tom owns 59
 
-    DrumEngine ov;
+    const auto ovOwner = std::make_unique<DrumEngine>();
+    DrumEngine& ov = *ovOwner;
     ov.prepare (sr);
     ov.noteOn (58, 0.9f, 1, overrideParams);
     ov.noteOn (59, 0.9f, 1, overrideParams);
@@ -581,7 +594,8 @@ TEST (voices_multi_out_17_stereo_buses_routing_and_fallback)
     params.setMaster (MasterParam::Glue, 80.0f);
     params.setMaster (MasterParam::Tilt, 60.0f);
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
     engine.triggerVoice (0, 0.9f, params);
     engine.triggerVoice (15, 0.85f, params);
@@ -645,7 +659,8 @@ TEST (offline_single_hit_render_24bit_wav_and_isolation)
     // Set up a separate "live" DrumEngine simulating the audio thread before offline export
     ParamBank liveBank;
     liveBank.applySnapshot (factory_kits::byId ("init-club")->build());
-    DrumEngine liveEngine;
+    const auto liveEngineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& liveEngine = *liveEngineOwner;
     liveEngine.prepare (48000.0);
     std::array<float, 256> liveL {};
     std::array<float, 256> liveR {};
@@ -734,7 +749,8 @@ TEST (voices_ghost_dynamics_smooth_overlap_and_snare_roll)
         params.setMaster (MasterParam::Mix, 0.0f);
         params.setMaster (MasterParam::SoftClip, 0.0f);
 
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (48000.0);
         eng.triggerVoice (1, 1.0f, params);
 
@@ -773,7 +789,8 @@ TEST (voices_ghost_dynamics_smooth_overlap_and_snare_roll)
         params.setVoice (9, VoiceParam::Humanize, 0.0f);
         params.setMaster (MasterParam::Humanize, 0.0f);
 
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (sr);
 
         auto measureSingleSnarePeakDb = [&] (int vel) -> float
@@ -880,7 +897,8 @@ TEST (voices_kick_flam_continuous_recharge_and_sub_preservation)
         const int winSamples = static_cast<int> (sr * 0.32);
         std::vector<float> singleBuf (static_cast<std::size_t> (winSamples), 0.0f);
         {
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (0, 1.0f, params);
             for (int i = 0; i < winSamples; ++i)
@@ -910,7 +928,8 @@ TEST (voices_kick_flam_continuous_recharge_and_sub_preservation)
         {
             const int flamSample = static_cast<int> (std::lround (sr * static_cast<double> (flamMs) * 0.001));
             std::vector<float> flamBuf (static_cast<std::size_t> (winSamples), 0.0f);
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (0, 1.0f, params);
 
@@ -993,7 +1012,8 @@ TEST (voices_analog_free_running_retrigger_no_comb_filtering)
                 for (float spMs : spacingsMs)
                 {
                     const int hit2 = static_cast<int> (std::lround (sr * static_cast<double> (spMs) * 0.001));
-                    DrumEngine eng;
+                    const auto engOwner = std::make_unique<DrumEngine>();
+                    DrumEngine& eng = *engOwner;
                     eng.prepare (sr);
                     eng.triggerVoice (slot, 0.90f, params);
 
@@ -1085,7 +1105,8 @@ TEST (voices_frequency_dependent_tail_damping)
             const int totalSamples = static_cast<int> (sr * 0.36);
             std::vector<float> buf (static_cast<std::size_t> (totalSamples), 0.0f);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (c.slot, 1.0f, params);
             for (int i = 0; i < totalSamples; ++i)
@@ -1140,7 +1161,8 @@ TEST (voices_ghost_vs_accent_timbral_character)
             {
                 const int n = static_cast<int> (sr * 0.18);
                 std::vector<float> buf (static_cast<std::size_t> (n), 0.0f);
-                DrumEngine eng;
+                const auto engOwner = std::make_unique<DrumEngine>();
+                DrumEngine& eng = *engOwner;
                 eng.prepare (sr);
                 eng.triggerVoice (c.slot, vel01, params);
                 float peak = 0.0f;
@@ -1234,7 +1256,8 @@ TEST (voices_lr_hand_groove_alternation_and_determinism)
     params.setMaster (MasterParam::Mix, 0.0f);
     params.setMaster (MasterParam::SoftClip, 0.0f);
 
-    DrumEngine eng;
+    const auto engOwner = std::make_unique<DrumEngine>();
+    DrumEngine& eng = *engOwner;
     eng.prepare (48000.0);
 
     const int stepSamps = 4800; // 100 ms (16th note at 150 BPM)
@@ -1294,7 +1317,8 @@ TEST (voices_trado_flams_5_to_50ms_60_to_100_vel)
             float refAccentPeak = 0.0f;
             double refAccentSq = 0.0;
             {
-                DrumEngine eng;
+                const auto engOwner = std::make_unique<DrumEngine>();
+                DrumEngine& eng = *engOwner;
                 eng.prepare (sr);
                 eng.noteOn (note, 1.0f, 1, params);
                 const int n = static_cast<int> (sr * 0.16);
@@ -1316,7 +1340,8 @@ TEST (voices_trado_flams_5_to_50ms_60_to_100_vel)
                 const int mainWin = static_cast<int> (sr * 0.16);
                 const int totalSamples = flamSample + mainWin;
 
-                DrumEngine eng;
+                const auto engOwner = std::make_unique<DrumEngine>();
+                DrumEngine& eng = *engOwner;
                 eng.prepare (sr);
                 eng.noteOn (note, 0.60f, 1, params); // Grace note (60%)
 
@@ -1394,7 +1419,8 @@ TEST (voices_midi_panic_cc120_cc123_smooth_3ms_fadeout)
             for (std::size_t i = 0; i < sLen; ++i)
                 sampleBuf->samples[i] = 0.35f * std::sin (kTwoPi * 330.0f * static_cast<float> (i) / static_cast<float> (sr));
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.publishVoiceSample (0, sampleBuf);
 
@@ -1531,7 +1557,8 @@ TEST (slow_voices_cowbell_tail_decays_without_gated_noise_or_cliff)
                 params.setMaster (MasterParam::Drive, 0.0f);
                 params.setMaster (MasterParam::SoftClip, 0.0f);
 
-                DrumEngine engine;
+                const auto engineOwner = std::make_unique<DrumEngine>();
+                DrumEngine& engine = *engineOwner;
                 engine.prepare (sr);
                 engine.triggerVoice (12, vel, params);
 
@@ -1596,7 +1623,8 @@ TEST (slow_voices_tune_reaches_24_semitones_without_clamping_or_nan)
         params.setMaster (MasterParam::Drive, 0.0f);
         params.setMaster (MasterParam::SoftClip, 0.0f);
 
-        DrumEngine engine;
+        const auto engineOwner = std::make_unique<DrumEngine>();
+        DrumEngine& engine = *engineOwner;
         engine.prepare (sr);
         engine.triggerVoice (voiceIdx, 0.9f, params);
 
@@ -1650,7 +1678,8 @@ TEST (slow_voices_tune_reaches_24_semitones_without_clamping_or_nan)
             params.setMaster (MasterParam::Drive, 0.0f);
             params.setMaster (MasterParam::SoftClip, 0.0f);
 
-            DrumEngine engine;
+            const auto engineOwner = std::make_unique<DrumEngine>();
+            DrumEngine& engine = *engineOwner;
             engine.prepare (48000.0);
             engine.triggerVoice (v, 0.9f, params);
 
@@ -2379,7 +2408,8 @@ TEST (voices_kick909_character_and_coherence)
             params.setMaster (MasterParam::SoftClip, 0.0f);
             params.setMaster (MasterParam::RoomReturn, 0.0f);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (0, 1.0f, params);
             std::vector<float> out (static_cast<std::size_t> (sr * 0.40), 0.0f);
@@ -2417,7 +2447,8 @@ TEST (voices_cowbell_conga_shaker_909_peak_dc_and_tone)
         params.setMaster (MasterParam::SoftClip, 0.0f);
         params.setMaster (MasterParam::RoomReturn, 0.0f);
 
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (sr);
         eng.triggerVoice (slot, 1.0f, params);
         std::vector<float> out (static_cast<std::size_t> (sr * 0.4), 0.0f);

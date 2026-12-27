@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -677,7 +678,8 @@ TEST (engine_wires_the_nine_channel_strip_params_per_voice)
     // Renders a kick hit on voice 0 and returns the mono sum; `grOut` is the largest gain reduction seen on voice 0.
     const auto hit = [&] (const ParamBank& params, float& grOut)
     {
-        DrumEngine engine;
+        const auto engineOwner = std::make_unique<DrumEngine>();
+        DrumEngine& engine = *engineOwner;
         engine.prepare (sr);
         engine.triggerVoice (0, 1.0f, params);
         std::vector<float> out;

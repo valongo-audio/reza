@@ -38,7 +38,8 @@ std::shared_ptr<const SampleBuffer> makeBendSample()
 /** Engine plus its parameters, rendering the Main bus into one growing mono-pair vector. */
 struct Rig
 {
-    DrumEngine engine;
+    const std::unique_ptr<DrumEngine> engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     ParamBank params;
     std::vector<float> out;
 

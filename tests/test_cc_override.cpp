@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cmath>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -41,7 +42,8 @@ double tailEnergy (const ParamBank& bank)
     float* pl[1] = { l.data() };
     float* pr[1] = { r.data() };
 
-    DrumEngine engine;
+    const auto engineOwner = std::make_unique<DrumEngine>();
+    DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
     engine.triggerVoice (0, 1.0f, bank);
     engine.processBlockMulti (pl, pr, 1, 0, kFrames, bank);

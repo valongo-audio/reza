@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <memory>
 
 using namespace reza;
 
@@ -68,7 +69,8 @@ TEST (scope_ring_buffer_wraparound_and_nan_safety)
 TEST (drum_engine_scope_tracks_selected_voice_only)
 {
     ParamBank params;
-    dsp::DrumEngine engine;
+    const auto engineOwner = std::make_unique<dsp::DrumEngine>();
+    dsp::DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
 
     // Watch voice 1 (Snare A), trigger only voice 0 (Kick A) -> scope stays silent
