@@ -43,7 +43,7 @@ jobs:
         run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DVALONGO_COPY_PLUGINS=OFF
 
       - name: Build
-        run: cmake --build build-win
+        run: cmake --build build-win -- -k 0
 
       - name: Run offline CTest suite
         run: ctest --test-dir build-win --output-on-failure --no-tests=error
