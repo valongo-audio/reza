@@ -1864,7 +1864,7 @@ juce::File RezaAudioProcessorEditor::renderVoiceHitToTempWav24 (int voiceIndex)
     const juce::String fileName = juce::File::createLegalFileName (rawBase).replaceCharacter (' ', '_') + ".wav";
     const juce::File outFile = tempDir.getChildFile (fileName);
 
-    if (! reza::dsp::writeWavStereo24 (std::filesystem::path (outFile.getFullPathName().toStdString()), hit))
+    if (! reza::dsp::writeWavStereo24 (valongo::toStdPath (outFile), hit))
         return {};
 
     return outFile;
@@ -1910,7 +1910,7 @@ void RezaAudioProcessorEditor::exportVoiceWavWithDialog (int voiceIndex)
         const auto hit = reza::dsp::renderVoiceHitOffline (
             snap, voiceIndex, sr, 0.95f, exportIncludeMasterBus, sampleBuf, 3.5);
         if (hit.isValid())
-            (void) reza::dsp::writeWavStereo24 (std::filesystem::path (target.getFullPathName().toStdString()), hit);
+            (void) reza::dsp::writeWavStereo24 (valongo::toStdPath (target), hit);
     });
 }
 

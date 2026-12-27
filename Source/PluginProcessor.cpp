@@ -831,11 +831,8 @@ void RezaAudioProcessor::startLink()
 {
     char segBuf[linkbus::kMaxSegmentName + 1] {};
     const std::string seg = linkbus::defaultSegmentName (segBuf) ? std::string (segBuf) : std::string {};
-    const auto fallbackLive = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                                  .getChildFile ("Application Support")
-                                  .getChildFile ("Valongo Audio")
-                                  .getChildFile ("live");
-    const auto liveDir = reza::live::resolveLiveDirectory (std::filesystem::path (fallbackLive.getFullPathName().toStdString()));
+    const auto fallbackLive = valongo::userDataDirectory().getChildFile ("live");
+    const auto liveDir = reza::live::resolveLiveDirectory (valongo::toStdPath (fallbackLive));
     startLinkWith (seg, liveDir, true);
 }
 

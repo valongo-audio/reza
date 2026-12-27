@@ -1,0 +1,67 @@
+name: Windows plugins
+
+'on':
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    # Hosted CI runs only in the public repository; a manual run also works in the private one.
+    if: github.repository == 'valongo-audio/reza' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up the x64 MSVC environment
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'No MSVC x64 tools on this runner' }
+          $before = @{}
+          Get-ChildItem env: | ForEach-Object { $before[$_.Name] = $_.Value }
+          Import-Module (Join-Path $install 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $install -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+          Get-ChildItem env: | Where-Object { $before[$_.Name] -cne $_.Value -and $_.Value -notmatch "`n" } |
+            ForEach-Object { "$($_.Name)=$($_.Value)" } >> $env:GITHUB_ENV
+          # Otherwise CMake with Ninja picks the MinGW gcc that the runner also has on PATH.
+          "CC=cl" >> $env:GITHUB_ENV
+          "CXX=cl" >> $env:GITHUB_ENV
+
+      - name: Configure
+        run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DVALONGO_COPY_PLUGINS=OFF
+
+      - name: Build
+        run: cmake --build build-win
+
+      - name: Run offline CTest suite
+        run: ctest --test-dir build-win --output-on-failure --no-tests=error
+
+      - name: Download pluginval v1.0.4
+        env:
+          PLUGINVAL_SHA256: c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'pluginval_Windows.zip'
+          Invoke-WebRequest -UseBasicParsing -MaximumRetryCount 3 -OutFile $archive `
+            -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne $env:PLUGINVAL_SHA256) { throw 'pluginval SHA-256 mismatch' }
+          Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP 'pluginval')
+
+      - name: Validate Reza with pluginval level 5
+        run: |
+          $pluginval = Join-Path $env:RUNNER_TEMP 'pluginval\pluginval.exe'
+          $plugin = (Resolve-Path 'build-win\Reza_artefacts\Release\VST3\Reza.vst3').Path
+          # The pipe makes PowerShell wait for this GUI program and set $LASTEXITCODE.
+          & $pluginval --strictness-level 5 --validate-in-process --validate $plugin | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "pluginval failed (exit $LASTEXITCODE)" }

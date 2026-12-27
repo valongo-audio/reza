@@ -5,6 +5,7 @@
 #include "../RezaParams.h"
 #include "../RezaSessionTools.h"
 #include "../RezaState.h"
+#include "../ValongoJucePaths.h"
 
 #include <array>
 #include <cstdint>
@@ -30,10 +31,7 @@ struct UserVoiceEntry
 
 inline juce::File getRezaAppDataDirectory()
 {
-    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-        .getChildFile ("Application Support")
-        .getChildFile ("Valongo Audio")
-        .getChildFile ("Reza");
+    return valongo::userDataDirectory().getChildFile ("Reza");
 }
 
 inline juce::File getUserKitsDirectory()
@@ -60,14 +58,14 @@ inline reza::UserPreferences loadRezaUserPreferences()
 {
     reza::UserPreferences prefs;
     const auto f = getUserPreferencesFile();
-    (void) reza::loadUserPreferences (std::filesystem::path (f.getFullPathName().toStdString()), prefs);
+    (void) reza::loadUserPreferences (valongo::toStdPath (f), prefs);
     return prefs;
 }
 
 inline bool saveRezaUserPreferences (const reza::UserPreferences& prefs)
 {
     const auto f = getUserPreferencesFile();
-    return reza::saveUserPreferences (std::filesystem::path (f.getFullPathName().toStdString()), prefs);
+    return reza::saveUserPreferences (valongo::toStdPath (f), prefs);
 }
 
 inline std::set<std::string> loadFavoriteKitKeys()

@@ -14,6 +14,35 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(FetchContent)
 include(CTest)
 
+option(VALONGO_COPY_PLUGINS "Copy built plug-ins to the user plug-in directories" ON)
+
+# --- Windows and Linux (before JUCE, so its modules get the same flags) ------
+if(MSVC)
+    # Static C runtime: the plug-ins run on a clean PC, without the Visual C++ redistributable.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    # Not for the resource compiler (JUCE generates .rc files), which rejects these.
+    add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/utf-8;/bigobj>" "$<$<COMPILE_LANGUAGE:CXX>:/permissive-;/Zc:__cplusplus>")
+    add_compile_definitions(NOMINMAX _USE_MATH_DEFINES)
+    # .pdb files for Release too (M1-33.10): the packaging scripts archive them; the installer never ships them.
+    add_compile_options("$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/Zi>")
+    add_link_options("$<$<CONFIG:Release>:/DEBUG:FULL>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
+    set(REZA_WARNINGS /W4)
+else()
+    set(REZA_WARNINGS -Wall -Wextra -Wpedantic)
+endif()
+if(UNIX AND NOT APPLE)
+    include(CheckSymbolExists)
+    check_symbol_exists(shm_open "sys/mman.h" VALONGO_SHM_OPEN_IN_LIBC) # the Link bus; librt before glibc 2.34
+    if(NOT VALONGO_SHM_OPEN_IN_LIBC)
+        link_libraries(rt)
+    endif()
+endif()
+
+set(REZA_FORMATS VST3)
+if(APPLE)
+    list(APPEND REZA_FORMATS AU)
+endif()
+
 # Pin JUCE 8.0.16-security (AGPLv3)
 FetchContent_Declare(
     JUCE
@@ -35,7 +64,7 @@ target_include_directories(reza_library_gen PRIVATE
 )
 
 target_compile_options(reza_library_gen PRIVATE
-    -Wall -Wextra -Wpedantic
+    ${REZA_WARNINGS}
 )
 
 set(REZA_GENERATED_DIR ${CMAKE_BINARY_DIR}/generated)
@@ -101,20 +130,20 @@ add_custom_command(
 
 add_custom_target(reza_factory_library DEPENDS ${REZA_FACTORY_LIBRARY_HEADER} ${REZA_ENGINE_909_HEADER} ${REZA_ENGINE_808_HEADER} ${REZA_ENGINE_606_HEADER} ${REZA_ENGINE_707_HEADER} ${REZA_ENGINE_SYN_HEADER} ${REZA_ENGINE_ROMS_HEADER})
 
-# ---- Main Instrument Plugin Target (VST3 + AU) ----
+# ---- Main Instrument Plugin Target (VST3; AU too on macOS) ----
 juce_add_plugin(Reza
     COMPANY_NAME               "Valongo Audio"
     BUNDLE_ID                  "com.valongoaudio.reza"
     PRODUCT_NAME               "Reza"
     PLUGIN_MANUFACTURER_CODE   Vlng
     PLUGIN_CODE                Reza
-    FORMATS                    VST3 AU
+    FORMATS                    ${REZA_FORMATS}
     IS_SYNTH                   TRUE
     NEEDS_MIDI_INPUT           TRUE
     NEEDS_MIDI_OUTPUT          FALSE
     IS_MIDI_EFFECT             FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
-    COPY_PLUGIN_AFTER_BUILD    TRUE
+    COPY_PLUGIN_AFTER_BUILD    ${VALONGO_COPY_PLUGINS}
     VST3_CATEGORIES            Instrument Drum
     AU_MAIN_TYPE               kAudioUnitType_MusicDevice
 )
@@ -206,7 +235,7 @@ target_include_directories(reza_tests PRIVATE
 add_dependencies(reza_tests reza_factory_library)
 
 target_compile_options(reza_tests PRIVATE
-    -Wall -Wextra -Wpedantic
+    ${REZA_WARNINGS}
 )
 
 # Tests read versioned assets (library/) through this path.
@@ -228,7 +257,7 @@ target_include_directories(reza_render PRIVATE
 add_dependencies(reza_render reza_factory_library)
 
 target_compile_options(reza_render PRIVATE
-    -Wall -Wextra -Wpedantic
+    ${REZA_WARNINGS}
 )
 
 # ---- Library validator (pure C++17) ----
@@ -243,7 +272,7 @@ target_include_directories(reza_validate_library PRIVATE
 )
 
 target_compile_options(reza_validate_library PRIVATE
-    -Wall -Wextra -Wpedantic
+    ${REZA_WARNINGS}
 )
 
 # ---- Factory kits installer (pure C++17): `make build` runs it to refresh installed Kits/Factory/ ----
@@ -260,7 +289,7 @@ target_include_directories(reza_factory_kits_install PRIVATE
 add_dependencies(reza_factory_kits_install reza_factory_library)
 
 target_compile_options(reza_factory_kits_install PRIVATE
-    -Wall -Wextra -Wpedantic
+    ${REZA_WARNINGS}
 )
 
 # ---- UI Snapshot Renderer (renders real RezaAudioProcessorEditor to PNG) ----

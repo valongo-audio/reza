@@ -8,6 +8,7 @@
 #include "RezaSessionTools.h"
 #include "RezaState.h"
 #include "RezaXml.h"
+#include "ValongoPaths.h"
 
 #include <algorithm>
 #include <atomic>
@@ -27,6 +28,8 @@
 
 #if defined(__APPLE__)
 #include <stdlib.h> // arc4random
+#elif defined(_WIN32)
+#include <process.h> // _getpid
 #else
 #include <unistd.h>
 #endif
@@ -57,8 +60,12 @@ inline std::string makeInstanceId()
     const uint32_t r0 = arc4random();
     const uint32_t r1 = arc4random();
 #else
-    const uint32_t r0 = static_cast<uint32_t> (linkbus::nowMs());
+    const uint32_t r0 = linkbus::makeToken(); // random: two instances may start in the same millisecond
+#if defined(_WIN32)
+    const uint32_t r1 = static_cast<uint32_t> (_getpid());
+#else
     const uint32_t r1 = static_cast<uint32_t> (getpid());
+#endif
 #endif
     char buf[linkbus::kIdBytes + 1] {};
     std::snprintf (buf, sizeof (buf), "reza-%08x%08x-%04llx",
@@ -77,17 +84,16 @@ inline std::string trimAscii (std::string_view sv)
 
 inline std::filesystem::path resolveLiveDirectory (const std::filesystem::path& appSupportLiveFallback = {})
 {
-    if (const char* envLive = std::getenv ("PAZO_LIVE_DIR"))
+    if (const auto envLive = valongo::environmentPath ("PAZO_LIVE_DIR"); ! envLive.empty())
     {
-        const std::string trimmed = trimAscii (envLive);
+        const std::string trimmed = trimAscii (envLive.u8string());
         if (! trimmed.empty())
-            return std::filesystem::path (trimmed);
+            return std::filesystem::u8path (trimmed);
     }
     if (! appSupportLiveFallback.empty())
         return appSupportLiveFallback;
-    if (const char* home = std::getenv ("HOME"); home != nullptr && home[0] != '\0')
-        return std::filesystem::path (home) / "Library" / "Application Support" / "Valongo Audio" / "live";
-    return {};
+    const auto userData = valongo::userDataPath();
+    return userData.empty() ? userData : userData / "live";
 }
 
 // Instance state tracked for monotonic editRev bumps: everything serialized in <REZA version="1">.
@@ -349,7 +355,8 @@ inline bool writeFileAtomically (const std::filesystem::path& target, const std:
             return false;
     }
 
-    const auto tmp = std::filesystem::path (target.string() + ".tmp");
+    auto tmp = target;
+    tmp += ".tmp";
     {
         std::ofstream out (tmp, std::ios::binary | std::ios::trunc);
         if (! out.is_open())
@@ -364,12 +371,21 @@ inline bool writeFileAtomically (const std::filesystem::path& target, const std:
         }
     }
 
+#if defined(_WIN32)
+    // Replaces the target in one step; std::filesystem::rename does not promise that over an existing file on Windows.
+    if (! MoveFileExW (tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING))
+    {
+        std::filesystem::remove (tmp, ec);
+        return false;
+    }
+#else
     std::filesystem::rename (tmp, target, ec);
     if (ec)
     {
         std::filesystem::remove (tmp, ec);
         return false;
     }
+#endif
     return true;
 }
 

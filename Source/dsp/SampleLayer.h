@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -822,7 +823,7 @@ inline std::shared_ptr<const SampleBuffer> loadSampleFileFromDisk (const std::st
 
     std::vector<std::uint8_t> bytes;
     {
-        std::ifstream f (path, std::ios::binary | std::ios::ate);
+        std::ifstream f (std::filesystem::u8path (path), std::ios::binary | std::ios::ate); // the path is UTF-8
         if (! f.is_open())
             return nullptr;
 

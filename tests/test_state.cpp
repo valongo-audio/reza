@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -415,7 +416,7 @@ TEST (state_all_factory_kits_and_user_preset_file_roundtrip)
     }
 
     // Verify .rezakit user preset file write + read round-trip
-    const std::string tmpPath = "/tmp/reza_test_preset.rezakit";
+    const std::string tmpPath = (std::filesystem::temp_directory_path() / "reza_test_preset.rezakit").u8string();
     auto customSnap = factory_kits::byId ("tape-dub")->build();
     customSnap.midiChannel = 7;
     customSnap.midiNotes[2] = 40;

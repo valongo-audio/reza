@@ -80,7 +80,8 @@ inline bool saveUserPreferences (const std::filesystem::path& filePath, const Us
     std::ostringstream oss;
     oss << "<REZA_PREFS version=\"1\" uiScalePercent=\"" << pct << "\"/>\n";
 
-    const auto tmpPath = std::filesystem::path (filePath.string() + ".tmp");
+    auto tmpPath = filePath;
+    tmpPath += ".tmp";
     {
         std::ofstream out (tmpPath, std::ios::binary | std::ios::trunc);
         if (! out.is_open())

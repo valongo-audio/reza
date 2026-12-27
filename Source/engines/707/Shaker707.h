@@ -12,7 +12,7 @@ namespace reza::dsp
 class Shaker707 : public Rom707Variants<Rom707Data, 1>
 {
 public:
-    Shaker707() noexcept : Rom707Variants ({{ { &kRom707Shaker, &kDefault707ShakerData } }}) {}
+    Shaker707() noexcept : Rom707Variants (std::array<Source, 1> {{ { &kRom707Shaker, &kDefault707ShakerData } }}) {} // named: GCC calls the bare list ambiguous
 
     static constexpr float baseFreqHz() noexcept { return kDefault707ShakerData.baseFreqHz; }
 };

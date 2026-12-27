@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <vector>
 
@@ -197,7 +198,7 @@ TEST (voices_anti_machine_gun_micro_variation_is_deterministic_and_distinct)
 TEST (voices_sample_layer_wav_aiff_decode_resample_and_mix)
 {
     // 1. Write temporary 16-bit WAV file at 24000 Hz (to verify offline resampling to 48000 Hz)
-    const std::string wavPath = "/tmp/reza_test_sample_layer.wav";
+    const std::string wavPath = (std::filesystem::temp_directory_path() / "reza_test_sample_layer.wav").u8string();
     {
         std::ofstream f (wavPath, std::ios::binary | std::ios::trunc);
         CHECK (f.good());
@@ -232,7 +233,7 @@ TEST (voices_sample_layer_wav_aiff_decode_resample_and_mix)
     }
 
     // 2. Write temporary 16-bit AIFF file at 48000 Hz
-    const std::string aiffPath = "/tmp/reza_test_sample_layer.aiff";
+    const std::string aiffPath = (std::filesystem::temp_directory_path() / "reza_test_sample_layer.aiff").u8string();
     {
         std::ofstream f (aiffPath, std::ios::binary | std::ios::trunc);
         CHECK (f.good());
@@ -683,7 +684,7 @@ TEST (offline_single_hit_render_24bit_wav_and_isolation)
     CHECK (liveEngine.consumeVoicePeak (0) == 0.0f);
 
     // 3. Write 24-bit stereo PCM WAV and verify binary RIFF/WAVE header & payload
-    const std::string wavPath = "/tmp/reza_offline_hit_test.wav";
+    const std::string wavPath = (std::filesystem::temp_directory_path() / "reza_offline_hit_test.wav").u8string();
     CHECK (writeWavStereo24 (wavPath, hitWithBus));
 
     std::ifstream in (wavPath, std::ios::binary);
