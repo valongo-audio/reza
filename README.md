@@ -39,6 +39,8 @@ To uninstall the suite, run `sudo bash "/Library/Application Support/Valongo Aud
 
 ### Windows
 
+[![Watch the Windows installation guide (1:10)](https://img.youtube.com/vi/WnMy7s0UTRU/maxresdefault.jpg)](https://youtu.be/WnMy7s0UTRU)
+
 Run **`Trado-Casal-Windows-x64-beta20.exe`**. Choose **Custom** to untick Trado, Casal and Pazo if you only want Reza. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3\` and copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\`.
 
 The setup is **not code-signed**: Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the SHA-256 first, with `Get-FileHash -Algorithm SHA256 .\Trado-Casal-Windows-x64-beta20.exe` in PowerShell, and if it matches the `.sha256` file choose **More info → Run anyway**.
@@ -46,6 +48,8 @@ The setup is **not code-signed**: Microsoft Defender SmartScreen may show *Windo
 To uninstall the suite, open **Settings → Apps → Installed apps → Valongo Audio → Uninstall**. Your kits, voices and settings stay.
 
 ### Linux
+
+[![Watch the Linux installation guide (1:10)](https://img.youtube.com/vi/DnnK8dsDZec/maxresdefault.jpg)](https://youtu.be/DnnK8dsDZec)
 
 ```sh
 sha256sum -c Trado-Casal-Linux-x86_64-beta20.tar.gz.sha256
