@@ -15,14 +15,48 @@ Every sound is DSP; the only recorded audio inside the plug-in is the CC0 sample
 
 ## Status
 
-Reza is in **Open Public Beta**, like Trado and Casal. Builds are Universal (`x86_64` + `arm64`), macOS 10.15 or later, JUCE 8 + CMake. Main target hosts: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12.
+Reza is in **Open Public Beta**, like Trado and Casal. JUCE 8 + CMake.
+
+| Platform | Formats |
+| --- | --- |
+| macOS 10.15 or later, Universal (`x86_64` + `arm64`) | VST3 and Audio Unit |
+| Windows, 64-bit (x64) | VST3 |
+| Linux x86_64, glibc 2.35 or later | VST3 |
+
+Main target hosts on macOS: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12. The Windows and Linux builds are new in this beta: so far they have been tried with REAPER on Windows 11 and on Ubuntu under WSL2, not yet on a native Linux system.
 
 ## Install
 
+Reza comes in the Trado & Casal installer of each platform, in the [Trado & Casal releases](https://github.com/valongo-audio/trado-casal/releases) (`v1.0.0-beta.20`), with a `.sha256` file for each download. The factory kits and voices are installed with it.
+
+### macOS
+
 [![Watch the macOS installation guide (1:10)](https://img.youtube.com/vi/iGjTkvrLKTI/maxresdefault.jpg)](https://youtu.be/iGjTkvrLKTI)
 
-Reza comes in the signed and notarized [Trado & Casal installer for macOS](https://github.com/valongo-audio/trado-casal/releases/download/v1.0.0-beta.19/Trado-Casal-macOS-beta19.pkg) (latest: `v1.0.0-beta.19`). Leave Reza's **VST3** and **Audio Unit** components checked; both also install the factory kits and voices. You can untick Trado, Casal and Pazo if you only want Reza.
+Run **`Trado-Casal-macOS-beta20.pkg`**, signed with an Apple Developer ID and notarized by Apple. Leave Reza's **VST3** and **Audio Unit** components checked. You can untick Trado, Casal and Pazo if you only want Reza.
 
+To uninstall the suite, run `sudo bash "/Library/Application Support/Valongo Audio/uninstall.sh"`.
+
+### Windows
+
+Run **`Trado-Casal-Windows-x64-beta20.exe`**. Choose **Custom** to untick Trado, Casal and Pazo if you only want Reza. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3\` and copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\`.
+
+The setup is **not code-signed**: Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the SHA-256 first, with `Get-FileHash -Algorithm SHA256 .\Trado-Casal-Windows-x64-beta20.exe` in PowerShell, and if it matches the `.sha256` file choose **More info → Run anyway**.
+
+To uninstall the suite, open **Settings → Apps → Installed apps → Valongo Audio → Uninstall**. Your kits, voices and settings stay.
+
+### Linux
+
+```sh
+sha256sum -c Trado-Casal-Linux-x86_64-beta20.tar.gz.sha256
+tar -xzf Trado-Casal-Linux-x86_64-beta20.tar.gz
+cd Trado-Casal-Linux-x86_64-beta20
+./install-linux.sh
+```
+
+Run it without `sudo`. It installs Trado, Casal and Reza together, with `Reza.vst3` in `~/.vst3`; it asks whether to set up Pazo too. To uninstall, run `bash "$HOME/.local/share/Valongo Audio/uninstall-linux.sh"`. Your kits, voices and settings stay.
+
+- [Code signing policy](https://github.com/valongo-audio/trado-casal/blob/main/CODE_SIGNING_POLICY.md)
 - [Reza on valongoaudio.com](https://valongoaudio.com/reza/)
 - [Online user guide](https://valongoaudio.com/docs/reza/)
 - [Report a problem](https://github.com/valongo-audio/reza/issues)
@@ -33,7 +67,9 @@ If your DAW has an MCP server connected to your AI app, Pazo can use it to add a
 
 ## Build from source
 
-Requirements: Xcode, `brew install cmake ninja`, and `pluginval` in `/Applications` for validation.
+CMake fetches JUCE automatically on first configuration.
+
+**macOS.** Requirements: Xcode, `brew install cmake ninja`, and `pluginval` in `/Applications` for validation.
 
 ```sh
 make build            # builds and installs Reza.vst3 and Reza.component for this Mac's architecture
@@ -43,6 +79,16 @@ make validate         # build + pluginval level 5 (VST3 and AU) + auval
 ```
 
 Installed locations: `~/Library/Audio/Plug-Ins/VST3/Reza.vst3` and `~/Library/Audio/Plug-Ins/Components/Reza.component`.
+
+**Windows and Linux** build the VST3. On Windows, use an x64 developer prompt of Visual Studio 2022 or its Build Tools (*Desktop development with C++*), which includes CMake and Ninja. On Linux, the packages to install are listed in [`linux-plugins.yml`](.github/workflows/linux-plugins.yml).
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVALONGO_COPY_PLUGINS=OFF
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+The plug-in is written to `build/Reza_artefacts/Release/VST3/Reza.vst3`; copy it to your VST3 folder. The installers are packaged from [trado-casal](https://github.com/valongo-audio/trado-casal).
 
 ## Documentation
 

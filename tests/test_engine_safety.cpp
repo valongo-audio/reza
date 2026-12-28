@@ -230,7 +230,8 @@ TEST (engine_block_size_invariance)
 
         reza::ParamBank refParams;
         setupRichParams (refParams, model);
-        reza::dsp::DrumEngine refEngine;
+        const auto refEngineOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& refEngine = *refEngineOwner;
         refEngine.publishVoiceSample (0, sample);
         refEngine.prepare (kSr);
         const auto refOut = renderWithBlockPattern (refEngine, refParams, events, kFrames, { 1 });
@@ -239,7 +240,8 @@ TEST (engine_block_size_invariance)
         {
             reza::ParamBank testParams;
             setupRichParams (testParams, model);
-            reza::dsp::DrumEngine testEngine;
+            const auto testEngineOwner = std::make_unique<reza::dsp::DrumEngine>();
+            reza::dsp::DrumEngine& testEngine = *testEngineOwner;
             testEngine.publishVoiceSample (0, sample);
             testEngine.prepare (kSr);
             const auto testOut = renderWithBlockPattern (testEngine, testParams, events, kFrames, pat);
@@ -277,7 +279,8 @@ TEST (engine_repeated_prepare_clean_state)
         const auto finalSample = makeTestSample (finalSr);
         const auto finalEvents = makeRichEvents (finalSr);
 
-        reza::dsp::DrumEngine dirtyEngine;
+        const auto dirtyEngineOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& dirtyEngine = *dirtyEngineOwner;
 
         // Pollute every subsystem across multiple sample rates and block sizes
         for (const auto& st : dirtyStages)
@@ -315,7 +318,8 @@ TEST (engine_repeated_prepare_clean_state)
             const auto model = static_cast<reza::Model> (mi);
             dirtyEngine.prepare (finalSr);
 
-            reza::dsp::DrumEngine freshEngine;
+            const auto freshEngineOwner = std::make_unique<reza::dsp::DrumEngine>();
+            reza::dsp::DrumEngine& freshEngine = *freshEngineOwner;
             freshEngine.publishVoiceSample (0, finalSample);
             freshEngine.prepare (finalSr);
 
@@ -424,7 +428,8 @@ TEST (snare_buzz_does_not_revive_fading_snare)
     setupParams (params);
     float refBuzzRms = 0.0f;
     {
-        reza::dsp::DrumEngine ref;
+        const auto refOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& ref = *refOwner;
         ref.prepare (sr);
         ref.triggerVoice (0, 1.0f, params);
         std::vector<float> l (static_cast<std::size_t> (kPostFade + kMeasureN), 0.0f);
@@ -437,7 +442,8 @@ TEST (snare_buzz_does_not_revive_fading_snare)
     // Reference: full un-choked Snare A RMS at the same point in its tail
     float fullSnareRms = 0.0f;
     {
-        reza::dsp::DrumEngine full;
+        const auto fullOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& full = *fullOwner;
         full.prepare (sr);
         full.triggerVoice (1, 1.0f, params);
         std::vector<float> l (static_cast<std::size_t> (88 + kFadeWait + kPostFade + kMeasureN), 0.0f);
@@ -450,7 +456,8 @@ TEST (snare_buzz_does_not_revive_fading_snare)
     // Case 1: Single Snare A choked via CC 123 (allNotesOff), Kick + SnareBuzz fires mid-fade.
     // Free slots exist (slots 1..5); slot 0 must finish fading out rather than jumping back to gain 1.0.
     {
-        reza::dsp::DrumEngine eng;
+        const auto engOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& eng = *engOwner;
         eng.prepare (sr);
         eng.triggerVoice (1, 1.0f, params);
 
@@ -485,7 +492,8 @@ TEST (snare_buzz_does_not_revive_fading_snare)
 
         auto renderAllSixFading = [&] (const reza::ParamBank& p)
         {
-            reza::dsp::DrumEngine eng;
+            const auto engOwner = std::make_unique<reza::dsp::DrumEngine>();
+            reza::dsp::DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             for (int i = 0; i < 6; ++i)
             {
@@ -527,7 +535,8 @@ TEST (snare_buzz_does_not_revive_fading_snare)
         chokeParams.setChokeGroup (0, 1);
         chokeParams.setChokeGroup (1, 1);
 
-        reza::dsp::DrumEngine eng;
+        const auto engOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& eng = *engOwner;
         eng.prepare (sr);
         eng.triggerVoice (1, 1.0f, chokeParams);
 
@@ -678,7 +687,8 @@ TEST (f24_5_1_voice_control_glide)
         params.setVoice (0, reza::VoiceParam::Punch, 20.0f);
         params.setVoice (0, reza::VoiceParam::Drive, 10.0f);
 
-        reza::dsp::DrumEngine engine;
+        const auto engineOwner = std::make_unique<reza::dsp::DrumEngine>();
+        reza::dsp::DrumEngine& engine = *engineOwner;
         engine.prepare (kSr);
         engine.triggerVoice (0, 1.0f, params);
 

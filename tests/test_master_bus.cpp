@@ -3,6 +3,7 @@
 #include "dsp/MasterBus.h"
 
 #include <cmath>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -615,7 +616,8 @@ TEST (master_humanize_scales_audibly_from_locked_zero_to_expressive_100)
         params.setMaster (MasterParam::Drive, 0.0f);
         params.setMaster (MasterParam::SoftClip, 0.0f);
 
-        DrumEngine engine;
+        const auto engineOwner = std::make_unique<DrumEngine>();
+        DrumEngine& engine = *engineOwner;
         engine.prepare (sr);
 
         const int hitLen = 24000;

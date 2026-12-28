@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cmath>
+#include <memory>
 #include <vector>
 
 using namespace reza;
@@ -38,7 +39,8 @@ TEST (room_reverb_exact_bypass_and_send_isolation)
         params.setMaster (MasterParam::RoomReturn, roomReturnPct);
         params.setMaster (MasterParam::RoomSize, 75.0f);
 
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (48000.0);
         eng.triggerVoice (0, 0.92f, params);
 
@@ -67,7 +69,8 @@ TEST (room_reverb_exact_bypass_and_send_isolation)
         params.setVoice (1, VoiceParam::RoomSend, 65.0f);
         params.setMaster (MasterParam::RoomReturn, 60.0f);
 
-        DrumEngine eng;
+        const auto engOwner = std::make_unique<DrumEngine>();
+        DrumEngine& eng = *engOwner;
         eng.prepare (48000.0);
         eng.triggerVoice (0, 0.95f, params);
         for (int i = 0; i < 4800; ++i)
@@ -204,7 +207,8 @@ TEST (room_reverb_midi_panic_fades_tail_cleanly)
     params.setMaster (MasterParam::RoomSize, 90.0f);
     params.setMaster (MasterParam::RoomReturn, 80.0f);
 
-    DrumEngine eng;
+    const auto engOwner = std::make_unique<DrumEngine>();
+    DrumEngine& eng = *engOwner;
     eng.prepare (48000.0);
     eng.triggerVoice (1, 0.95f, params);
 
@@ -252,7 +256,8 @@ TEST (snare_sympathetic_buzz_exact_bypass_and_organic_excitation)
             // Isolate Snare A on Direct Out 2 (bus index 2) so we can measure ONLY Snare A output cleanly
             params.setOutputBus (1, 2);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
 
             constexpr int kBuses = 3;
@@ -307,7 +312,8 @@ TEST (snare_sympathetic_buzz_exact_bypass_and_organic_excitation)
             params.setMaster (MasterParam::SnareBuzz, buzzPct);
             params.setOutputBus (1, 2);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
 
             constexpr int kBuses = 3;
@@ -351,7 +357,8 @@ TEST (global_macros_clamping_smoothing_and_tonal_vs_all_scope)
             params.setVoice (0, VoiceParam::Tone, 95.0f);
             params.setVoice (0, VoiceParam::Punch, 95.0f);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (0, 0.95f, params);
 
@@ -390,7 +397,8 @@ TEST (global_macros_clamping_smoothing_and_tonal_vs_all_scope)
             params.setMaster (MasterParam::RoomReturn, 0.0f);
             params.setMaster (MasterParam::MacroDecay, macroDecayPct);
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (0, 0.92f, params);
 
@@ -423,7 +431,8 @@ TEST (global_macros_clamping_smoothing_and_tonal_vs_all_scope)
             params.setMaster (MasterParam::MacroTune, macroTuneSt);
             params.setMaster (MasterParam::MacroTuneScope, static_cast<float> (static_cast<int> (scope)));
 
-            DrumEngine eng;
+            const auto engOwner = std::make_unique<DrumEngine>();
+            DrumEngine& eng = *engOwner;
             eng.prepare (sr);
             eng.triggerVoice (voiceIdx, 0.90f, params);
 
@@ -572,7 +581,8 @@ TEST (sample_layer_reverse_phase_filter_and_chromatic_mode)
 
             auto renderNote = [&] (int midiNote) -> std::vector<float>
             {
-                DrumEngine eng;
+                const auto engOwner = std::make_unique<DrumEngine>();
+                DrumEngine& eng = *engOwner;
                 eng.prepare (sr);
                 eng.publishVoiceSample (0, sampleBuf);
                 eng.noteOn (midiNote, 0.92f, 1, params);

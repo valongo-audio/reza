@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
+#include <memory>
 #include <new>
 #include <vector>
 
@@ -43,7 +44,8 @@ void operator delete[] (void* p, std::size_t) noexcept { std::free (p); }
 TEST (audio_thread_zero_allocations)
 {
     reza::ParamBank params;
-    reza::dsp::DrumEngine engine;
+    const auto engineOwner = std::make_unique<reza::dsp::DrumEngine>();
+    reza::dsp::DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
 
     // Pre-publish an immutable SampleBuffer on voice 0 and voice 3 before entering the audio thread
@@ -201,7 +203,8 @@ TEST (audio_thread_zero_allocations_all_16x7)
     constexpr int kBuses = reza::dsp::DrumEngine::kNumOutputBuses;
 
     reza::ParamBank params;
-    reza::dsp::DrumEngine engine;
+    const auto engineOwner = std::make_unique<reza::dsp::DrumEngine>();
+    reza::dsp::DrumEngine& engine = *engineOwner;
     engine.prepare (48000.0);
 
     // Pre-publish immutable synthetic samples before entering the real-time section

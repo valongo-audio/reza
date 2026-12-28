@@ -12,7 +12,7 @@ namespace reza::dsp
 class Conga707 : public Rom707Variants<Conga707Data, 1>
 {
 public:
-    Conga707() noexcept : Rom707Variants ({{ { &kRom707HighTom, &kDefault707CongaData } }}) {}
+    Conga707() noexcept : Rom707Variants (std::array<Source, 1> {{ { &kRom707HighTom, &kDefault707CongaData } }}) {} // named: GCC calls the bare list ambiguous
 
     static constexpr float baseFreqHz() noexcept { return kDefault707CongaData.baseFreqHz; }
 };

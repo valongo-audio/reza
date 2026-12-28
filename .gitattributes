@@ -1,0 +1,2 @@
+# LF on every system: the factory data is embedded byte for byte and some tests compare files.
+* text=auto eol=lf

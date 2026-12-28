@@ -1,0 +1,50 @@
+name: Linux plugins (beta)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config xvfb xauth \
+            libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVALONGO_COPY_PLUGINS=OFF
+          cmake --build build
+
+      - name: Run offline CTest suite
+        run: xvfb-run -a ctest --test-dir build --output-on-failure --no-tests=error
+
+      - name: Download pluginval v1.0.4
+        env:
+          PLUGINVAL_SHA256: c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352
+        run: |
+          archive="$RUNNER_TEMP/pluginval_Linux.zip"
+          curl --fail --show-error --silent --location --retry 3 --output "$archive" \
+            https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
+          sha256sum -c <<< "$PLUGINVAL_SHA256  $archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/pluginval"
+
+      - name: Validate Reza with pluginval level 5
+        run: |
+          xvfb-run -a "$RUNNER_TEMP/pluginval/pluginval" --strictness-level 5 --validate-in-process \
+            --validate "$PWD/build/Reza_artefacts/Release/VST3/Reza.vst3"

@@ -16,8 +16,24 @@
 #include <type_traits>
 #include <utility>
 
+#if defined(_MSC_VER)
+#include <intrin.h> // _BitScanForward
+#endif
+
 namespace reza::dsp
 {
+
+// Index of the lowest bit set; mask is never 0.
+inline int lowestSetBit (std::uint32_t mask) noexcept
+{
+#if defined(_MSC_VER)
+    unsigned long index = 0;
+    _BitScanForward (&index, mask);
+    return static_cast<int> (index);
+#else
+    return __builtin_ctz (mask);
+#endif
+}
 
 template <typename VoiceT, int kPolyVoices = 2, int kSlots = kPolyVoices + 1>
 struct VoicePool
@@ -246,7 +262,7 @@ struct VoicePool
         float sum = 0.0f;
         while (mask != 0u)
         {
-            const int i = __builtin_ctz (mask);
+            const int i = lowestSetBit (mask);
             const std::uint32_t bit = 1u << i;
             mask &= ~bit;
 

@@ -13,61 +13,57 @@ namespace reza::dsp
 {
 
 // --- Mandatory voice contract traits ---
+// noexcept stays out of the template arguments: MSVC rejects it inside std::enable_if_t (C2056).
 
 template <typename VoiceT, typename = void>
 struct HasVoicePrepare : std::false_type {};
 
 template <typename VoiceT>
-struct HasVoicePrepare<
-    VoiceT,
-    std::enable_if_t<
-        std::is_void_v<decltype (std::declval<VoiceT&>().prepare (44100.0, static_cast<std::uint32_t> (0u)))>
-        && noexcept (std::declval<VoiceT&>().prepare (44100.0, static_cast<std::uint32_t> (0u)))>>
-    : std::true_type {};
+struct HasVoicePrepare<VoiceT, std::void_t<decltype (std::declval<VoiceT&>().prepare (44100.0, static_cast<std::uint32_t> (0u)))>>
+{
+    static constexpr bool value = std::is_void_v<decltype (std::declval<VoiceT&>().prepare (44100.0, static_cast<std::uint32_t> (0u)))>
+                                  && noexcept (std::declval<VoiceT&>().prepare (44100.0, static_cast<std::uint32_t> (0u)));
+};
 
 template <typename VoiceT, typename = void>
 struct HasVoiceReset : std::false_type {};
 
 template <typename VoiceT>
-struct HasVoiceReset<
-    VoiceT,
-    std::enable_if_t<
-        std::is_void_v<decltype (std::declval<VoiceT&>().reset())>
-        && noexcept (std::declval<VoiceT&>().reset())>>
-    : std::true_type {};
+struct HasVoiceReset<VoiceT, std::void_t<decltype (std::declval<VoiceT&>().reset())>>
+{
+    static constexpr bool value = std::is_void_v<decltype (std::declval<VoiceT&>().reset())>
+                                  && noexcept (std::declval<VoiceT&>().reset());
+};
 
 template <typename VoiceT, typename = void>
 struct HasVoiceTrigger : std::false_type {};
 
 template <typename VoiceT>
-struct HasVoiceTrigger<
-    VoiceT,
-    std::enable_if_t<
-        std::is_void_v<decltype (std::declval<VoiceT&>().trigger (1.0f, std::declval<const VoiceControl&>()))>
-        && noexcept (std::declval<VoiceT&>().trigger (1.0f, std::declval<const VoiceControl&>()))>>
-    : std::true_type {};
+struct HasVoiceTrigger<VoiceT, std::void_t<decltype (std::declval<VoiceT&>().trigger (1.0f, std::declval<const VoiceControl&>()))>>
+{
+    static constexpr bool value = std::is_void_v<decltype (std::declval<VoiceT&>().trigger (1.0f, std::declval<const VoiceControl&>()))>
+                                  && noexcept (std::declval<VoiceT&>().trigger (1.0f, std::declval<const VoiceControl&>()));
+};
 
 template <typename VoiceT, typename = void>
 struct HasVoiceProcess : std::false_type {};
 
 template <typename VoiceT>
-struct HasVoiceProcess<
-    VoiceT,
-    std::enable_if_t<
-        std::is_same_v<decltype (std::declval<VoiceT&>().process (std::declval<const VoiceControl&>())), float>
-        && noexcept (std::declval<VoiceT&>().process (std::declval<const VoiceControl&>()))>>
-    : std::true_type {};
+struct HasVoiceProcess<VoiceT, std::void_t<decltype (std::declval<VoiceT&>().process (std::declval<const VoiceControl&>()))>>
+{
+    static constexpr bool value = std::is_same_v<decltype (std::declval<VoiceT&>().process (std::declval<const VoiceControl&>())), float>
+                                  && noexcept (std::declval<VoiceT&>().process (std::declval<const VoiceControl&>()));
+};
 
 template <typename VoiceT, typename = void>
 struct HasVoiceIsActive : std::false_type {};
 
 template <typename VoiceT>
-struct HasVoiceIsActive<
-    VoiceT,
-    std::enable_if_t<
-        std::is_same_v<decltype (std::declval<const VoiceT&>().isActive()), bool>
-        && noexcept (std::declval<const VoiceT&>().isActive())>>
-    : std::true_type {};
+struct HasVoiceIsActive<VoiceT, std::void_t<decltype (std::declval<const VoiceT&>().isActive())>>
+{
+    static constexpr bool value = std::is_same_v<decltype (std::declval<const VoiceT&>().isActive()), bool>
+                                  && noexcept (std::declval<const VoiceT&>().isActive());
+};
 
 /** Combined compile-time check for the mandatory Reza voice contract. */
 template <typename VoiceT>
@@ -109,11 +105,10 @@ template <typename VoiceT, typename = void>
 struct HasExciteSympathetic : std::false_type {};
 
 template <typename VoiceT>
-struct HasExciteSympathetic<
-    VoiceT,
-    std::enable_if_t<
-        std::is_void_v<decltype (std::declval<VoiceT&>().exciteSympathetic (0.5f, std::declval<const VoiceControl&>()))>
-        && noexcept (std::declval<VoiceT&>().exciteSympathetic (0.5f, std::declval<const VoiceControl&>()))>>
-    : std::true_type {};
+struct HasExciteSympathetic<VoiceT, std::void_t<decltype (std::declval<VoiceT&>().exciteSympathetic (0.5f, std::declval<const VoiceControl&>()))>>
+{
+    static constexpr bool value = std::is_void_v<decltype (std::declval<VoiceT&>().exciteSympathetic (0.5f, std::declval<const VoiceControl&>()))>
+                                  && noexcept (std::declval<VoiceT&>().exciteSympathetic (0.5f, std::declval<const VoiceControl&>()));
+};
 
 } // namespace reza::dsp

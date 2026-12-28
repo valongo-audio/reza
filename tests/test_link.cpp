@@ -25,7 +25,13 @@
 #include <sstream>
 #include <string>
 #include <thread>
+
+#if defined(_WIN32)
+#include <process.h> // _getpid
+#else
+#include <sys/wait.h>
 #include <unistd.h>
+#endif
 
 // Compile-time LinkBus layout parity checks.
 static_assert (linkbus::kLayoutVersion == 1, "LinkBus layout version must match casal-trado v1");
@@ -45,6 +51,16 @@ namespace
 using namespace reza;
 using namespace reza::live;
 
+// Keeps the names of temporary folders and shared segments apart between test runs.
+int testProcessId() noexcept
+{
+#if defined(_WIN32)
+    return _getpid();
+#else
+    return static_cast<int> (getpid());
+#endif
+}
+
 struct ScopedTestSegment
 {
     char name[linkbus::kMaxSegmentName + 1] {};
@@ -53,7 +69,7 @@ struct ScopedTestSegment
     {
         static std::atomic<std::uint32_t> counter { 0u };
         char prefix[24] {};
-        std::snprintf (prefix, sizeof (prefix), "/pwrlt.%d.", static_cast<int> (getpid()));
+        std::snprintf (prefix, sizeof (prefix), "/pwrlt.%d.", testProcessId());
         linkbus::segmentName (name, prefix, counter.fetch_add (1u, std::memory_order_relaxed) + 1u);
         linkbus::unlinkSegment (name);
     }
@@ -74,7 +90,7 @@ struct ScopedTempDir
         static std::atomic<std::uint64_t> seq { 0u };
         const std::uint64_t n = seq.fetch_add (1u, std::memory_order_relaxed) + 1u;
         root = std::filesystem::temp_directory_path()
-               / ("reza_link_test_" + std::to_string (static_cast<long long> (getpid())) + "_" + std::to_string (n));
+               / ("reza_link_test_" + std::to_string (testProcessId()) + "_" + std::to_string (n));
         std::error_code ec;
         std::filesystem::remove_all (root, ec);
         std::filesystem::create_directories (root, ec);
@@ -177,6 +193,7 @@ std::string readTextFile (const std::filesystem::path& p)
     return out;
 }
 
+#if ! defined(_WIN32)
 std::string shellEscapeSingleQuotes (const std::string& s)
 {
     std::string out = "'";
@@ -207,6 +224,7 @@ bool runCommandCapture (const std::string& cmd, std::string& outStdout, int& out
         outExitCode = -1;
     return true;
 }
+#endif
 
 bool readSlotPresence (const linkbus::Bus& bus, int slot, linkbus::Presence& out)
 {
@@ -688,7 +706,7 @@ TEST (link_end_to_end_with_pazolink_protocol_on_isolated_segment)
 
     pazolink::Options opts;
     opts.segment = seg.name;
-    opts.liveDir = tmp.liveDir.string();
+    opts.liveDir = tmp.liveDir.u8string();
     opts.pullWaitMs = 1500;
     opts.pushWaitMs = 1500;
     opts.pollMs = 5;
@@ -737,13 +755,14 @@ TEST (link_end_to_end_with_pazolink_protocol_on_isolated_segment)
 }
 #endif
 
+#if ! defined(_WIN32)
 TEST (link_end_to_end_with_installed_pazo_link_binary_when_bus_is_idle)
 {
-    const char* home = std::getenv ("HOME");
-    if (home == nullptr || home[0] == '\0')
+    const auto userData = valongo::userDataPath();
+    if (userData.empty())
         return;
 
-    const std::filesystem::path binPath = std::filesystem::path (home) / "Library" / "Application Support" / "Valongo Audio" / "bin" / "pazo-link";
+    const std::filesystem::path binPath = userData / "bin" / "pazo-link";
     std::error_code ec;
     if (! std::filesystem::is_regular_file (binPath, ec))
         return;
@@ -823,3 +842,4 @@ TEST (link_end_to_end_with_installed_pazo_link_binary_when_bus_is_idle)
     CHECK (postListCode == 0);
     CHECK (postListOut.find ("\"instances\":[]") != std::string::npos);
 }
+#endif

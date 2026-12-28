@@ -2,8 +2,9 @@
 
 // Shared-memory Link bus for the suite (Casal and Trado publish and read it). No JUCE.
 //
-// One fixed-size POSIX shared-memory segment, "/valink1.<uid>" (the "1" is the layout version; the uid separates the Mac's users,
-// because shm_open names are system-wide). It carries:
+// One fixed-size shared-memory segment (the "1" in its name is the layout version). On macOS and Linux it is the POSIX segment
+// "/valink1.<uid>" (the uid separates the machine's users, because shm_open names are system-wide); on Windows it is the named
+// file mapping "Local\\valink1", already private to the logon session. It carries:
 //   - per-instance presence slots (owner token, heartbeat and, under a seqlock, id / kind / playAs / active part / song mode /
 //     playing / edit revision / track / song), and
 //   - four generation counters. Mailbox (link.json) and harmony (link-harmony.json): whoever writes one of those files bumps
@@ -17,7 +18,9 @@
 // open() / close() (which make system calls) is allocation-free and lock-free: atomics on fixed memory, fixed-size copies and
 // bounded retries (a reader tries a slot at most kReadAttempts times; a writer never waits for another writer).
 // Nobody calls shm_unlink in production: an instance that closes cannot know whether others remain (the segment, 68 KiB of kernel
-// memory, lasts until the Mac restarts). Tests use their own segment names and remove them with unlinkSegment().
+// memory, lasts until the machine restarts). Tests use their own segment names and remove them with unlinkSegment().
+// A Windows mapping is different: it disappears when its last handle closes (so each Bus keeps its handle while it is mapped), and
+// unlinkSegment() has nothing to remove there.
 //
 // The mapped memory is accessed through reinterpret_cast as the structs below: they hold only lock-free, address-free atomics and
 // plain bytes, so two mappings (in one process or in two) see the same values.
@@ -30,14 +33,34 @@
 #include <string_view>
 #include <type_traits>
 
+#if defined(_WIN32)
+// NOGDI keeps GDI's global names (Rectangle, ERROR...) away from the plug-in code that includes this header.
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef NOGDI
+#define NOGDI
+#endif
+#include <windows.h>
+#include <bcrypt.h>
+#ifdef _MSC_VER
+#pragma comment(lib, "bcrypt.lib")
+#endif
+#else
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#endif
 
 #if defined(__APPLE__)
 #include <stdlib.h> // arc4random
+#elif defined(__linux__)
+#include <sys/random.h> // getrandom
 #endif
 
 namespace linkbus
@@ -63,9 +86,12 @@ inline constexpr size_t kSongFactoryBytes = 128;
 inline constexpr size_t kSongNameBytes = 128;
 
 // macOS PSHMNAMLEN: a shm_open name has at most 31 characters. "/valink1." plus 10 decimal digits of a uint32 uid is 19.
+// The other systems accept longer names, but the bus refuses them too: one rule everywhere.
 inline constexpr size_t kMaxSegmentName = 31;
 inline constexpr char kSegmentPrefix[] = "/valink1.";
 static_assert (sizeof (kSegmentPrefix) - 1 + 10 <= kMaxSegmentName, "segment name must fit PSHMNAMLEN");
+inline constexpr char kWindowsSegmentName[] = "Local\\valink1";
+static_assert (sizeof (kWindowsSegmentName) - 1 <= kMaxSegmentName, "segment name must fit kMaxSegmentName");
 
 // Lock-free atomics are address-free on x86_64: the condition for sharing them between processes.
 static_assert (std::atomic<uint32_t>::is_always_lock_free, "uint32 atomics must be lock-free to live in shared memory");
@@ -219,11 +245,16 @@ static_assert (sizeof (Segment) == kSegmentBytes && offsetof (Segment, slots) ==
 
 // --- Helpers ---------------------------------------------------------------------------------------------------------------
 
-// Milliseconds of CLOCK_UPTIME_RAW: the same in every process and stopped while the Mac sleeps (waking does not kill every slot).
+// Milliseconds of a clock that is the same in every process and stopped while the machine sleeps (waking does not kill every
+// slot): CLOCK_UPTIME_RAW on macOS, the unbiased interrupt time on Windows, CLOCK_MONOTONIC on Linux.
 inline int64_t nowMs() noexcept
 {
 #if defined(__APPLE__)
     return static_cast<int64_t> (clock_gettime_nsec_np (CLOCK_UPTIME_RAW) / 1000000u);
+#elif defined(_WIN32)
+    ULONGLONG hundredNs = 0;
+    QueryUnbiasedInterruptTime (&hundredNs);
+    return static_cast<int64_t> (hundredNs / 10000u);
 #else
     timespec ts {};
     clock_gettime (CLOCK_MONOTONIC, &ts);
@@ -251,7 +282,15 @@ inline uint32_t makeToken() noexcept
     {
 #if defined(__APPLE__)
         t = arc4random();
+#elif defined(_WIN32)
+        if (! BCRYPT_SUCCESS (BCryptGenRandom (nullptr, reinterpret_cast<PUCHAR> (&t), sizeof (t), BCRYPT_USE_SYSTEM_PREFERRED_RNG)))
+            t = static_cast<uint32_t> (nowMs() * 2654435761u) ^ static_cast<uint32_t> (GetCurrentProcessId());
 #else
+#if defined(__linux__)
+        // Two instances made in the same millisecond in one host must not share a token.
+        if (getrandom (&t, sizeof (t), GRND_NONBLOCK) == static_cast<ssize_t> (sizeof (t)))
+            continue;
+#endif
         t = static_cast<uint32_t> (nowMs() * 2654435761u) ^ static_cast<uint32_t> (getpid());
 #endif
     }
@@ -279,14 +318,27 @@ inline bool segmentName (char (&out)[kMaxSegmentName + 1], const char* prefix, u
     return true;
 }
 
-// The production segment of this user: "/valink1.<uid>".
+// The production segment of this user: "/valink1.<uid>", or "Local\\valink1" on Windows.
 inline bool defaultSegmentName (char (&out)[kMaxSegmentName + 1]) noexcept
 {
+#if defined(_WIN32)
+    std::memcpy (out, kWindowsSegmentName, sizeof (kWindowsSegmentName));
+    return true;
+#else
     return segmentName (out, kSegmentPrefix, static_cast<uint32_t> (getuid()));
+#endif
 }
 
-// Tests only (production never removes the segment).
-inline bool unlinkSegment (const char* name) noexcept { return shm_unlink (name) == 0; }
+// Tests only (production never removes the segment). Nothing to do on Windows: the mapping goes with its last handle.
+inline bool unlinkSegment (const char* name) noexcept
+{
+#if defined(_WIN32)
+    (void) name;
+    return true;
+#else
+    return shm_unlink (name) == 0;
+#endif
+}
 
 enum class OpenState
 {
@@ -347,6 +399,22 @@ public:
     OpenState open (const char* name, int64_t now) noexcept
     {
         close();
+        if (std::strlen (name) > kMaxSegmentName)
+            return state_ = OpenState::unavailable;
+#if defined(_WIN32)
+        // Fresh pages are zero, as in POSIX; an existing smaller mapping fails MapViewOfFile.
+        const HANDLE mapping = CreateFileMappingA (INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                                                   static_cast<DWORD> (kSegmentBytes), name);
+        if (mapping == nullptr)
+            return state_ = OpenState::unavailable;
+        void* p = MapViewOfFile (mapping, FILE_MAP_ALL_ACCESS, 0, 0, kSegmentBytes);
+        if (p == nullptr)
+        {
+            CloseHandle (mapping);
+            return state_ = OpenState::unavailable;
+        }
+        mapping_ = mapping; // the name lasts while a handle is open: keep it with the view
+#else
         const int fd = shm_open (name, O_CREAT | O_RDWR, 0600);
         if (fd < 0)
             return state_ = OpenState::unavailable;
@@ -369,6 +437,7 @@ public:
         ::close (fd);
         if (p == MAP_FAILED)
             return state_ = OpenState::unavailable;
+#endif
 
         segment_ = static_cast<Segment*> (p);
         Header& h = segment_->header;
@@ -631,19 +700,32 @@ private:
         return h.pushGeneration;
     }
 
+#if ! defined(_WIN32)
     OpenState fail (int fd) noexcept
     {
         ::close (fd);
         return state_ = OpenState::unavailable;
     }
+#endif
 
     void unmap() noexcept
     {
+#if defined(_WIN32)
+        if (segment_ != nullptr)
+            UnmapViewOfFile (segment_);
+        if (mapping_ != nullptr)
+            CloseHandle (mapping_);
+        mapping_ = nullptr;
+#else
         if (segment_ != nullptr)
             munmap (segment_, kSegmentBytes);
+#endif
         segment_ = nullptr;
     }
 
+#if defined(_WIN32)
+    HANDLE mapping_ = nullptr;
+#endif
     Segment* segment_ = nullptr;
     OpenState state_ = OpenState::closed;
     int64_t openDeadline_ = 0;
