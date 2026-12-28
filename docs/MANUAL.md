@@ -4,8 +4,6 @@ Reza is a drum synthesizer for macOS (VST3 and Audio Unit instrument), Windows a
 
 Click Reza's pads to audition sounds, shape each voice and mix a kit. Pair Reza with [Trado](https://valongoaudio.com/docs/trado/) to create repeating grooves, fills and full drum arrangements. You can also play Reza from your DAW's piano roll, a keyboard or a pad controller.
 
-> The KIT, SCULPT and MIXER screenshots were generated from the current development build. Other screenshots may show an earlier beta layout; labels and placement can differ.
-
 ## First sound
 
 You need a DAW on macOS, Windows or Linux that loads a VST3 instrument (or AU on macOS). Insert Reza on an instrument track, choose **Classic Club** from the kit browser and click **Kick A**. Select a voice and change **Tune** or **Decay**, then use the mixer to balance the kit. To hear a groove, draw kick and snare notes in your DAW and start playback. Save the result as a `.rezakit`. See [Getting started](#getting-started) for the full walkthrough.

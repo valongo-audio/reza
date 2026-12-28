@@ -23,7 +23,7 @@ Reza is in **Open Public Beta**, like Trado and Casal. JUCE 8 + CMake.
 | Windows, 64-bit (x64) | VST3 |
 | Linux x86_64, glibc 2.35 or later | VST3 |
 
-Main target hosts on macOS: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12. The Windows and Linux builds are new in this beta: so far they have been tried with REAPER on Windows 11 and on Ubuntu under WSL2, not yet on a native Linux system.
+Main target hosts on macOS: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton Live 12.
 
 ## Install
 
