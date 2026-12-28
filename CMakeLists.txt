@@ -181,6 +181,23 @@ target_link_libraries(Reza
         juce::juce_recommended_warning_flags
 )
 
+# ---- Stack frame guard ----
+# A Windows thread has 1 MB of stack: a function of the plug-in code must not take more than 64 KB of it (keep a DrumEngine
+# and the like on the heap). Clang and GCC only, not Debug. It covers Source/*.cpp, not JUCE or the tests.
+# Limit: with link time optimisation the compiler does not report frames, so the Release build of the plug-in does NOT check
+# this. Check with: cmake -B build-frames -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVALONGO_COPY_PLUGINS=OFF, then build Reza_VST3.
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        set(frame_flags -Werror=frame-larger-than=65536)
+    else()
+        set(frame_flags -Wframe-larger-than=65536 -Werror=frame-larger-than) # Clang ignores the -Werror=...=65536 spelling
+    endif()
+    file(GLOB_RECURSE plugin_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.cpp")
+    foreach(flag IN LISTS frame_flags)
+        set_property(SOURCE ${plugin_sources} APPEND PROPERTY COMPILE_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:${flag}>")
+    endforeach()
+endif()
+
 # ---- Pure C++17 Unit Tests (zero JUCE dependency) ----
 add_executable(reza_tests
     common/test_main.cpp
