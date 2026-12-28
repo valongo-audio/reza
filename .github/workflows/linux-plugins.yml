@@ -1,4 +1,4 @@
-name: Linux plugins (alpha)
+name: Linux plugins (beta)
 
 'on':
   workflow_dispatch:
