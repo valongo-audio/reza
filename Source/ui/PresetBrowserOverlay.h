@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <set>
 #include <string>
@@ -19,26 +20,28 @@ namespace reza::ui
 {
 
 /**
- * Neo-Analog modal Preset Browser overlay:
- * Live search (name/tags/engine), source chips (All/Factory/User/Favorites), engine chips
- * (ALL / CLUB / WARM / PCM / SNAP / MIX) and an engine badge on every row,
- * persistent star favorites,
- * keyboard navigation (Up/Down/Enter/Esc), and kit/folder actions.
+ * Neo-Analog modal Kit Browser overlay:
+ * Live search (name/genre/character/engine/draft), genre filter dropdown (19 genres),
+ * source chips (ALL / FACTORY / YOURS / FAVORITES), engine chips (ALL / CLUB / WARM / PCM / SNAP / REZA / MIX),
+ * aligned columns (Kit + DRAFT badge | Genre | Character | Engine | Source, em-dash for empty cells),
+ * persistent star favorites, live audition on click/Up/Down, and Cancel (restores prior kit) vs Load.
  */
 class PresetBrowserOverlay final : public juce::Component,
                                    private juce::ListBoxModel,
                                    private juce::TextEditor::Listener
 {
 public:
-    enum class SourceFilter { All = 0, Factory, User, Favorites };
+    enum class SourceFilter { All = 0, Factory, Yours, Favorites };
 
     struct Callbacks
     {
-        std::function<void (int factoryIndex)> onLoadFactoryKit;
-        std::function<void (const juce::File& file, const juce::String& fallbackName)> onLoadUserKit;
+        std::function<void (int factoryIndex)> onPreviewFactoryKit;
+        std::function<void (const juce::File& file, const juce::String& fallbackName)> onPreviewUserKit;
+        std::function<void (int factoryIndex)> onCommitFactoryKit;
+        std::function<void (const juce::File& file, const juce::String& fallbackName)> onCommitUserKit;
+        std::function<void()> onCancel;
         std::function<void()> onSaveKitAs;
         std::function<void()> onOpenKitsFolder;
-        std::function<void()> onClose;
         std::function<std::string()> getActiveKitName;
     };
 
@@ -48,41 +51,62 @@ public:
         setWantsKeyboardFocus (true);
 
         // Search box
-        searchBox.setTextToShowWhenEmpty ("Search kits by name, style, or engine...", Palette::textMuted);
+        searchBox.setTextToShowWhenEmpty (juce::String::fromUTF8 ("Search kits by name, genre, character, or engine\xe2\x80\xa6"),
+                                          Palette::textMuted);
         searchBox.setColour (juce::TextEditor::backgroundColourId, Palette::bgWell);
         searchBox.setColour (juce::TextEditor::textColourId, Palette::textPrimary);
         searchBox.setColour (juce::TextEditor::outlineColourId, Palette::borderBright);
         searchBox.setColour (juce::TextEditor::focusedOutlineColourId, Palette::accentCoral);
         searchBox.setColour (juce::CaretComponent::caretColourId, Palette::accentCoral);
-        searchBox.setFont (juce::FontOptions (13.0f));
+        searchBox.setFont (juce::FontOptions (12.8f));
         searchBox.setJustification (juce::Justification::centredLeft);
         searchBox.setIndents (10, 0);
         searchBox.addListener (this);
-        searchBox.onEscapeKey = [this] { closeOverlay(); };
-        searchBox.onReturnKey = [this] { loadHighlightedAndClose(); };
+        searchBox.onEscapeKey = [this] { cancelOverlay(); };
+        searchBox.onReturnKey = [this] { commitHighlighted(); };
         addAndMakeVisible (searchBox);
 
-        clearSearchBtn.setButtonText ("x");
+        clearSearchBtn.setButtonText (juce::String::fromUTF8 ("\xc3\x97"));
         clearSearchBtn.setTooltip ("Clear search filter");
         clearSearchBtn.onClick = [this]
         {
             searchBox.clear();
+            clearSearchBtn.setVisible (false);
             rebuildFilteredList();
             searchBox.grabKeyboardFocus();
         };
         addChildComponent (clearSearchBtn);
 
-        closeBtn.setButtonText ("X");
-        closeBtn.setTooltip ("Close Preset Browser (Esc)");
-        closeBtn.onClick = [this] { closeOverlay(); };
+        genreBox.setTooltip ("Filter kits by genre");
+        genreBox.onChange = [this]
+        {
+            const int id = genreBox.getSelectedId();
+            if (id <= 1)
+                genreFilter.clear();
+            else if (id - 2 < static_cast<int> (genreIds.size()))
+                genreFilter = genreIds[static_cast<std::size_t> (id - 2)];
+            rebuildFilteredList();
+        };
+        addAndMakeVisible (genreBox);
+
+        closeBtn.setButtonText (juce::String::fromUTF8 ("\xc3\x97"));
+        closeBtn.setTooltip ("Close and restore previous kit (Esc)");
+        closeBtn.onClick = [this] { cancelOverlay(); };
         addAndMakeVisible (closeBtn);
 
-        // Source filter chips
-        const char* srcLabels[4] = { "ALL", "FACTORY", "USER", "FAVORITES" };
+        // Source filter chips (aligned with Trado & Casal: Factory / Yours)
+        static constexpr const char* srcLabels[4] = { "ALL", "FACTORY", "YOURS", "FAVORITES" };
+        static constexpr const char* srcTips[4]   = {
+            "Show all kits (Factory and Yours)",
+            "Show built-in Factory kits",
+            "Show your saved kits (.rezakit)",
+            "Show starred favorite kits"
+        };
         for (int i = 0; i < 4; ++i)
         {
             auto& b = sourceBtns[static_cast<std::size_t> (i)];
             b.setButtonText (srcLabels[i]);
+            b.setTooltip (srcTips[i]);
             b.setClickingTogglesState (false);
             b.setColour (juce::TextButton::buttonColourId, Palette::bgControl);
             b.setColour (juce::TextButton::buttonOnColourId, Palette::accentCoral);
@@ -97,7 +121,7 @@ public:
             addAndMakeVisible (b);
         }
 
-        // Engine chips: ALL | CLUB | WARM | PCM | SNAP | MIX, each with the accent of its engine
+        // Engine chips: ALL | CLUB | WARM | PCM | SNAP | REZA | MIX
         for (int i = 0; i < engineui::kNumEngineChips; ++i)
         {
             auto& b = engineBtns[static_cast<std::size_t> (i)];
@@ -105,7 +129,7 @@ public:
             b.setButtonText (engineui::engineChipLabel (i));
             b.setClickingTogglesState (false);
             b.setTooltip (i == engineui::kEngineChipAll ? "Show kits of every engine"
-                        : i == engineui::kEngineChipMix ? "Show kits that mix engines"
+                        : i == engineui::kEngineChipMix ? "Show kits that mix multiple engines"
                                                         : juce::String ("Show only ") + engineui::engineChipLabel (i) + " kits");
             b.setColour (juce::TextButton::buttonColourId, Palette::bgControl);
             b.setColour (juce::TextButton::buttonOnColourId, accent);
@@ -122,17 +146,16 @@ public:
 
         // Preset ListBox
         listBox.setModel (this);
-        listBox.setRowHeight (36);
+        listBox.setRowHeight (34);
         listBox.setColour (juce::ListBox::backgroundColourId, Palette::bgWell);
         listBox.setColour (juce::ListBox::outlineColourId, Palette::borderSubtle);
         listBox.setOutlineThickness (1);
         listBox.setWantsKeyboardFocus (false);
         addAndMakeVisible (listBox);
 
-        // Footer action buttons
-        saveAsBtn.setButtonText ("Save Kit As...");
-        saveAsBtn.setColour (juce::TextButton::buttonColourId, Palette::accentCoral);
-        saveAsBtn.setColour (juce::TextButton::textColourOffId, Palette::bgDeep);
+        // Footer action buttons: left = file actions, right = Cancel / Load
+        saveAsBtn.setButtonText (juce::String::fromUTF8 ("Save Kit As\xe2\x80\xa6"));
+        saveAsBtn.setTooltip ("Save the current kit to your Kits folder (.rezakit)");
         saveAsBtn.onClick = [this]
         {
             if (callbacks.onSaveKitAs)
@@ -141,11 +164,12 @@ public:
         addAndMakeVisible (saveAsBtn);
 
         deleteBtn.setButtonText ("Delete");
-        deleteBtn.setTooltip ("Delete selected User kit (.rezakit)");
+        deleteBtn.setTooltip ("Delete selected Yours kit (.rezakit)");
         deleteBtn.onClick = [this] { deleteSelectedUserKit(); };
         addAndMakeVisible (deleteBtn);
 
-        openKitsBtn.setButtonText ("Open Kits Folder...");
+        openKitsBtn.setButtonText (juce::String::fromUTF8 ("Open Folder\xe2\x80\xa6"));
+        openKitsBtn.setTooltip ("Reveal your Reza Kits folder in Finder / Explorer");
         openKitsBtn.onClick = [this]
         {
             if (callbacks.onOpenKitsFolder)
@@ -153,12 +177,28 @@ public:
         };
         addAndMakeVisible (openKitsBtn);
 
+        cancelBtn.setButtonText ("Cancel");
+        cancelBtn.setTooltip ("Close browser and restore the kit you had before opening it (Esc)");
+        cancelBtn.onClick = [this] { cancelOverlay(); };
+        addAndMakeVisible (cancelBtn);
+
+        loadBtn.setButtonText ("Load");
+        loadBtn.setTooltip ("Keep the selected kit and close (Enter / Double-click)");
+        loadBtn.setColour (juce::TextButton::buttonColourId, Palette::accentCoral);
+        loadBtn.setColour (juce::TextButton::textColourOffId, Palette::bgDeep);
+        loadBtn.onClick = [this] { commitHighlighted(); };
+        addAndMakeVisible (loadBtn);
+
         updateChipStates();
         refreshCatalogue();
     }
 
     void openOverlay()
     {
+        if (callbacks.getActiveKitName)
+            openingKitName = juce::String (callbacks.getActiveKitName());
+        else
+            openingKitName.clear();
         refreshCatalogue();
         setVisible (true);
         toFront (true);
@@ -180,6 +220,10 @@ public:
     {
         favoriteKeys = loadFavoriteKitKeys();
         allEntries.clear();
+        genreIds.clear();
+
+        struct GenreMeta { std::string id; juce::String name; int count = 0; };
+        std::vector<GenreMeta> genres;
 
         // 1. Factory kits
         const int numFactory = static_cast<int> (factory_kits::all().size());
@@ -189,14 +233,26 @@ public:
             Entry e;
             e.isFactory = true;
             e.factoryIndex = i;
-            e.name = juce::String (fk.name);
+            e.name = juce::String::fromUTF8 (fk.name);
+            e.genreId = fk.genreId != nullptr ? fk.genreId : "";
+            e.genreName = fk.genreName != nullptr ? juce::String::fromUTF8 (fk.genreName) : juce::String();
             e.tags = juce::String::fromUTF8 (factoryKitStyleTags (i));
             e.key = "factory:" + std::string (fk.name);
-            e.engineTag = fk.engine;
+            e.engineTag = fk.engine != nullptr ? fk.engine : "";
+            e.isDraft = fk.status != nullptr && std::strcmp (fk.status, "draft") == 0;
             allEntries.push_back (std::move (e));
+
+            if (fk.genreId != nullptr && fk.genreId[0] != '\0')
+            {
+                auto it = std::find_if (genres.begin(), genres.end(), [&] (const GenreMeta& g) { return g.id == fk.genreId; });
+                if (it == genres.end())
+                    genres.push_back ({ fk.genreId, juce::String::fromUTF8 (fk.genreName), 1 });
+                else
+                    ++it->count;
+            }
         }
 
-        // 2. User kits (.rezakit)
+        // 2. Yours kits (.rezakit)
         const auto userKits = listUserKits();
         for (const auto& uk : userKits)
         {
@@ -212,16 +268,31 @@ public:
             if (loadUserKitFile (uk.file, snap, xmlName))
             {
                 if (! xmlName.empty())
-                    e.name = juce::String (xmlName);
-                e.tags = "User Kit";
+                    e.name = juce::String::fromUTF8 (xmlName.c_str());
                 e.engineTag = engineui::kitEngineTag (engineui::kitEngines (snap));
             }
             else
             {
-                e.tags = "User Kit (Legacy/Invalid XML)";
+                e.tags = "Invalid XML";
             }
             allEntries.push_back (std::move (e));
         }
+
+        // Rebuild Genre ComboBox preserving current genreFilter if still present
+        genreBox.clear (juce::dontSendNotification);
+        genreBox.addItem ("Genre: All", 1);
+        int selectedGenreId = 1;
+        for (std::size_t i = 0; i < genres.size(); ++i)
+        {
+            genreIds.push_back (genres[i].id);
+            const int itemId = static_cast<int> (i) + 2;
+            genreBox.addItem (genres[i].name + " (" + juce::String (genres[i].count) + ")", itemId);
+            if (! genreFilter.empty() && genres[i].id == genreFilter)
+                selectedGenreId = itemId;
+        }
+        if (selectedGenreId == 1)
+            genreFilter.clear();
+        genreBox.setSelectedId (selectedGenreId, juce::dontSendNotification);
 
         rebuildFilteredList();
     }
@@ -245,26 +316,51 @@ public:
         auto header = getCardBounds().reduced (20, 14).removeFromTop (28);
         g.setColour (Palette::textPrimary);
         g.setFont (juce::FontOptions (15.5f, juce::Font::bold));
-        g.drawText ("PRESET BROWSER", header.withWidth (190), juce::Justification::centredLeft);
+        g.drawText ("KIT BROWSER", header.withWidth (132), juce::Justification::centredLeft);
 
-        // "22 kits · 4 engines": the kits that pass the filters and the engines the catalogue covers
         std::set<std::string> catalogueEngines;
         for (const auto& e : allEntries)
             if (! e.engineTag.empty() && e.engineTag != "MIX")
                 catalogueEngines.insert (e.engineTag);
         const int numEngines = static_cast<int> (catalogueEngines.size());
-        const juce::String countText = juce::String (static_cast<int> (filteredIndices.size()))
-            + (filteredIndices.size() == 1 ? " kit" : " kits")
-            + juce::String::fromUTF8 (" \xc2\xb7 ") + juce::String (numEngines) + (numEngines == 1 ? " engine" : " engines");
+        const int totalCount = static_cast<int> (allEntries.size());
+        const int shownCount = static_cast<int> (filteredIndices.size());
+        const juce::String sep = juce::String::fromUTF8 (" \xc2\xb7 ");
+        juce::String countText;
+        if (shownCount != totalCount)
+            countText = juce::String (shownCount) + " of " + juce::String (totalCount) + " kits";
+        else
+            countText = juce::String (shownCount) + (shownCount == 1 ? " kit" : " kits");
+        countText += sep + juce::String (numEngines) + (numEngines == 1 ? " engine" : " engines");
+        if (! genreIds.empty())
+            countText += sep + juce::String (static_cast<int> (genreIds.size())) + " genres";
+
         g.setColour (Palette::textMuted);
         g.setFont (juce::FontOptions (11.5f, juce::Font::bold));
-        g.drawText (countText, header.withTrimmedLeft (192).withTrimmedRight (42), juce::Justification::centredLeft);
+        g.drawText (countText, header.withTrimmedLeft (134).withTrimmedRight (42), juce::Justification::centredLeft);
 
         // "ENGINE" caption before the engine chips
         g.setColour (Palette::textMuted);
         g.setFont (juce::FontOptions (9.6f, juce::Font::bold));
-        g.drawText ("ENGINE", engineBtns[0].getBounds().translated (-56, 0).withWidth (52),
+        g.drawText ("ENGINE", engineBtns[0].getBounds().translated (-54, 0).withWidth (50),
                     juce::Justification::centredRight, false);
+
+        // Column header strip above listBox (match the ListBox viewport content width so ENG/SOURCE align with rows)
+        if (! colHeaderBounds.isEmpty())
+        {
+            const int x0 = colHeaderBounds.getX() + 1;
+            const int y0 = colHeaderBounds.getY();
+            const int h  = colHeaderBounds.getHeight();
+            const int contentW = listBox.getVisibleContentWidth() > 0 ? listBox.getVisibleContentWidth() : colHeaderBounds.getWidth();
+            const auto cols = computeColumns (contentW);
+            g.setColour (Palette::textMuted);
+            g.setFont (juce::FontOptions (9.2f, juce::Font::bold));
+            g.drawText ("KIT",       x0 + cols.nameX,   y0, cols.nameW,   h, juce::Justification::centredLeft, false);
+            g.drawText ("GENRE",     x0 + cols.genreX,  y0, cols.genreW,  h, juce::Justification::centredLeft, false);
+            g.drawText ("CHARACTER", x0 + cols.tagsX,   y0, cols.tagsW,   h, juce::Justification::centredLeft, false);
+            g.drawText ("ENG",       x0 + cols.engX,    y0, cols.engW,    h, juce::Justification::centred, false);
+            g.drawText ("SOURCE",    x0 + cols.srcX,    y0, cols.srcW,    h, juce::Justification::centred, false);
+        }
 
         // Footer divider
         const int footerTop = getCardBounds().getBottom() - 52;
@@ -280,42 +376,52 @@ public:
         auto header = inner.removeFromTop (28);
         closeBtn.setBounds (header.removeFromRight (28));
 
-        inner.removeFromTop (10);
+        inner.removeFromTop (8);
 
-        // Search bar row
+        // Search bar + Genre dropdown row
         auto searchRow = inner.removeFromTop (30);
+        genreBox.setBounds (searchRow.removeFromRight (188));
+        searchRow.removeFromRight (8);
         searchBox.setBounds (searchRow);
         clearSearchBtn.setBounds (searchRow.getRight() - 26, searchRow.getY() + 3, 22, 24);
 
-        inner.removeFromTop (10);
+        inner.removeFromTop (9);
 
-        // Source chips row
+        // Source chips + Engine chips row
         auto srcRow = inner.removeFromTop (24);
-        const int srcWidths[4] = { 54, 78, 62, 86 };
+        const int srcWidths[4] = { 46, 72, 60, 82 };
         for (int i = 0; i < 4; ++i)
         {
             sourceBtns[static_cast<std::size_t> (i)].setBounds (srcRow.removeFromLeft (srcWidths[i]));
-            srcRow.removeFromLeft (6);
+            srcRow.removeFromLeft (5);
         }
 
         // Engine chips, right-aligned on the same row
         for (int i = engineui::kNumEngineChips - 1; i >= 0; --i)
         {
-            engineBtns[static_cast<std::size_t> (i)].setBounds (srcRow.removeFromRight (i == 0 ? 42 : 46));
-            srcRow.removeFromRight (5);
+            engineBtns[static_cast<std::size_t> (i)].setBounds (srcRow.removeFromRight (i == 0 ? 40 : 45));
+            srcRow.removeFromRight (4);
         }
 
-        inner.removeFromTop (10);
+        inner.removeFromTop (7);
+
+        // Column header strip
+        colHeaderBounds = inner.removeFromTop (16);
+        inner.removeFromTop (2);
 
         // Footer row
         auto footer = inner.removeFromBottom (32);
         inner.removeFromBottom (14);
 
-        saveAsBtn.setBounds (footer.removeFromLeft (118));
-        footer.removeFromLeft (8);
-        deleteBtn.setBounds (footer.removeFromLeft (72));
+        saveAsBtn.setBounds (footer.removeFromLeft (114));
+        footer.removeFromLeft (6);
+        deleteBtn.setBounds (footer.removeFromLeft (66));
+        footer.removeFromLeft (6);
+        openKitsBtn.setBounds (footer.removeFromLeft (112));
 
-        openKitsBtn.setBounds (footer.removeFromRight (144));
+        loadBtn.setBounds (footer.removeFromRight (82));
+        footer.removeFromRight (8);
+        cancelBtn.setBounds (footer.removeFromRight (78));
 
         // Preset list fills remaining center
         listBox.setBounds (inner);
@@ -324,7 +430,7 @@ public:
     void mouseDown (const juce::MouseEvent& e) override
     {
         if (! getCardBounds().contains (e.getPosition()))
-            closeOverlay();
+            cancelOverlay();
     }
 
     bool keyPressed (const juce::KeyPress& key) override
@@ -341,13 +447,42 @@ private:
     struct Entry
     {
         bool isFactory = true;
+        bool isDraft = false;
         int factoryIndex = -1;
         juce::String name;
+        std::string genreId;
+        juce::String genreName;
         juce::String tags;
         juce::File file;
         std::string key;
-        std::string engineTag; // "club", "warm", "pcm", "snap", "reza", "MIX"; empty when the kit file cannot be read
+        std::string engineTag; // "club", "warm", "pcm", "snap", "reza", "MIX"; empty when unreadable
     };
+
+    struct ColumnLayout
+    {
+        int nameX, nameW;
+        int genreX, genreW;
+        int tagsX, tagsW;
+        int engX, engW;
+        int srcX, srcW;
+    };
+
+    static ColumnLayout computeColumns (int totalWidth) noexcept
+    {
+        ColumnLayout c {};
+        c.srcW = 58;
+        c.engW = 42;
+        const int rightPad = 12;
+        c.srcX = totalWidth - rightPad - c.srcW;
+        c.engX = c.srcX - 6 - c.engW;
+        c.nameX = 40;
+        c.nameW = 196;
+        c.genreX = c.nameX + c.nameW + 8;
+        c.genreW = 124;
+        c.tagsX = c.genreX + c.genreW + 8;
+        c.tagsW = std::max (60, c.engX - 10 - c.tagsX);
+        return c;
+    }
 
     class SearchTextEditor final : public juce::TextEditor
     {
@@ -368,19 +503,19 @@ private:
 
     juce::Rectangle<int> getCardBounds() const
     {
-        return getLocalBounds().withSizeKeepingCentre (740, 504);
+        return getLocalBounds().withSizeKeepingCentre (788, 520);
     }
 
     bool handleNavigationKey (const juce::KeyPress& key)
     {
         if (key == juce::KeyPress::escapeKey)
         {
-            closeOverlay();
+            cancelOverlay();
             return true;
         }
         if (key == juce::KeyPress::returnKey)
         {
-            loadHighlightedAndClose();
+            commitHighlighted();
             return true;
         }
         if (key == juce::KeyPress::upKey || key == juce::KeyPress::downKey)
@@ -396,7 +531,8 @@ private:
 
             listBox.selectRow (row);
             listBox.scrollToEnsureRowIsOnscreen (row);
-            updateDeleteButtonState();
+            updateActionButtonStates();
+            previewRow (row);
             return true;
         }
         return false;
@@ -446,16 +582,20 @@ private:
 
             if (sourceFilter == SourceFilter::Factory && ! e.isFactory)
                 continue;
-            if (sourceFilter == SourceFilter::User && e.isFactory)
+            if (sourceFilter == SourceFilter::Yours && e.isFactory)
                 continue;
             if (sourceFilter == SourceFilter::Favorites && ! isFav)
+                continue;
+            if (! genreFilter.empty() && e.genreId != genreFilter)
                 continue;
             if (! engineui::engineChipMatches (engineFilter, e.engineTag.c_str()))
                 continue;
 
             if (query.isNotEmpty())
             {
-                const juce::String searchable = (e.name + " " + e.tags + " " + e.engineTag).toLowerCase();
+                const juce::String searchable = (e.name + " " + e.genreName + " " + e.tags + " " + e.engineTag
+                                                 + (e.isDraft ? " draft" : "")
+                                                 + (e.isFactory ? " factory" : " yours user")).toLowerCase();
                 if (! searchable.contains (query))
                     continue;
             }
@@ -465,7 +605,7 @@ private:
 
         listBox.updateContent();
 
-        // Highlight active kit if visible, otherwise row 0
+        // Highlight active kit if visible, otherwise row 0 (without triggering audition)
         int rowToSelect = filteredIndices.empty() ? -1 : 0;
         if (callbacks.getActiveKitName)
         {
@@ -489,21 +629,24 @@ private:
             listBox.deselectAllRows();
         }
 
-        updateDeleteButtonState();
+        updateActionButtonStates();
         repaint();
     }
 
-    void updateDeleteButtonState()
+    void updateActionButtonStates()
     {
         const int row = listBox.getSelectedRow();
-        bool canDelete = false;
-        if (row >= 0 && row < static_cast<int> (filteredIndices.size()))
-            canDelete = ! allEntries[filteredIndices[static_cast<std::size_t> (row)]].isFactory;
+        const bool hasSel = (row >= 0 && row < static_cast<int> (filteredIndices.size()));
+        const bool canDelete = hasSel && ! allEntries[filteredIndices[static_cast<std::size_t> (row)]].isFactory;
+
         deleteBtn.setEnabled (canDelete);
         deleteBtn.setAlpha (canDelete ? 1.0f : 0.42f);
+
+        loadBtn.setEnabled (hasSel);
+        loadBtn.setAlpha (hasSel ? 1.0f : 0.45f);
     }
 
-    void loadRow (int row)
+    void previewRow (int row)
     {
         if (row < 0 || row >= static_cast<int> (filteredIndices.size()))
             return;
@@ -511,23 +654,41 @@ private:
         const auto& e = allEntries[filteredIndices[static_cast<std::size_t> (row)]];
         if (e.isFactory)
         {
-            if (callbacks.onLoadFactoryKit)
-                callbacks.onLoadFactoryKit (e.factoryIndex);
+            if (callbacks.onPreviewFactoryKit)
+                callbacks.onPreviewFactoryKit (e.factoryIndex);
         }
         else
         {
-            if (callbacks.onLoadUserKit)
-                callbacks.onLoadUserKit (e.file, e.name);
+            if (callbacks.onPreviewUserKit)
+                callbacks.onPreviewUserKit (e.file, e.name);
         }
         listBox.repaint();
     }
 
-    void loadHighlightedAndClose()
+    void commitRow (int row)
     {
-        const int row = listBox.getSelectedRow();
-        if (row >= 0 && row < static_cast<int> (filteredIndices.size()))
-            loadRow (row);
-        closeOverlay();
+        if (row < 0 || row >= static_cast<int> (filteredIndices.size()))
+        {
+            cancelOverlay();
+            return;
+        }
+
+        const auto& e = allEntries[filteredIndices[static_cast<std::size_t> (row)]];
+        if (e.isFactory)
+        {
+            if (callbacks.onCommitFactoryKit)
+                callbacks.onCommitFactoryKit (e.factoryIndex);
+        }
+        else
+        {
+            if (callbacks.onCommitUserKit)
+                callbacks.onCommitUserKit (e.file, e.name);
+        }
+    }
+
+    void commitHighlighted()
+    {
+        commitRow (listBox.getSelectedRow());
     }
 
     void toggleFavoriteForRow (int row)
@@ -563,10 +724,10 @@ private:
         }
     }
 
-    void closeOverlay()
+    void cancelOverlay()
     {
-        if (callbacks.onClose)
-            callbacks.onClose();
+        if (callbacks.onCancel)
+            callbacks.onCancel();
     }
 
     // ---- ListBoxModel ----
@@ -585,6 +746,7 @@ private:
         const bool isFav = (favoriteKeys.count (e.key) > 0);
         const bool isActive = callbacks.getActiveKitName
             && (juce::String (callbacks.getActiveKitName()) == e.name);
+        const juce::String emDash = juce::String::charToString (0x2014);
 
         const auto rowRect = juce::Rectangle<float> (0.0f, 0.0f, static_cast<float> (width), static_cast<float> (height));
         if (rowIsSelected)
@@ -604,47 +766,77 @@ private:
         g.setColour (Palette::borderSubtle.withAlpha (0.45f));
         g.drawHorizontalLine (height - 1, 8.0f, static_cast<float> (width - 8));
 
+        const auto cols = computeColumns (width);
+
         // 1. Star favorite icon (x: 10..34)
-        drawStar (g, juce::Point<float> (22.0f, static_cast<float> (height) * 0.5f), 6.2f, isFav);
+        drawStar (g, juce::Point<float> (22.0f, static_cast<float> (height) * 0.5f), 6.0f, isFav);
 
-        // 2. Kit Name (x: 42..246)
-        g.setColour (isActive ? Palette::accentCoral : Palette::textPrimary);
-        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
-        g.drawText (e.name, 42, 0, 200, height, juce::Justification::centredLeft, true);
+        // 2. Kit Name + optional DRAFT badge
+        {
+            const juce::Font nameFont (juce::FontOptions (12.6f, juce::Font::bold));
+            const int draftW = e.isDraft ? 44 : 0;
+            const int availNameW = cols.nameW - draftW;
+            const int measuredW = static_cast<int> (std::ceil (juce::GlyphArrangement::getStringWidth (nameFont, e.name)));
+            const int drawnNameW = std::min (availNameW, measuredW + 2);
 
-        // 3. Tags / subtitle (x: 248..width - 210)
-        const int tagsRight = std::max (260, width - 208);
+            g.setColour (isActive ? Palette::accentCoral : Palette::textPrimary);
+            g.setFont (nameFont);
+            g.drawText (e.name, cols.nameX, 0, availNameW, height, juce::Justification::centredLeft, true);
+
+            if (e.isDraft)
+            {
+                const juce::Rectangle<float> dr (static_cast<float> (cols.nameX + drawnNameW + 5),
+                                                 static_cast<float> (height - 15) * 0.5f,
+                                                 36.0f, 15.0f);
+                g.setColour (Palette::ledAmber.withAlpha (0.16f));
+                g.fillRoundedRectangle (dr, 3.5f);
+                g.setColour (Palette::ledAmber.withAlpha (0.75f));
+                g.drawRoundedRectangle (dr, 3.5f, 0.85f);
+                g.setColour (Palette::ledAmber);
+                g.setFont (juce::FontOptions (8.2f, juce::Font::bold));
+                g.drawText ("DRAFT", dr.toNearestInt(), juce::Justification::centred, false);
+            }
+        }
+
+        // 3. Genre column (em-dash when empty)
+        g.setColour (e.genreName.isNotEmpty() ? Palette::textSecondary : Palette::textMuted);
+        g.setFont (juce::FontOptions (11.2f));
+        g.drawText (e.genreName.isNotEmpty() ? e.genreName : emDash,
+                    cols.genreX, 0, cols.genreW, height, juce::Justification::centredLeft, true);
+
+        // 4. Character / tags column (em-dash when empty)
         g.setColour (Palette::textMuted);
-        g.setFont (juce::FontOptions (11.0f));
-        g.drawText (e.tags, 246, 0, tagsRight - 246, height, juce::Justification::centredLeft, true);
+        g.setFont (juce::FontOptions (10.8f));
+        g.drawText (e.tags.isNotEmpty() ? e.tags : emDash,
+                    cols.tagsX, 0, cols.tagsW, height, juce::Justification::centredLeft, true);
 
-        // 4a. Engine badge (CLUB / WARM / PCM / SNAP / MIX) in the accent of its engine
+        // 5. Engine badge (CLUB / WARM / PCM / SNAP / REZA / MIX)
         if (! e.engineTag.empty())
         {
             const auto eCol = engineTagColour (e.engineTag);
-            const juce::Rectangle<float> engRect (static_cast<float> (width - 66 - 8 - 40),
+            const juce::Rectangle<float> engRect (static_cast<float> (cols.engX),
                                                   static_cast<float> (height - 18) * 0.5f,
-                                                  40.0f, 18.0f);
-            g.setColour (eCol.withAlpha (0.14f));
+                                                  static_cast<float> (cols.engW), 18.0f);
+            g.setColour (eCol.withAlpha (0.16f));
             g.fillRoundedRectangle (engRect, 4.0f);
-            g.setColour (eCol.withAlpha (0.75f));
+            g.setColour (eCol.withAlpha (0.80f));
             g.drawRoundedRectangle (engRect, 4.0f, 0.9f);
             g.setColour (eCol);
-            g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+            g.setFont (juce::FontOptions (9.8f, juce::Font::bold));
             g.drawText (juce::String (e.engineTag).toUpperCase(), engRect.toNearestInt(), juce::Justification::centred);
         }
 
-        // 4b. Origin badge (FACTORY / USER)
-        const juce::Rectangle<float> origRect (static_cast<float> (width - 66),
+        // 6. Source badge (FACTORY / YOURS — aligned with Trado & Casal)
+        const juce::Rectangle<float> origRect (static_cast<float> (cols.srcX),
                                                static_cast<float> (height - 18) * 0.5f,
-                                               56.0f, 18.0f);
+                                               static_cast<float> (cols.srcW), 18.0f);
         g.setColour (e.isFactory ? Palette::bgDeep : Palette::ledGreen.withAlpha (0.20f));
         g.fillRoundedRectangle (origRect, 4.0f);
-        g.setColour (e.isFactory ? Palette::borderSubtle : Palette::ledGreen);
-        g.drawRoundedRectangle (origRect, 4.0f, 0.8f);
+        g.setColour (e.isFactory ? Palette::borderBright : Palette::ledGreen);
+        g.drawRoundedRectangle (origRect, 4.0f, 0.85f);
         g.setColour (e.isFactory ? Palette::textMuted : Palette::ledGreen);
-        g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-        g.drawText (e.isFactory ? "FACTORY" : "USER", origRect.toNearestInt(), juce::Justification::centred);
+        g.setFont (juce::FontOptions (9.2f, juce::Font::bold));
+        g.drawText (e.isFactory ? "FACTORY" : "YOURS", origRect.toNearestInt(), juce::Justification::centred);
     }
 
     void listBoxItemClicked (int row, const juce::MouseEvent& e) override
@@ -655,21 +847,21 @@ private:
             return;
         }
         listBox.selectRow (row);
-        updateDeleteButtonState();
-        loadRow (row);
+        updateActionButtonStates();
+        previewRow (row);
     }
 
     void listBoxItemDoubleClicked (int row, const juce::MouseEvent& e) override
     {
         if (e.x < 38)
             return;
-        loadRow (row);
-        closeOverlay();
+        listBox.selectRow (row);
+        commitRow (row);
     }
 
     void selectedRowsChanged (int) override
     {
-        updateDeleteButtonState();
+        updateActionButtonStates();
     }
 
     static void drawStar (juce::Graphics& g, juce::Point<float> c, float r, bool filled)
@@ -695,7 +887,7 @@ private:
         }
         else
         {
-            g.setColour (Palette::textMuted.withAlpha (0.7f));
+            g.setColour (Palette::textMuted.withAlpha (0.85f));
             g.strokePath (star, juce::PathStrokeType (1.1f));
         }
     }
@@ -703,6 +895,9 @@ private:
     Callbacks callbacks;
     SourceFilter sourceFilter = SourceFilter::All;
     int engineFilter = engineui::kEngineChipAll;
+    std::string genreFilter;
+    std::vector<std::string> genreIds;
+    juce::String openingKitName;
 
     std::vector<Entry> allEntries;
     std::vector<std::size_t> filteredIndices;
@@ -710,14 +905,18 @@ private:
 
     SearchTextEditor searchBox;
     juce::TextButton clearSearchBtn;
+    juce::ComboBox genreBox;
     juce::TextButton closeBtn;
     std::array<juce::TextButton, 4> sourceBtns;
     std::array<juce::TextButton, engineui::kNumEngineChips> engineBtns;
+    juce::Rectangle<int> colHeaderBounds;
     juce::ListBox listBox;
 
     juce::TextButton saveAsBtn;
     juce::TextButton deleteBtn;
     juce::TextButton openKitsBtn;
+    juce::TextButton cancelBtn;
+    juce::TextButton loadBtn;
 
     struct SearchNavBinder
     {

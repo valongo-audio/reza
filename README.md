@@ -27,13 +27,13 @@ Main target hosts on macOS: Studio Pro 8, Logic Pro, Bitwig Studio and Ableton L
 
 ## Install
 
-Reza comes in the Trado & Casal installer of each platform, in the [Trado & Casal releases](https://github.com/valongo-audio/trado-casal/releases) (`v1.0.0-beta.20`), with a `.sha256` file for each download. The factory kits and voices are installed with it.
+Reza comes in the Trado & Casal installer of each platform, in the [latest Trado & Casal release](https://github.com/valongo-audio/trado-casal/releases/latest), with a `.sha256` file for each download. `<N>` in the names below is the beta number. The factory kits and voices are installed with it.
 
 ### macOS
 
 [![Watch the macOS installation guide (1:10)](https://img.youtube.com/vi/iGjTkvrLKTI/maxresdefault.jpg)](https://youtu.be/iGjTkvrLKTI)
 
-Run **`Trado-Casal-macOS-beta20.pkg`**, signed with an Apple Developer ID and notarized by Apple. Leave Reza's **VST3** and **Audio Unit** components checked. You can untick Trado, Casal and Pazo if you only want Reza.
+Run **`Trado-Casal-macOS-beta<N>.pkg`**, signed with an Apple Developer ID and notarized by Apple. Leave Reza's **VST3** and **Audio Unit** components checked. You can untick Trado, Casal and Pazo if you only want Reza.
 
 To uninstall the suite, run `sudo bash "/Library/Application Support/Valongo Audio/uninstall.sh"`.
 
@@ -41,9 +41,9 @@ To uninstall the suite, run `sudo bash "/Library/Application Support/Valongo Aud
 
 [![Watch the Windows installation guide (1:10)](https://img.youtube.com/vi/WnMy7s0UTRU/maxresdefault.jpg)](https://youtu.be/WnMy7s0UTRU)
 
-Run **`Trado-Casal-Windows-x64-beta20.exe`**. Choose **Custom** to untick Trado, Casal and Pazo if you only want Reza. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3\` and copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\`.
+Run **`Trado-Casal-Windows-x64-beta<N>.exe`**. Choose **Custom** to untick Trado, Casal and Pazo if you only want Reza. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3\` and copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\`.
 
-The setup is **not code-signed**: Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the SHA-256 first, with `Get-FileHash -Algorithm SHA256 .\Trado-Casal-Windows-x64-beta20.exe` in PowerShell, and if it matches the `.sha256` file choose **More info → Run anyway**.
+The setup is **not code-signed**: Microsoft Defender SmartScreen may show *Windows protected your PC*. Check the SHA-256 first, with `Get-FileHash -Algorithm SHA256 .\Trado-Casal-Windows-x64-beta*.exe` in PowerShell, and if it matches the `.sha256` file choose **More info → Run anyway**.
 
 To uninstall the suite, open **Settings → Apps → Installed apps → Valongo Audio → Uninstall**. Your kits, voices and settings stay.
 
@@ -52,9 +52,9 @@ To uninstall the suite, open **Settings → Apps → Installed apps → Valongo 
 [![Watch the Linux installation guide (1:10)](https://img.youtube.com/vi/DnnK8dsDZec/maxresdefault.jpg)](https://youtu.be/DnnK8dsDZec)
 
 ```sh
-sha256sum -c Trado-Casal-Linux-x86_64-beta20.tar.gz.sha256
-tar -xzf Trado-Casal-Linux-x86_64-beta20.tar.gz
-cd Trado-Casal-Linux-x86_64-beta20
+sha256sum -c Trado-Casal-Linux-x86_64-beta*.tar.gz.sha256
+tar -xzf Trado-Casal-Linux-x86_64-beta*.tar.gz
+cd Trado-Casal-Linux-x86_64-beta*
 ./install-linux.sh
 ```
 

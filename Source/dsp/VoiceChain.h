@@ -582,9 +582,18 @@ private:
 
         float bp = 0.0f, lp = 0.0f;
         tick (filt, u, bp, lp);
-        // soft saturation of the band memory: the resonance can ring but never builds up without end
+        // Soft saturation of the band memory: LP keeps its warm tanh damping; BP is normalised by k = 1/Q so its
+        // internal band state naturally reaches Q * hitLevel at 0 dB center gain and uses a dead-zone soft ceiling
+        // scaled by Q (linear inside [-bpLim, +bpLim], smooth tanh outside) so resonance stays 0 dB and SR-invariant.
         const float lim = kBandSat * hitLevel();
-        filt.ic1 = lim * std::tanh (filt.ic1 / lim);
+        const float lpSat = lim * std::tanh (filt.ic1 / lim);
+        const float bpLim = lim * std::max (1.0f, q);
+        float bpSat = filt.ic1;
+        if (bpSat > bpLim)
+            bpSat = bpLim + bpLim * std::tanh ((bpSat - bpLim) / bpLim);
+        else if (bpSat < -bpLim)
+            bpSat = -bpLim - bpLim * std::tanh ((-bpSat - bpLim) / bpLim);
+        filt.ic1 = lpW * lpSat + bpW * bpSat;
 
         const float y = lpW * lp + bpW * bp * filt.k;
         const float g = filterGate.next();

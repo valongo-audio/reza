@@ -397,7 +397,8 @@ void RotaryKnob::paintPill (juce::Graphics& g)
     else
         g.fillRoundedRectangle (trackX, trackY, std::max (1.5f, trackW * norm), 1.8f, 0.9f);
 
-    auto txt = r.reduced (5.0f, 0.0f).withTrimmedBottom (2.0f);
+    const bool narrowPill = r.getWidth() < 62.0f;
+    auto txt = r.reduced (narrowPill ? 3.5f : 5.0f, 0.0f).withTrimmedBottom (2.0f);
     if (ccState.cc >= 0 && ! ccState.learning)
     {
         g.setColour (ccState.flash ? Palette::accentCoral : Palette::accentCoral.withAlpha (0.55f));
@@ -406,16 +407,16 @@ void RotaryKnob::paintPill (juce::Graphics& g)
     }
     const juce::String valueText = ccState.learning ? juce::String (juce::CharPointer_UTF8 ("LEARN\xe2\x80\xa6"))
                                   : (formatter ? formatter (value) : (juce::String (static_cast<int> (std::lround (value))) + "%"));
-    const juce::Font valueFont (juce::FontOptions (9.0f, juce::Font::bold));
-    const juce::Font nameFont (juce::FontOptions (8.4f, juce::Font::bold));
+    const juce::Font valueFont (juce::FontOptions (narrowPill ? 8.5f : 9.2f, juce::Font::bold));
+    const juce::Font nameFont (juce::FontOptions (narrowPill ? 7.9f : 8.6f, juce::Font::bold));
     const float valueW = juce::GlyphArrangement::getStringWidth (valueFont, valueText);
     const float nameW = juce::GlyphArrangement::getStringWidth (nameFont, pillText);
-    // Narrow pill (expanded column): the value wins the space, the name is clipped
-    const bool nameFits = nameW + valueW + 6.0f <= txt.getWidth();
+    // Narrow pill (expanded column): the value wins the space, the name is clipped only if still wider
+    const bool nameFits = nameW + valueW + (narrowPill ? 2.5f : 6.0f) <= txt.getWidth();
     g.setColour (Palette::textMuted);
     g.setFont (nameFont);
-    g.drawText (pillText, nameFits ? txt : txt.withTrimmedRight (valueW + 3.0f), juce::Justification::centredLeft, true);
-    g.setColour (ccState.learning ? Palette::accentCoral : (off ? accent.brighter (0.25f) : Palette::textPrimary.withAlpha (0.85f)));
+    g.drawText (pillText, nameFits ? txt : txt.withTrimmedRight (valueW + 2.5f), juce::Justification::centredLeft, true);
+    g.setColour (ccState.learning ? Palette::accentCoral : (off ? accent.brighter (0.25f) : Palette::textPrimary.withAlpha (0.90f)));
     g.setFont (valueFont);
     g.drawText (valueText, txt, juce::Justification::centredRight, false);
 }
@@ -1456,12 +1457,12 @@ void VoicePadCard::paint (juce::Graphics& g)
         const auto drawLed = [&] (const juce::Rectangle<int>& r, const char* txt, bool on, juce::Colour onCol)
         {
             const auto rf = r.toFloat();
-            g.setColour (on ? onCol.withAlpha (0.16f) : Palette::bgControl.withAlpha (0.7f));
+            g.setColour (on ? onCol.withAlpha (0.18f) : Palette::bgControl);
             g.fillRoundedRectangle (rf, 3.0f);
-            g.setColour (on ? onCol.withAlpha (0.85f) : Palette::borderSubtle);
+            g.setColour (on ? onCol.withAlpha (0.88f) : Palette::borderBright.withAlpha (0.78f));
             g.drawRoundedRectangle (rf.reduced (0.5f), 3.0f, 0.9f);
-            g.setColour (on ? onCol : Palette::textMuted.withAlpha (0.55f));
-            g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+            g.setColour (on ? onCol : Palette::textMuted);
+            g.setFont (juce::FontOptions (8.4f, juce::Font::bold));
             g.drawText (txt, rf, juce::Justification::centred);
         };
         drawLed (scLedRect, "SC", ledSculpt, vCol);
@@ -1486,7 +1487,7 @@ void VoicePadCard::paint (juce::Graphics& g)
         const auto rf = r.toFloat();
         g.setColour (active ? activeCol : Palette::bgControl);
         g.fillRoundedRectangle (rf, 4.0f);
-        g.setColour (active ? activeCol.brighter (0.2f) : Palette::borderSubtle);
+        g.setColour (active ? activeCol.brighter (0.2f) : Palette::borderBright.withAlpha (0.78f));
         g.drawRoundedRectangle (rf, 4.0f, 0.9f);
         g.setColour (active ? Palette::bgDeep : Palette::textMuted);
         g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
@@ -1590,12 +1591,16 @@ void VoicePadCard::mouseMove (const juce::MouseEvent& e)
     juce::String tip;
     if (overDrag)
         tip = "Drag to DAW as 24-bit WAV (respects Tune, Decay, trimpots, SCULPT, Sample Layer & optional Master Buss)";
+    else if (muteRect.contains (pt))
+        tip = isMuted ? "Unmute this voice" : "Mute this voice";
+    else if (soloRect.contains (pt))
+        tip = isSoloed ? "Unsolo this voice" : "Solo this voice";
     else if (scLedRect.contains (pt))
-        tip = ledSculpt ? "SC: SCULPT is shaping this voice. Click to open its SCULPT tab" : "SC: SCULPT is neutral. Click to open its SCULPT tab";
+        tip = ledSculpt ? "SC (Sculpt): shaping this voice. Click to open SCULPT." : "SC (Sculpt): neutral. Click to open SCULPT.";
     else if (smLedRect.contains (pt))
-        tip = ledSample ? "SM: the Sample Layer plays (sample loaded, Mix > 0)" : "SM: no Sample Layer playing";
+        tip = ledSample ? "SM (Sample Layer): playing (Mix > 0%). Click to open SAMPLE." : "SM (Sample Layer): off. Click to open SAMPLE.";
     else if (fxLedRect.contains (pt))
-        tip = ledFx ? "FX: Channel EQ or Comp acts. Click to open its CHANNEL STRIP" : "FX: Channel EQ and Comp are neutral. Click to open its CHANNEL STRIP";
+        tip = ledFx ? "FX (Channel Strip): EQ/Comp active. Click to open CHANNEL STRIP." : "FX (Channel Strip): EQ/Comp neutral. Click to open CHANNEL STRIP.";
     if (getTooltip() != tip)
         setTooltip (tip);
 }
@@ -1626,6 +1631,12 @@ void VoicePadCard::mouseDown (const juce::MouseEvent& e)
         {
             if (onSculptLedClick)
                 onSculptLedClick (voiceIndex);
+            return;
+        }
+        if (smLedRect.contains (pt))
+        {
+            if (onSampleLedClick)
+                onSampleLedClick (voiceIndex);
             return;
         }
         if (fxLedRect.contains (pt))
@@ -1867,7 +1878,7 @@ void EngineSelector::paint (juce::Graphics& g)
             g.fillRoundedRectangle (seg.reduced (1.0f), 5.0f);
         }
         g.setColour (on ? (isRezaSeg ? col.brighter (0.2f) : col)
-                        : (i == hoverSegment ? col.withAlpha (0.85f) : (isRezaSeg ? col.withAlpha (0.55f) : Palette::textMuted)));
+                        : (i == hoverSegment ? col.withAlpha (0.90f) : (isRezaSeg ? col.withAlpha (0.82f) : Palette::textMuted)));
         g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
         g.drawText (reza::modelName (m), seg, juce::Justification::centred, false);
 

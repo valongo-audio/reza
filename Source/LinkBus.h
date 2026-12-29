@@ -517,7 +517,9 @@ public:
     // --- Slots ---
 
     // Takes the first free slot (compare_exchange of the owner token 0 -> token), stamps the heartbeat and publishes `initial`.
-    // Returns the slot index, or -1 if every slot is taken (stay without presence and try again later).
+    // Returns the slot index, or -1 if every free slot is taken or being written (stay without presence and try again later).
+    // The seqlock is held from before the token is set until the content is written, so a slot that shows an owner never shows
+    // another presence: neither an empty one nor the one of a dead owner that a reaper freed.
     int claim (uint32_t token, int64_t now, const Presence& initial) noexcept
     {
         if (! ready() || token == 0)
@@ -525,17 +527,21 @@ public:
         for (int i = 0; i < kSlots; ++i)
         {
             Slot& s = segment_->slots[i];
-            if (s.owner.load (std::memory_order_relaxed) != 0)
+            uint32_t seq = 0;
+            if (s.owner.load (std::memory_order_relaxed) != 0 || ! lock (s, seq))
                 continue;
             // Stamp first, so a reaper that sees our token (acquire) also sees a fresh heartbeat, never a dead owner's.
             s.heartbeat.store (static_cast<uint64_t> (now), std::memory_order_relaxed);
             uint32_t freeToken = 0;
-            if (s.owner.compare_exchange_strong (freeToken, token, std::memory_order_acq_rel, std::memory_order_relaxed))
+            const bool taken = s.owner.compare_exchange_strong (freeToken, token, std::memory_order_acq_rel, std::memory_order_relaxed);
+            if (taken)
             {
                 s.heartbeat.store (static_cast<uint64_t> (now), std::memory_order_release);
-                publish (i, token, initial); // busy only if a stale writer is mid-write: the caller republishes next tick
-                return i;
+                write (s, initial);
             }
+            s.sequence.store (seq + 2, std::memory_order_release);
+            if (taken)
+                return i;
         }
         return -1;
     }
@@ -548,27 +554,15 @@ public:
             return WriteResult::unavailable;
         Slot& s = segment_->slots[slot];
 
-        uint32_t seq = s.sequence.load (std::memory_order_relaxed);
-        if ((seq & 1u) != 0
-            || ! s.sequence.compare_exchange_strong (seq, seq + 1, std::memory_order_acquire, std::memory_order_relaxed))
+        uint32_t seq = 0;
+        if (! lock (s, seq))
             return WriteResult::busy;
 
-        if (s.owner.load (std::memory_order_acquire) != token)
-        {
-            s.sequence.store (seq + 2, std::memory_order_release);
-            return WriteResult::lost;
-        }
-
-        std::atomic_thread_fence (std::memory_order_release);
-        const auto* bytes = reinterpret_cast<const unsigned char*> (&p);
-        for (size_t w = 0; w < kPresenceWords; ++w)
-        {
-            uint64_t word;
-            std::memcpy (&word, bytes + w * sizeof (uint64_t), sizeof (word));
-            s.words[w].store (word, std::memory_order_relaxed);
-        }
+        const bool ours = s.owner.load (std::memory_order_acquire) == token;
+        if (ours)
+            write (s, p);
         s.sequence.store (seq + 2, std::memory_order_release);
-        return WriteResult::ok;
+        return ours ? WriteResult::ok : WriteResult::lost;
     }
 
     // The owner refreshes its heartbeat (every kHeartbeatMs). Returns false if the slot is no longer ours.
@@ -638,7 +632,7 @@ public:
 
     // Frees dead slots: heartbeat older than kDeadMs, or an odd sequence in two passes in a row with the heartbeat stopped (an
     // owner that died mid-write). Frees by compare_exchange of the token it saw, so of two reapers one wins; a freed slot left
-    // mid-write gets its sequence back to even. Returns how many slots this call freed.
+    // mid-write gets its sequence back to even, and so does a free one whose claimer died. Returns how many owners it freed.
     int reap (int64_t now, ReapMemory& memory) noexcept
     {
         if (! ready())
@@ -650,8 +644,15 @@ public:
             uint32_t owner = s.owner.load (std::memory_order_acquire);
             if (owner == 0)
             {
+                // A claimer that died between taking the seqlock and taking the slot leaves it free with an odd sequence, which
+                // claim() skips. Seen twice with a dead heartbeat, it goes back to even.
+                uint32_t seq = s.sequence.load (std::memory_order_acquire);
+                const bool odd = (seq & 1u) != 0;
+                if (odd && memory.owner[i] == 0 && memory.oddSequence[i] == seq
+                    && ageMs (s.heartbeat.load (std::memory_order_acquire), now) > kDeadMs)
+                    s.sequence.compare_exchange_strong (seq, seq + 1, std::memory_order_release, std::memory_order_relaxed);
                 memory.owner[i] = 0;
-                memory.oddSequence[i] = 0;
+                memory.oddSequence[i] = odd ? seq : 0;
                 memory.heartbeat[i] = 0;
                 continue;
             }
@@ -687,6 +688,27 @@ public:
     Segment* segmentForTesting() const noexcept { return segment_; }
 
 private:
+    // Takes the seqlock of a slot (even -> odd) without waiting; `seq` is the even value it had.
+    static bool lock (Slot& s, uint32_t& seq) noexcept
+    {
+        seq = s.sequence.load (std::memory_order_relaxed);
+        return (seq & 1u) == 0
+               && s.sequence.compare_exchange_strong (seq, seq + 1, std::memory_order_acquire, std::memory_order_relaxed);
+    }
+
+    // The content of a slot whose seqlock the caller holds.
+    static void write (Slot& s, const Presence& p) noexcept
+    {
+        std::atomic_thread_fence (std::memory_order_release);
+        const auto* bytes = reinterpret_cast<const unsigned char*> (&p);
+        for (size_t w = 0; w < kPresenceWords; ++w)
+        {
+            uint64_t word;
+            std::memcpy (&word, bytes + w * sizeof (uint64_t), sizeof (word));
+            s.words[w].store (word, std::memory_order_relaxed);
+        }
+    }
+
     std::atomic<uint64_t>& counter (Generation g) const noexcept
     {
         Header& h = segment_->header;

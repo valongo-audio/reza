@@ -186,7 +186,7 @@ The window is dark and resizable. Change the scale with the percentage button in
 - **BANK A 1–8 / BANK B 9–16:** which eight pads you see. If a voice in the other bank is soloed or muted, its button shows it.
 - **HUMANIZE:** the analog life of the whole kit, from 0 % (exact, always the same) to 100 % (every hit slightly different in pitch, colour and attack). *Classic Club* has it at 0.
 - **Pads:** each shows the engine, `M` (mute), `S` (solo), a button to drag the hit to the DAW as a WAV, the instrument icon, the note, the output and the level in dB with a meter. An amber padlock means the voice is locked.
-- **Three micro-LEDs** under the engine: **SC** lights if SCULPT changes that voice (click to open its SCULPT tab), **SM** if its sample layer sounds, and **FX** if its Channel EQ or Channel Comp act (click to open its CHANNEL STRIP).
+- **Three micro-LEDs** under the engine: **SC** lights if SCULPT changes that voice (click to open its SCULPT tab), **SM** if its sample layer sounds (click to open its SAMPLE tab), and **FX** if its Channel EQ or Channel Comp act (click to open its CHANNEL STRIP).
 
 ### Right panel: the voice editor
 
@@ -269,9 +269,9 @@ Every factory kit starts with *Tune* 0 and *Decay*, *Tone* and *Punch* at 50 %. 
 
 ![Micro-bar](img/reza-microbar.png)
 
-*The micro-bar at the foot of ENGINE, on Snare A with* B/N *and* HUM *away from their defaults.*
+*The micro-bar at the foot of ENGINE, on Snare A with* B/N *away from its centre (`N 14%`).*
 
-A one-row **micro-bar** under the six knobs holds the fine controls of the selected voice. Drag a pill left and right (`Shift` or `Cmd` for fine steps; `Ctrl` on Windows and Linux), double-click to reset, right-click for numeric entry and MIDI Learn. Only the controls that affect that voice appear: `P.DEP`, `P.TIME`, `B/N`, `VEL` and `HUM`. A pill lights amber (violet with `REZA`) when it is away from its default.
+A one-row **micro-bar** under the six knobs holds the fine controls of the selected voice. Drag a pill left and right (`Shift` or `Cmd` for fine steps; `Ctrl` on Windows and Linux), double-click to reset, right-click for numeric entry and MIDI Learn. Only the controls that affect that voice appear: `SWEEP` (*Pitch Dep*, `DEP` in compact view), `P.TIME` (*Pitch Time*, `TIM`), `B/N` (*Body/Noise*, showing `BAL` at centre and `B xx%` / `N xx%` off-centre), `VEL` (*Vel Curve*, `0%` at neutral) and `HUMAN` (*Humanize*, `HUM`). A pill lights amber (violet with `REZA`) when it is away from its default.
 
 | Control | Range (neutral) | On | What it does |
 | --- | --- | --- | --- |
@@ -279,14 +279,14 @@ A one-row **micro-bar** under the six knobs holds the fine controls of the selec
 | **Vel Curve** | −100…+100 % (0) | All | Velocity response: negative compresses (ghost notes rise), positive expands (ghost notes drop). |
 | **Pitch Dep** | 0–200 % (100) | Kicks, snares, toms, Conga | Depth of the pitch drop. |
 | **Pitch Time** | 25–250 % (100) | Kicks, snares, toms, Conga, Cowbell | Length of the pitch drop. |
-| **Body/Noise** | −100…+100 % (0) | Kicks, snares | On the kick, body (`B+`) versus click (`N+`); on the snare, fewer or more wires. |
+| **Body/Noise** | −100…+100 % (`BAL`) | Kicks, snares | On the kick, body (`B`) versus click (`N`); on the snare, fewer or more wires. |
 
 Hats, cymbals, Clap, Rimshot and Shaker only have *Humanize* and *Vel Curve*.
 
 - **Humanize.** *Use case:* a sixteenth-note hat that sounds stiff even with velocities: *Humanize* 30 on Closed Hat and global *HUMANIZE* at 30 %. Keep kicks at 0: a sub that changes pitch on every hit shows in the mix.
 - **Vel Curve.** *Use case:* your snare ghost notes vanish: *Vel Curve* −40 on Snare A lifts soft hits without growing the accents.
 - **Pitch Dep / Pitch Time.** *Use case:* an exaggerated electro kick: *Pitch Dep* 150 and *Pitch Time* 160. The opposite, a kick that is only a sub pulse: *Pitch Dep* 30.
-- **Body/Noise.** *Use case:* a kick with good click but little thump: move it to `B+` (−30).
+- **Body/Noise.** *Use case:* a kick with good click but little thump: move it toward `B` (`B 30%`, value −30).
 
 ### SCULPT: the design layer of every voice
 
@@ -298,7 +298,7 @@ SCULPT sits **after the engine and the sample layer** and before the channel str
 
 | Block | Controls | What it does |
 | --- | --- | --- |
-| **1 · COLOR** | `SUB \| FOLD \| MTL \| BITS`, *Amount* | `SUB` adds clean weight below 110 Hz; `FOLD` folds the wave like an analog wavefolder (level compensated); `MTL` rings the voice at a frequency matched to its family (35 Hz on kicks, 260 Hz on cymbals); `BITS` is an old DAC, 12 to 4 bits and 26 to 8 kHz. The graph beside it draws the curve of the mode at the current amount. |
+| **1 · COLOR** | `SUB \| FOLD \| METAL \| BITS`, *Amount* | `SUB` adds clean weight below 110 Hz; `FOLD` folds the wave like an analog wavefolder (level compensated); `METAL` rings the voice at a frequency matched to its family (35 Hz on kicks, 260 Hz on cymbals); `BITS` is an old DAC, 12 to 4 bits and 26 to 8 kHz. The graph beside it draws the curve of the mode at the current amount. |
 | **2 · FILTER ENV** | `OFF \| LP \| BP`, *Cutoff*, *Env*, *Reso* | A resonant filter with an envelope: each hit opens (positive *Env*) or closes (negative) the cutoff by up to ±4 octaves, more with a harder velocity. It never self-oscillates. |
 | **3 · SNAP** | *Snap*, *Freq* | Phase dispersion: up to about 45 % a more elastic club hit; above that, the electro "zap". *Freq* centres the effect between 150 Hz and 1 kHz. |
 | **4 · EXCITE** | *Excite*, *Focus* | A parallel harmonic exciter, gain compensated so the level does not rise. *Focus* picks the band, from body (500 Hz) to air (6 kHz). |
@@ -417,7 +417,7 @@ Everything sent to *Main* passes through this chain: **Glue → Drive → Trans 
 | Control | Range | What it does |
 | --- | --- | --- |
 | **GLUE** | 0–100 % | Bus compressor: the threshold goes from −14.5 to −31 dBFS and the ratio from 3:1 to 4.8:1, with automatic makeup. The **GR** meter shows how much it compresses. |
-| **DRIVE** + **SOFT / CRCH / HARD** | 0–100 % | Kit saturation. *SOFT*: warm tape. *CRCH*: only mids and highs, clean low end. *HARD*: club distortion. |
+| **DRIVE** + **SOFT / CRUNCH / HARD** | 0–100 % | Kit saturation. *SOFT*: warm tape. *CRUNCH*: only mids and highs, clean low end. *HARD*: club distortion. |
 | **TRANS** | −100…+100 % | Transients: left dries the tails, right fires the attack. |
 | **BOOM** | 0–100 % | Resonant boost at 55 Hz: weight and sub tail for the kick without touching the highs. |
 | **TILT** | −100…+100 % | Tilt EQ (±6.5 dB around 950 Hz): darkens or brightens everything. |
@@ -426,7 +426,7 @@ Everything sent to *Main* passes through this chain: **Glue → Drive → Trans 
 | **OUTPUT** | −60…+6 dB | Final level. |
 
 - **GLUE.** *Use case:* the kit sounds like loose voices: 20–30 %, with *GR* not beyond −3 dB on accents.
-- **DRIVE.** *Use case:* industrial techno: *HARD* 35. Lo-fi or warm house: *SOFT* 20. Saturation without losing kick weight: *CRCH*.
+- **DRIVE.** *Use case:* industrial techno: *HARD* 35. Lo-fi or warm house: *SOFT* 20. Saturation without losing kick weight: *CRUNCH*.
 - **TRANS.** *Use case:* room and tails smear at 140 bpm: −30. A kit squashed by *GLUE*: +20 brings the attack back.
 - **BOOM.** *Use case:* a kick fine on headphones but weak on big monitors: 15–20.
 - **MIX.** *Use case:* *GLUE* 60 and *DRIVE* 40 sound good but too much: *MIX* 45 keeps the original dynamics.
@@ -469,9 +469,9 @@ Three ways to rebuild the chain with your own plug-ins, from least to most:
 
 ![Browser](img/reza-presets.png)
 
-Click the kit name. At the top: live search by name, style or engine (`techno`, `house`, `rumble`, `Warm`…), source filters (*ALL, FACTORY, USER, FAVORITES*) and, on the right, engine filters (*ENGINE: ALL, CLUB, WARM, PCM, SNAP, REZA, MIX*; `MIX` are kits that mix engines). Source and engine filters combine. One click loads a kit without closing (audition with the pattern running); double-click or `Enter` loads and closes; `↑ ↓` walk the list; `Esc` closes. The star marks a favourite.
+Click the kit name. At the top: live search by name, genre, character or engine (`techno`, `house`, `rumble`, `Warm`…), a **Genre** dropdown (`Genre: All`), source filters (*ALL, FACTORY, YOURS, FAVORITES*) and, on the right, engine filters (*ENGINE: ALL, CLUB, WARM, PCM, SNAP, REZA, MIX*; `MIX` are kits that mix engines). Search, genre, source and engine filters combine. One click auditions a kit without closing (with the pattern running); double-click, `Enter` or **Load** keeps the selected kit and closes; `↑ ↓` walk the list; **Cancel**, `Esc` or `×` closes and restores the kit you had before opening the browser. The star marks a favourite.
 
-At the bottom: **Save Kit As…** (writes a `.rezakit`), **Delete** (your own kits only) and **Open Kits Folder…**.
+At the bottom: **Save Kit As…** (writes a `.rezakit`), **Delete** (your own kits only), **Open Folder…**, **Cancel** and **Load**.
 
 **Unsaved changes.** As soon as you touch something that is saved with the kit, its name carries ` *`. If you then load another kit, Reza asks:
 
@@ -700,7 +700,7 @@ Every control in Reza is an audio concept you will find in almost any instrument
 Five exercises, one session each, at equal level:
 
 1. **Compression:** kick, snare and hats with *GLUE* at 0 and at 60, matching the level with *OUTPUT*. Listen to the snare attack and the hat rising between kicks; watch *GR*.
-2. **Saturation:** *DRIVE* 40 in *SOFT*, *CRCH* and *HARD* on the whole kit. What happens to the kick in each mode?
+2. **Saturation:** *DRIVE* 40 in *SOFT*, *CRUNCH* and *HARD* on the whole kit. What happens to the kick in each mode?
 3. **Transients:** *TRANS* at −60 and +60 on a sixteenth-note hat: attack and body separate.
 4. **Reverb:** the clap alone with *ROOM* 50; *SIZE* 20 and 80, each with *DAMP* 0 and 100. Four rooms from two knobs.
 5. **Brightness:** *TILT* −50 and +50 at equal volume. The brighter one seems better at first; after a minute, decide which you really prefer.

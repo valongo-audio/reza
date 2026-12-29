@@ -851,13 +851,13 @@ void MixGridCell::syncState (bool isSelected, bool anySoloActive, float peakLeve
                              bank.getVoice (voiceIndex, VoiceParam::EqHigh));
     compOn = chanui::compActive (bank.getVoice (voiceIndex, VoiceParam::CompThresh),
                                  bank.getVoice (voiceIndex, VoiceParam::CompMakeup));
-    eqIndBtn.setTooltip (juce::String ("Channel EQ: ") + (eqOn ? "active" : "neutral")
-                         + " (click to edit in Channel Strip)");
-    cmpIndBtn.setTooltip (juce::String ("Channel Comp: ") + (compOn ? "active" : "off")
+    eqIndBtn.setTooltip (juce::String ("EQ (Channel EQ): ") + (eqOn ? "active" : "neutral")
+                         + " — click to open Channel Strip");
+    cmpIndBtn.setTooltip (juce::String ("CMP (Channel Comp): ") + (compOn ? "active" : "off")
                           + (gainReductionDb > 0.05f ? ", GR " + juce::String (gainReductionDb, 1) + " dB" : juce::String())
-                          + " (click to edit in Channel Strip)");
-    roomIndBtn.setTooltip ("Room Send: " + juce::String (static_cast<int> (std::lround (currentRoomSendPct)))
-                           + "% (click to edit in Channel Strip)");
+                          + " — click to open Channel Strip");
+    roomIndBtn.setTooltip ("RM (Room Send): " + juce::String (static_cast<int> (std::lround (currentRoomSendPct)))
+                           + "% — click to open Channel Strip");
 
     const int panIdx = voiceParamIndex (voiceIndex, VoiceParam::Pan);
     if (panIdx != activeDrag)
@@ -937,10 +937,10 @@ void MixGridCell::paint (juce::Graphics& g)
     auto drawIndPill = [&] (const juce::TextButton& btn, const char* text, bool active, juce::Colour activeCol)
     {
         const auto bf = btn.getBounds().toFloat();
-        g.setColour (active ? activeCol.withAlpha (0.20f * dimAlpha) : Palette::bgControl);
+        g.setColour (active ? activeCol.withAlpha (0.22f * dimAlpha) : Palette::bgControl);
         g.fillRoundedRectangle (bf, 3.5f);
-        g.setColour (active ? activeCol.withAlpha (0.85f * dimAlpha)
-                            : (btn.isMouseOver() ? Palette::borderBright : Palette::borderSubtle));
+        g.setColour (active ? activeCol.withAlpha (0.88f * dimAlpha)
+                            : (btn.isMouseOver() ? Palette::borderBright : Palette::borderBright.withAlpha (0.72f)));
         g.drawRoundedRectangle (bf, 3.5f, 0.85f);
 
         g.setColour (active ? activeCol.brighter (0.20f).withAlpha (dimAlpha) : Palette::textMuted);
@@ -1851,7 +1851,7 @@ void ChannelStripPanel::paint (juce::Graphics& g)
                     juce::Justification::centredLeft, true);
 
         g.setColour (Palette::textMuted);
-        g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+        g.setFont (juce::FontOptions (9.4f, juce::Font::bold));
         g.drawText (juce::String::fromUTF8 ("SIGNAL FLOW: FILTER \xe2\x86\x92 CHANNEL EQ \xe2\x86\x92 CHANNEL COMP \xe2\x86\x92 OUT"),
                     juce::Rectangle<float> (hb.getX() + 42.0f, hb.getY() + 22.0f, textW, 14.0f),
                     juce::Justification::centredLeft, true);

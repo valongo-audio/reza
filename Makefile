@@ -5,7 +5,7 @@ PLUGINVAL := /Applications/pluginval.app/Contents/MacOS/pluginval
 VST3_PATH := $(HOME)/Library/Audio/Plug-Ins/VST3/Reza.vst3
 AU_PATH   := $(HOME)/Library/Audio/Plug-Ins/Components/Reza.component
 
-.PHONY: configure build build-universal test test-fast render audit-kits kit-loudness listen-strips audit-voices validate-library gen-library validate snapshot clean
+.PHONY: configure build build-universal test test-fast render audit-kits kit-loudness listen-strips audit-voices validate-library gen-library validate validate-installed snapshot clean
 
 # Factory kit files for tools that discover installed presets.
 KITS_FACTORY_DIR := $(HOME)/Library/Application Support/Valongo Audio/Reza/Kits/Factory
@@ -85,6 +85,10 @@ gen-library: configure
 	cmake --build $(BUILD_DIR) --target reza_factory_library
 
 validate: build
+	$(MAKE) validate-installed
+
+# The same checks on what is installed now, without building: the suite's release script uses it on the Universal build.
+validate-installed:
 	-killall -9 AudioComponentRegistrar 2>/dev/null || true
 	sleep 1
 	"$(PLUGINVAL)" --strictness-level 5 --validate-in-process --validate "$(VST3_PATH)"

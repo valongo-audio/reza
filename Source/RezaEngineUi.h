@@ -70,7 +70,7 @@ inline const char* kitEngineTag (const KitEngines& k) noexcept
     return k.isMixed() ? "MIX" : modelManifestTag (k.first);
 }
 
-/** Badge of the kit selector: `4 ENGINES`, `1 ENGINE`. */
+/** Badge of the kit selector: `5 ENGINES`, `4 ENGINES`, `1 ENGINE`. */
 inline const char* engineCountLabel (const KitEngines& k) noexcept
 {
     switch (k.count)
@@ -78,7 +78,8 @@ inline const char* engineCountLabel (const KitEngines& k) noexcept
         case 1:  return "1 ENGINE";
         case 2:  return "2 ENGINES";
         case 3:  return "3 ENGINES";
-        default: return "4 ENGINES";
+        case 4:  return "4 ENGINES";
+        default: return "5 ENGINES";
     }
 }
 

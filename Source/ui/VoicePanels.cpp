@@ -51,18 +51,18 @@ void styleToggle (juce::TextButton& b, juce::Colour onColour)
 juce::String trimpotHelp (reza::Model model, reza::VoiceParam p)
 {
     if (p == reza::VoiceParam::Humanize)
-        return "HUMANIZE: Organic per-hit micro-drift in pitch, filter & phase (scaled by global HUMANIZE).";
+        return "Voice Humanize: organic per-hit micro-drift in pitch, tone and phase (scaled by global HUMANIZE).";
     if (p == reza::VoiceParam::GearVelCurve)
-        return "VEL CURVE: Negative softens dynamics for steady hits; positive exaggerates ghost notes vs accents.";
+        return "Velocity Curve: 0% (Linear) = natural dynamics; negative softens accents, positive exaggerates ghost notes vs accents.";
     if (p == reza::VoiceParam::GearPitchDepth)
     {
         switch (model)
         {
-            case reza::Model::MClub: return "PITCH DEP (CLUB): Attack sweep intensity into the drum body.";
-            case reza::Model::MWarm: return "PITCH DEP (WARM): Depth of the bridged-T pitch drop into the body.";
-            case reza::Model::MSnap: return "PITCH DEP (SNAP): Depth of the bridged-T pitch drop into the body.";
-            case reza::Model::MPcm: return "PITCH DEP (PCM): No pitch envelope on a ROM voice.";
-            case reza::Model::MReza: return "MOD RANGE (REZA): Scales how far Punch bends the pitch of the body (or the PM index of Sine).";
+            case reza::Model::MClub: return "Pitch Sweep Depth (CLUB): intensity of the attack pitch drop into the drum body (100% = default).";
+            case reza::Model::MWarm: return "Pitch Sweep Depth (WARM): depth of the bridged-T pitch drop into the body (100% = default).";
+            case reza::Model::MSnap: return "Pitch Sweep Depth (SNAP): depth of the bridged-T pitch drop into the body (100% = default).";
+            case reza::Model::MPcm: return "Pitch Sweep Depth (PCM): no pitch envelope on a ROM voice.";
+            case reza::Model::MReza: return "Mod Range (REZA): scales how far Punch bends body pitch (or Sine PM index).";
             case reza::Model::Count: break;
         }
     }
@@ -70,16 +70,16 @@ juce::String trimpotHelp (reza::Model model, reza::VoiceParam p)
     {
         switch (model)
         {
-            case reza::Model::MClub: return "PITCH TIME (CLUB): How fast the attack sweep settles into the fundamental body pitch.";
-            case reza::Model::MWarm: return "PITCH TIME (WARM): How slowly the pitch drop glides into the body (also the cowbell strike and rimshot flick).";
-            case reza::Model::MSnap: return "PITCH TIME (SNAP): How slowly the pitch drop glides into the body (also the cowbell strike and rimshot flick).";
-            case reza::Model::MPcm: return "PITCH TIME (PCM): No pitch envelope on a ROM voice.";
-            case reza::Model::MReza: return "TIME / RATE (REZA): Length of the Drop/Rise glide, or how slow Sine and Random move.";
+            case reza::Model::MClub: return "Pitch Sweep Time (CLUB): how fast the attack sweep settles into the fundamental pitch (100% = default).";
+            case reza::Model::MWarm: return "Pitch Sweep Time (WARM): glide length of the pitch drop (also cowbell strike and rimshot flick).";
+            case reza::Model::MSnap: return "Pitch Sweep Time (SNAP): glide length of the pitch drop (also cowbell strike and rimshot flick).";
+            case reza::Model::MPcm: return "Pitch Sweep Time (PCM): no pitch envelope on a ROM voice.";
+            case reza::Model::MReza: return "Mod Time / Rate (REZA): length of the Drop/Rise glide, or speed of Sine and Random.";
             case reza::Model::Count: break;
         }
     }
     if (p == reza::VoiceParam::GearBodyNoise)
-        return "BODY / NOISE: Fine balance between tonal drum body (B+) and snappy/noise layer (N+).";
+        return "Body / Noise Balance: negative = more tonal Body (B), center = Balanced (BAL), positive = more Noise/Click (N). Double-click = Balanced.";
     return {};
 }
 } // namespace
@@ -291,7 +291,7 @@ SynDeck::SynDeck()
         k->setMiniCap (13.0f);
     for (auto* k : { timePill, resoPill })
         k->setPillMode (true);
-    timePill->setPillText ("T");
+    timePill->setPillText ("TIME");
     resoPill->setPillText ("RESO");
     faderV->setFaderStyle (RotaryKnob::FaderStyle::Vertical);
     faderH->setFaderStyle (RotaryKnob::FaderStyle::Horizontal);
@@ -345,9 +345,9 @@ void SynDeck::refreshTimeTexts()
     const bool time = synui::modIsTime (modIdx);
     for (auto* k : { timeDial, timePill })
         k->setLabel (synui::timeLabel (modIdx));
-    timePill->setPillText (time ? "T" : "R");
-    timeDial->setTooltip (time ? "TIME: length of the Drop / Rise glide (100% = the family's own time)"
-                               : "RATE: speed of Sine / Random (a longer time is a slower rate)");
+    timePill->setPillText (time ? "TIME" : "RATE");
+    timeDial->setTooltip (time ? "Mod Time: length of the Drop / Rise glide (100% = family default)"
+                               : "Mod Rate: speed of Sine / Random (higher % = slower rate)");
     timePill->setTooltip (timeDial->getTooltip());
 }
 
@@ -474,7 +474,7 @@ void SynDeck::layoutCompact (juce::Rectangle<int> r)
         auto top = in.removeFromTop (14);
         waveSeg.setBounds (top.removeFromRight (92));
         in.removeFromTop (3);
-        timePill->setBounds (in.removeFromRight (66));
+        timePill->setBounds (in.removeFromRight (76));
         in.removeFromRight (4);
         modSeg.setBounds (in);
     }
@@ -533,7 +533,7 @@ void SynDeck::paint (juce::Graphics& g)
         g.setColour (Palette::borderSubtle);
         g.drawRoundedRectangle (envBadge, 3.0f, 0.7f);
         g.setColour (Palette::textMuted);
-        g.setFont (deckFont (7.4f));
+        g.setFont (deckFont (8.0f));
         g.drawText (env, envBadge, juce::Justification::centred, false);
     }
     else
@@ -543,7 +543,7 @@ void SynDeck::paint (juce::Graphics& g)
         title (bodyRow.reduced (5.0f, 4.0f).removeFromTop (14.0f), violet, "BODY", 8.0f, 4.2f, 36.0f);
         title (noiseRow.reduced (5.0f, 4.0f).removeFromTop (11.0f), cyan, "NOISE", 8.0f, 4.2f, 42.0f);
         g.setColour (Palette::textMuted);
-        g.setFont (deckFont (7.2f));
+        g.setFont (deckFont (7.8f));
         g.drawText ("ENV: " + env, envBadge, juce::Justification::centredRight, false);
     }
 }
@@ -592,15 +592,14 @@ EnginePanel::EnginePanel (std::function<juce::String (float)> tuneFormatter)
 
     body.setValueFormatter ([] (float v)
     {
-        const int r = static_cast<int> (std::lround (v));
-        return (r > 0 ? "+" : "") + juce::String (r) + "%";
+        return juce::String (synui::bodyNoiseText (v));
     });
     body.setNumericUnitKind (reza::NumericUnitKind::BodyNoise);
-    vel.setValueFormatter ([] (float v)
+    vel.setValueFormatter ([velPtr = &vel] (float v)
     {
         const int r = static_cast<int> (std::lround (v));
         if (std::abs (r) < 2)
-            return juce::String ("LIN");
+            return juce::String (velPtr->getWidth() >= 115 ? "0% (LIN)" : "0%");
         return (r > 0 ? "+" : "") + juce::String (r) + "%";
     });
 }
@@ -679,23 +678,21 @@ void EnginePanel::paint (juce::Graphics& g)
 void EnginePanel::layoutPills (juce::Rectangle<int> bar)
 {
     const bool syn = model == reza::Model::MReza;
-    const bool narrow = bar.getWidth() < 330; // the 270 px column of the expanded view
-    static constexpr const char* kClassic[5]       = { "P.DEP", "P.TIME", "B/N", "VEL", "HUM" };
+    static constexpr const char* kClassicWide[5]   = { "PITCH DEPTH", "PITCH TIME", "BODY / NOISE", "VEL CURVE", "HUMANIZE" };
+    static constexpr const char* kClassicMed[5]    = { "SWEEP", "P.TIME", "B/N", "VEL", "HUMAN" };
     static constexpr const char* kClassicNarrow[5] = { "DEP", "TIM", "B/N", "VEL", "HUM" };
-    static constexpr const char* kSyn[5]          = { "MOD RANGE", "", "", "VEL CURVE", "HUMANIZE" };
-    static constexpr const char* kSynNarrow[5]    = { "RNG", "", "", "VEL", "HUM" };
+    static constexpr const char* kSynWide[5]       = { "MOD RANGE", "", "", "VEL CURVE", "HUMANIZE" };
+    static constexpr const char* kSynMed[5]        = { "RANGE", "", "", "VEL", "HUMAN" };
+    static constexpr const char* kSynNarrow[5]     = { "RNG", "", "", "VEL", "HUM" };
 
-    std::array<RotaryKnob*, 5> shown {};
+    std::array<std::size_t, 5> shownIdx {};
     int count = 0;
     for (std::size_t i = 0; i < pillKnobs.size(); ++i)
     {
         const bool acts = isPillShown (pillParams[i]);
         pillKnobs[i]->setVisible (acts);
-        if (! acts)
-            continue;
-        const char* const* names = syn ? (narrow ? kSynNarrow : kSyn) : (narrow ? kClassicNarrow : kClassic);
-        pillKnobs[i]->setPillText (names[i]);
-        shown[static_cast<std::size_t> (count++)] = pillKnobs[i];
+        if (acts)
+            shownIdx[static_cast<std::size_t> (count++)] = i;
     }
     if (count == 0)
         return;
@@ -703,8 +700,16 @@ void EnginePanel::layoutPills (juce::Rectangle<int> bar)
     constexpr int gap = 4;
     auto inner = bar.reduced (4, 3);
     const int pw = (inner.getWidth() - gap * (count - 1)) / count;
+    const char* const* names = syn
+        ? (pw >= 115 ? kSynWide : (pw >= 72 ? kSynMed : kSynNarrow))
+        : (pw >= 115 ? kClassicWide : (pw >= 72 ? kClassicMed : kClassicNarrow));
+
     for (int i = 0; i < count; ++i)
-        shown[static_cast<std::size_t> (i)]->setBounds (inner.getX() + i * (pw + gap), inner.getY(), pw, inner.getHeight());
+    {
+        const auto idx = shownIdx[static_cast<std::size_t> (i)];
+        pillKnobs[idx]->setPillText (names[idx]);
+        pillKnobs[idx]->setBounds (inner.getX() + i * (pw + gap), inner.getY(), pw, inner.getHeight());
+    }
 }
 
 void EnginePanel::resized()
@@ -1029,10 +1034,10 @@ public:
         }
 
         g.setColour (Palette::textMuted);
-        g.setFont (juce::FontOptions (8.2f, juce::Font::bold));
+        g.setFont (juce::FontOptions (8.8f, juce::Font::bold));
         g.drawText (caption, r.reduced (7.0f, 4.0f).removeFromTop (11.0f), juce::Justification::centredLeft);
         g.setColour (Palette::textSecondary);
-        g.setFont (juce::FontOptions (8.6f));
+        g.setFont (juce::FontOptions (9.0f));
         g.drawText (footer, r.reduced (7.0f, 4.0f).removeFromBottom (11.0f), juce::Justification::centredLeft, true);
 
         auto plot = r.reduced (8.0f, 4.0f).withTrimmedTop (13.0f).withTrimmedBottom (13.0f);
@@ -1144,7 +1149,7 @@ SculptPanel::SculptPanel()
     exciterKnob->setTooltip ("EXCITE: parallel harmonic exciter, gain compensated (0 = bypass)");
     focusKnob->setTooltip ("EXCITE Focus: excited band, from warm body (500 Hz) to air (6 kHz)");
 
-    static const char* const colorNames[reza::dsp::kSculptColorModes] = { "SUB", "FOLD", "MTL", "BITS" };
+    static const char* const colorNames[reza::dsp::kSculptColorModes] = { "SUB", "FOLD", "METAL", "BITS" };
     static const char* const colorTips[reza::dsp::kSculptColorModes] = {
         "COLOR Sub: clean, in-phase weight under 110 Hz",
         "COLOR Fold: analog sine wavefolder, gain matched",
@@ -1265,7 +1270,7 @@ void SculptPanel::paint (juce::Graphics& g)
         if (tags[i] != nullptr)
         {
             const juce::String tag = juce::String::fromUTF8 (tags[i]);
-            const juce::Font f (juce::FontOptions (7.8f, juce::Font::bold));
+            const juce::Font f (juce::FontOptions (8.4f, juce::Font::bold));
             const float tw = juce::GlyphArrangement::getStringWidth (f, tag) + 10.0f;
             const juce::Rectangle<float> tr (rect.getRight() - 8.0f - tw, rect.getY() + 7.0f, tw, 14.0f);
             g.setColour (Palette::bgWell.withAlpha (0.9f));
@@ -1299,13 +1304,19 @@ void SculptPanel::resized()
     };
     constexpr int kKnobW = 76, kKnobH = 92;
 
-    // 1 · COLOR: mode segment, Amount and the live curve
+    // 1 · COLOR: mode segment (METAL gets extra width so it never clips), Amount and the live curve
     {
         auto h = header (blockRects[0]);
-        const int segW = std::min (30, (h.getWidth() - 80) / reza::dsp::kSculptColorModes);
-        auto seg = h.removeFromRight (segW * reza::dsp::kSculptColorModes);
-        for (auto& b : colorModeBtns)
-            b.setBounds (seg.removeFromLeft (segW).reduced (1, 0));
+        const int avail = std::max (80, h.getWidth() - 72);
+        const int totalW = std::min (144, avail);
+        // Proportional weights for SUB, FOLD, METAL, BITS
+        constexpr int weights[4] = { 23, 25, 29, 23 };
+        auto seg = h.removeFromRight (totalW);
+        for (int i = 0; i < reza::dsp::kSculptColorModes; ++i)
+        {
+            const int w = (i == reza::dsp::kSculptColorModes - 1) ? seg.getWidth() : (totalW * weights[i]) / 100;
+            colorModeBtns[static_cast<std::size_t> (i)].setBounds (seg.removeFromLeft (w).reduced (1, 0));
+        }
 
         auto b = body (blockRects[0]);
         auto knobArea = b.removeFromLeft (std::min (kKnobW, b.getWidth() * 2 / 5));

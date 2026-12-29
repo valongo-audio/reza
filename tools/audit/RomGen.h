@@ -306,6 +306,43 @@ inline GeneratedRomTable encodePreVca (const std::string& suffix,
                     tauSec = static_cast<float> (std::clamp (-1.0 / slope, 0.04, 2.0));
             }
         }
+        else
+        {
+            // Short samples (e.g. 70 ms shaker) do not fit 3 x 20 ms windows after 30 ms; fit with finer windows so
+            // 8-bit quantization preserves their tail instead of snapping to zero at -48 dBFS.
+            const std::size_t shortWin = std::max<std::size_t> (16u, static_cast<std::size_t> (sampleRate * 0.006f));
+            const std::size_t shortStart = std::min (n, static_cast<std::size_t> (sampleRate * 0.018f));
+            const std::size_t shortEnd = std::min (n, static_cast<std::size_t> (static_cast<double> (n) * 0.85));
+            double ssx = 0.0, ssy = 0.0, ssxx = 0.0, ssxy = 0.0;
+            int scnt = 0;
+            for (std::size_t i = shortStart; i + shortWin <= shortEnd; i += shortWin)
+            {
+                double sq = 0.0;
+                for (std::size_t k = 0; k < shortWin; ++k)
+                    sq += static_cast<double> (trimmed[i + k]) * static_cast<double> (trimmed[i + k]);
+                const double rms = std::sqrt (sq / static_cast<double> (shortWin));
+                if (rms > 1.0e-3)
+                {
+                    const double t = (static_cast<double> (i) + 0.5 * static_cast<double> (shortWin)) / static_cast<double> (sampleRate);
+                    const double y = std::log (rms);
+                    ssx += t;
+                    ssy += y;
+                    ssxx += t * t;
+                    ssxy += t * y;
+                    ++scnt;
+                }
+            }
+            if (scnt >= 3)
+            {
+                const double denom = static_cast<double> (scnt) * ssxx - ssx * ssx;
+                if (denom > 1.0e-12)
+                {
+                    const double slope = (static_cast<double> (scnt) * ssxy - ssx * ssy) / denom;
+                    if (slope < -0.5)
+                        tauSec = static_cast<float> (std::clamp (-1.0 / slope, 0.012, 2.0));
+                }
+            }
+        }
     }
 
     constexpr float kMaxDeEmphGain = 100.0f; // +40 dB cap

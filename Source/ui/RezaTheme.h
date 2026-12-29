@@ -19,15 +19,15 @@ namespace Palette
     inline const juce::Colour bgWell          { 0xff131116 };
     inline const juce::Colour bgControl       { 0xff1b181f };
 
-    inline const juce::Colour borderSubtle    { 0xff322d38 };
+    inline const juce::Colour borderSubtle    { 0xff3b3544 };
     inline const juce::Colour borderBright    { 0xff494252 };
 
     inline const juce::Colour accentCoral     { 0xffff6b4a };
     inline const juce::Colour accentCoralDim  { 0xffb84c35 };
 
     inline const juce::Colour textPrimary     { 0xfff2eff5 };
-    inline const juce::Colour textSecondary   { 0xffa69eb0 };
-    inline const juce::Colour textMuted       { 0xff6e6678 };
+    inline const juce::Colour textSecondary   { 0xffb0a8ba };
+    inline const juce::Colour textMuted       { 0xff92899e };
 
     inline const juce::Colour ledGreen        { 0xff3ec48f };
     inline const juce::Colour ledAmber        { 0xfff0c14b };

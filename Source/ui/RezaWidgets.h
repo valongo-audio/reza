@@ -289,6 +289,7 @@ public:
     std::function<void (int voiceIndex)> onContextMenu;
     std::function<void (int voiceIndex)> onDragExport;
     std::function<void (int voiceIndex)> onSculptLedClick; // SC -> SCULPT tab of the voice
+    std::function<void (int voiceIndex)> onSampleLedClick; // SM -> SAMPLE tab of the voice
     std::function<void (int voiceIndex)> onFxLedClick;     // FX -> CHANNEL STRIP of the voice
 
     void paint (juce::Graphics& g) override;
