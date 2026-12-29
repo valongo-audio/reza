@@ -402,6 +402,43 @@ TEST (voice_chain_velocity_law_of_the_envelope)
     CHECK (c.envelope() < 0.05f);
 }
 
+TEST (voice_chain_bp_holds_unity_gain_across_reso_and_sample_rates)
+{
+    // BP is normalised to 0 dB at its center frequency across Reso 0..100 % and 44.1/48/96 kHz.
+    for (double sr : kRates)
+        for (float fc : { 157.0f, 1800.0f })
+            for (float reso : { 0.0f, 0.3f, 0.55f, 0.8f, 1.0f })
+            {
+                VoiceChain c;
+                c.prepare (sr, SculptFamily::Tom, 1.0f);
+                SculptSettings s;
+                s.filterMode = SculptFilterMode::BP;
+                s.cutoffHz = fc;
+                s.envAmount = 0.0f;
+                s.reso = reso;
+                c.setSettings (s, true);
+                c.trigger (1.0f);
+
+                const int total = static_cast<int> (sr * 0.4);
+                const int start = static_cast<int> (sr * 0.2);
+                double sumY = 0.0, sumU = 0.0;
+                for (int i = 0; i < total; ++i)
+                {
+                    const float u = 0.5f * static_cast<float> (std::sin (kTwoPiD * static_cast<double> (fc) * i / sr));
+                    const float y = c.process (u);
+                    if (i >= start)
+                    {
+                        sumY += static_cast<double> (y) * y;
+                        sumU += static_cast<double> (u) * u;
+                    }
+                }
+                const double gainDb = 10.0 * std::log10 (std::max (sumY, 1.0e-20) / sumU);
+                if (std::fabs (gainDb) > 0.5)
+                    std::printf ("    BP %.0f Hz @ %.0f Hz reso %.2f: %+.2f dB\n", fc, sr, reso, gainDb);
+                CHECK (std::fabs (gainDb) <= 0.5);
+            }
+}
+
 TEST (voice_chain_fold_and_excite_hold_r50)
 {
     // Gain match of Fold and Excite: r50 within +-1.5 dB of the dry hit at any amount, on hits of different levels.

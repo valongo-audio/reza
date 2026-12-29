@@ -73,6 +73,22 @@ inline const FactoryKit* byId (std::string_view id) noexcept
     return nullptr;
 }
 
+/**
+ * Program number of the factory kit that a kit name comes from, also after a randomize ("Titan (Rnd)").
+ * Returns `fallback` for any other name (a user kit, "Custom").
+ */
+inline int programForKitName (std::string_view name, int fallback) noexcept
+{
+    constexpr std::string_view randomized { " (Rnd)" };
+    if (name.size() > randomized.size() && name.substr (name.size() - randomized.size()) == randomized)
+        name.remove_suffix (randomized.size());
+
+    for (std::size_t i = 0; i < detail::kAll.size(); ++i)
+        if (name == detail::kAll[i].name)
+            return static_cast<int> (i);
+    return fallback;
+}
+
 } // namespace reza::factory_kits
 
 namespace reza::factory_voices

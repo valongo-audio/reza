@@ -130,6 +130,21 @@ TEST (factory_kits_by_id_and_unknown_ids)
     CHECK (factory_kits::byId ("no-such-kit") == nullptr);
 }
 
+TEST (factory_program_follows_the_kit_name)
+{
+    // The kit arrows step from this program after a project load, undo or A/B.
+    const auto& kits = factory_kits::all();
+    for (std::size_t i = 0; i < kits.size(); ++i)
+    {
+        const std::string name = kits[i].name;
+        CHECK (factory_kits::programForKitName (name, -1) == static_cast<int> (i));
+        CHECK (factory_kits::programForKitName (name + " (Rnd)", -1) == static_cast<int> (i));
+    }
+    // A kit that is not from the factory leaves the arrows where they were.
+    for (const char* other : { "", "Custom", "My kit", " (Rnd)", "My kit (Rnd)" })
+        CHECK (factory_kits::programForKitName (other, 7) == 7);
+}
+
 // Reza Signature opens the list as a four-engine MIX kit, followed by the four modernised Classic kits (positions 1-4).
 TEST (factory_signature_and_classic_kits_open_the_library)
 {

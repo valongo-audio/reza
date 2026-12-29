@@ -312,6 +312,7 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
             startVoiceWavDragExport (idx, rawCard);
         };
         card->onSculptLedClick = [this] (int idx) { openSculptForVoice (idx); };
+        card->onSampleLedClick = [this] (int idx) { openSampleForVoice (idx); };
         card->onFxLedClick = [this] (int idx) { openChannelStripForVoice (idx); };
         contentView.addAndMakeVisible (*card);
         padCards[static_cast<std::size_t> (v)] = std::move (card);
@@ -645,7 +646,7 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
     masterMacroResetBtn.onClick = [this] { resetAllMacros(); };
     contentView.addChildComponent (masterMacroResetBtn);
 
-    const char* modeLabels[kNumMasterDriveModes]   = { "SOFT", "CRCH", "HARD" };
+    const char* modeLabels[kNumMasterDriveModes]   = { "SOFT", "CRUNCH", "HARD" };
     const char* modeTooltips[kNumMasterDriveModes] = {
         "SOFT: Warm analog tape & transformer saturation",
         "CRUNCH: Mid-high (260 Hz - 7 kHz) grit keeping sub-bass clean",
@@ -684,9 +685,43 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
 
     // ---- Preset Browser Overlay ----
     PresetBrowserOverlay::Callbacks pbCb;
-    pbCb.onLoadFactoryKit = [this] (int idx)
+    pbCb.onPreviewFactoryKit = [this] (int idx)
     {
-        requestKitChange (processorRef.getProgramName (idx), [this, idx]
+        if (idx < 0 || idx >= processorRef.getNumPrograms())
+            return;
+        const auto& fk = reza::factory_kits::all()[static_cast<std::size_t> (idx)];
+        processorRef.applyKitSnapshot (fk.build(), fk.name);
+        browserBackup.previewed = true;
+        syncFromProcessor();
+    };
+    pbCb.onPreviewUserKit = [this] (const juce::File& file, const juce::String& fallbackName)
+    {
+        KitSnapshot snap;
+        std::string loadedName;
+        if (! loadUserKitFile (file, snap, loadedName))
+            return;
+        processorRef.applyKitSnapshot (snap, loadedName.empty() ? fallbackName.toStdString() : loadedName);
+        browserBackup.previewed = true;
+        syncFromProcessor();
+    };
+    pbCb.onCommitFactoryKit = [this] (int idx)
+    {
+        const bool hadPreview = browserBackup.previewed;
+        const auto prevName = browserBackup.kitName;
+        const auto targetName = processorRef.getProgramName (idx);
+        if (hadPreview)
+            processorRef.applyKitSnapshot (browserBackup.snapshot, browserBackup.kitName);
+        browserBackup.active = false;
+        browserBackup.previewed = false;
+        if (presetBrowserOverlay != nullptr)
+            presetBrowserOverlay->setVisible (false);
+
+        if (! hadPreview && prevName == targetName.toStdString())
+        {
+            syncFromProcessor();
+            return;
+        }
+        requestKitChange (targetName, [this, idx]
         {
             processorRef.beginUndoTransaction ("Load Factory Kit");
             processorRef.setCurrentProgram (idx);
@@ -694,8 +729,22 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
             syncFromProcessor();
         });
     };
-    pbCb.onLoadUserKit = [this] (const juce::File& file, const juce::String& fallbackName)
+    pbCb.onCommitUserKit = [this] (const juce::File& file, const juce::String& fallbackName)
     {
+        const bool hadPreview = browserBackup.previewed;
+        const auto prevName = browserBackup.kitName;
+        if (hadPreview)
+            processorRef.applyKitSnapshot (browserBackup.snapshot, browserBackup.kitName);
+        browserBackup.active = false;
+        browserBackup.previewed = false;
+        if (presetBrowserOverlay != nullptr)
+            presetBrowserOverlay->setVisible (false);
+
+        if (! hadPreview && prevName == fallbackName.toStdString())
+        {
+            syncFromProcessor();
+            return;
+        }
         requestKitChange (fallbackName, [this, file, fallbackName]
         {
             KitSnapshot snap;
@@ -708,9 +757,17 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
             syncFromProcessor();
         });
     };
-    pbCb.onSaveKitAs      = [this] { saveCurrentKitAsUserPreset(); };
+    pbCb.onCancel         = [this] { cancelPresetBrowser(); };
+    pbCb.onSaveKitAs      = [this]
+    {
+        saveCurrentKitAsUserPreset ([this]
+        {
+            browserBackup.previewed = false;
+            browserBackup.snapshot = processorRef.captureKit();
+            browserBackup.kitName = processorRef.getCurrentKitName();
+        });
+    };
     pbCb.onOpenKitsFolder = [this] { openKitsFolderInFinder(); };
-    pbCb.onClose          = [this] { setPresetBrowserVisible (false); };
     pbCb.getActiveKitName = [this] { return processorRef.getCurrentKitName(); };
 
     presetBrowserOverlay = std::make_unique<PresetBrowserOverlay> (std::move (pbCb));
@@ -760,6 +817,12 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
 
 RezaAudioProcessorEditor::~RezaAudioProcessorEditor()
 {
+    if (browserBackup.active && browserBackup.previewed)
+    {
+        processorRef.applyKitSnapshot (browserBackup.snapshot, browserBackup.kitName);
+        browserBackup.active = false;
+        browserBackup.previewed = false;
+    }
     unsavedKitWindow.deleteAndZero(); // an open prompt must not outlive its editor
     processorRef.cancelUndoTransaction();
     stopTimer();
@@ -1011,6 +1074,12 @@ void RezaAudioProcessorEditor::openSculptForVoice (int voiceIndex)
     setEditorLayerTab (EditorLayerTab::Sculpt);
 }
 
+void RezaAudioProcessorEditor::openSampleForVoice (int voiceIndex)
+{
+    selectVoice (voiceIndex);
+    setEditorLayerTab (EditorLayerTab::Sample);
+}
+
 void RezaAudioProcessorEditor::openChannelStripForVoice (int voiceIndex)
 {
     selectVoice (voiceIndex);
@@ -1180,6 +1249,18 @@ void RezaAudioProcessorEditor::stepFactoryKit (int delta)
     });
 }
 
+void RezaAudioProcessorEditor::cancelPresetBrowser()
+{
+    if (browserBackup.active && browserBackup.previewed)
+        processorRef.applyKitSnapshot (browserBackup.snapshot, browserBackup.kitName);
+    browserBackup.active = false;
+    browserBackup.previewed = false;
+    if (presetBrowserOverlay != nullptr)
+        presetBrowserOverlay->setVisible (false);
+    syncFromProcessor();
+    repaint();
+}
+
 void RezaAudioProcessorEditor::setPresetBrowserVisible (bool shouldBeVisible)
 {
     if (presetBrowserOverlay == nullptr)
@@ -1189,11 +1270,16 @@ void RezaAudioProcessorEditor::setPresetBrowserVisible (bool shouldBeVisible)
     {
         if (settingsOverlay != nullptr)
             settingsOverlay->setVisible (false);
+        browserBackup.active = true;
+        browserBackup.previewed = false;
+        browserBackup.snapshot = processorRef.captureKit();
+        browserBackup.kitName = processorRef.getCurrentKitName();
         presetBrowserOverlay->openOverlay();
     }
     else
     {
-        presetBrowserOverlay->setVisible (false);
+        cancelPresetBrowser();
+        return;
     }
     repaint();
 }
@@ -1582,13 +1668,13 @@ void addFactoryVoiceMenu (juce::PopupMenu& menu, int voiceIndex)
                 continue;
             juce::PopupMenu::Item item (juce::String::fromUTF8 (all[i].name));
             item.itemID = kFactoryVoiceBaseId + static_cast<int> (i);
-            item.shortcutKeyDescription = all[i].engine;
+            item.shortcutKeyDescription = juce::String (all[i].engine).toUpperCase();
             sub.addItem (item);
             ++count;
         }
         factory.addSubMenu (factoryVoiceTypeLabel (ty) + juce::String::fromUTF8 (" \xc2\xb7 ") + juce::String (count), sub);
     }
-    menu.addSubMenu ("Factory", factory);
+    menu.addSubMenu ("Factory (" + juce::String (static_cast<int> (all.size())) + ")", factory);
 }
 
 /** Resolves a menu id to its factory voice; returns false if the id is not a factory voice. */
@@ -1611,18 +1697,18 @@ void RezaAudioProcessorEditor::showVoicePresetMenu (int voiceIndex, juce::Compon
     const auto userVoices = listUserVoices();
 
     juce::PopupMenu menu;
-    menu.addSectionHeader ("VOICE PRESET · " + juce::String (info.name).toUpperCase());
-    menu.addItem (1, "Save Voice Preset...");
-    menu.addItem (2, "Open Voices Folder...");
+    menu.addSectionHeader (juce::String::fromUTF8 ("VOICE PRESET \xc2\xb7 ") + juce::String (info.name).toUpperCase());
+    menu.addItem (-2, "Keeps mix, EQ/Comp & MIDI/Out routing", false, false);
     menu.addSeparator();
     addFactoryVoiceMenu (menu, voiceIndex);
 
     constexpr int kLoadBaseId   = 1000;
     constexpr int kDeleteBaseId = 2000;
 
+    menu.addSectionHeader ("YOURS");
     if (userVoices.empty())
     {
-        menu.addItem (-1, "(No .rezavoice presets saved yet)", false, false);
+        menu.addItem (-1, "No saved voices yet", false, false);
     }
     else
     {
@@ -1635,6 +1721,9 @@ void RezaAudioProcessorEditor::showVoicePresetMenu (int voiceIndex, juce::Compon
         menu.addSubMenu ("Delete Voice Preset", deleteMenu);
     }
 
+    menu.addSeparator();
+    menu.addItem (1, juce::String::fromUTF8 ("Save Voice Preset\xe2\x80\xa6"));
+    menu.addItem (2, juce::String::fromUTF8 ("Open Voices Folder\xe2\x80\xa6"));
     menu.addSeparator();
     menu.addItem (3, "Copy Voice");
     menu.addItem (4, "Paste Voice", processorRef.canPasteVoiceFromClipboard());
@@ -1739,10 +1828,10 @@ void RezaAudioProcessorEditor::showPadContextMenu (int voiceIndex)
     constexpr int kLoadPresetBase = 1000;
     juce::PopupMenu loadVoiceMenu;
     addFactoryVoiceMenu (loadVoiceMenu, voiceIndex);
-    loadVoiceMenu.addSeparator();
+    loadVoiceMenu.addSectionHeader ("YOURS");
     if (userVoices.empty())
     {
-        loadVoiceMenu.addItem (-1, "(No .rezavoice presets saved yet)", false, false);
+        loadVoiceMenu.addItem (-1, "No saved voices yet", false, false);
     }
     else
     {
@@ -2994,10 +3083,15 @@ void RezaAudioProcessorEditor::paintOverContent (juce::Graphics& g)
             const float lx = static_cast<float> (b.getRight() - 10);
             const float ly = static_cast<float> (b.getCentreY()) - 2.4f;
             if (on)
+            {
                 g.setColour (tab.getToggleState() ? Palette::bgDeep.withAlpha (0.9f) : col);
+                g.fillEllipse (lx, ly, 4.8f, 4.8f);
+            }
             else
-                g.setColour (Palette::textMuted.withAlpha (0.45f));
-            g.fillEllipse (lx, ly, 4.8f, 4.8f);
+            {
+                g.setColour (Palette::textMuted.withAlpha (0.85f));
+                g.drawEllipse (lx + 0.4f, ly + 0.4f, 4.0f, 4.0f, 1.0f);
+            }
         };
         if (sculptTabBtn.isVisible())
             drawTabLed (sculptTabBtn, sculptLedOn, Palette::accentCoral);
@@ -3140,9 +3234,9 @@ void RezaAudioProcessorEditor::layoutContent()
         masterOutputKnob->setBounds (mInner.removeFromRight (74).reduced (1, 0));
         mInner.removeFromRight (12);
 
-        // Page 1 (DRUM BUSS): 6 knobs + 44 px Drive Mode vertical stack (SOFT / CRCH / HARD)
+        // Page 1 (DRUM BUSS): 6 knobs + 52 px Drive Mode vertical stack (SOFT / CRUNCH / HARD)
         {
-            const int modeStackW = 46;
+            const int modeStackW = 52;
             const int knobW = std::min (86, (mInner.getWidth() - modeStackW - 4) / 6);
             const int totalKnobsW = knobW * 6 + modeStackW + 4;
             auto knobsRow = mInner.withSizeKeepingCentre (std::min (mInner.getWidth(), totalKnobsW), mInner.getHeight());

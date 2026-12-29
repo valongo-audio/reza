@@ -24,7 +24,8 @@ if(MSVC)
     add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/utf-8;/bigobj>" "$<$<COMPILE_LANGUAGE:CXX>:/permissive-;/Zc:__cplusplus>")
     add_compile_definitions(NOMINMAX _USE_MATH_DEFINES)
     # .pdb files for Release too (M1-33.10): the packaging scripts archive them; the installer never ships them.
-    add_compile_options("$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/Zi>")
+    # /Z7 keeps the debug information in each object file, so that a compiler cache can store it. The linker still writes the .pdb.
+    add_compile_options("$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/Z7>")
     add_link_options("$<$<CONFIG:Release>:/DEBUG:FULL>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
     set(REZA_WARNINGS /W4)
 else()

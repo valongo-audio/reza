@@ -570,6 +570,9 @@ int main (int argc, char** argv)
     editor->setPresetBrowserEngineFilter (2); // WARM chip
     if (! savePng (outFile.getSiblingFile ("reza-preset-browser-warm.png")))
         return 1;
+    editor->setPresetBrowserEngineFilter (5); // REZA chip (shows DRAFT badges)
+    if (! savePng (outFile.getSiblingFile ("reza-preset-browser-reza.png")))
+        return 1;
     editor->setPresetBrowserEngineFilter (0);
     editor->setPresetBrowserVisible (false);
 

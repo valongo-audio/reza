@@ -526,6 +526,8 @@ void RezaAudioProcessor::applyKitSnapshot (const reza::KitSnapshot& snap, const 
     paramBank.applySnapshot (snap);
     ccOverride.requestRelease(); // a kit or state load puts every knob back in charge
     currentKitName = kitName.empty() ? "Custom" : kitName;
+    // The kit arrows step from this program, so it must follow a project load, undo, A/B and Link too.
+    currentProgramIndex = reza::factory_kits::programForKitName (currentKitName, currentProgramIndex);
 
     for (int i = 0; i < reza::kTotalParams; ++i)
     {

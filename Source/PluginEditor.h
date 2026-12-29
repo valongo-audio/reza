@@ -150,6 +150,7 @@ private:
     void toggleSelectedVoiceSampleFlag (reza::VoiceParam flag);
     void openChannelStripForVoice (int voiceIndex);
     void openSculptForVoice (int voiceIndex);
+    void openSampleForVoice (int voiceIndex);
     void browseSampleForSelectedVoice();
     void clearSampleForSelectedVoice();
     void loadSampleFileForSelectedVoice (const juce::File& file);
@@ -316,6 +317,15 @@ private:
     reza::SmartRandomizer randomizer;
 
     // ---- Modal Overlays ----
+    struct BrowserBackup
+    {
+        bool active = false;
+        bool previewed = false;
+        reza::KitSnapshot snapshot;
+        std::string kitName;
+    };
+    BrowserBackup browserBackup;
+    void cancelPresetBrowser();
     std::unique_ptr<reza::ui::PresetBrowserOverlay> presetBrowserOverlay;
     juce::Component::SafePointer<juce::AlertWindow> unsavedKitWindow;
     std::unique_ptr<reza::ui::SettingsOverlay> settingsOverlay;

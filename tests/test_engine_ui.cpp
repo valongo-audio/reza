@@ -35,6 +35,13 @@ TEST (engineui_mixed_kit_counts_distinct_engines)
     CHECK (k.count == kNumModels);
     CHECK (std::strcmp (engineui::pillLabel (k), "MIXED") == 0);
     CHECK (std::strcmp (engineui::kitEngineTag (k), "MIX") == 0);
+    CHECK (std::strcmp (engineui::engineCountLabel (k), "5 ENGINES") == 0);
+
+    // Four distinct engines
+    for (int v = 0; v < kNumVoices; ++v)
+        bank.setVoice (v, VoiceParam::Model, static_cast<float> (v % 4));
+    k = engineui::kitEngines (bank);
+    CHECK (k.count == 4);
     CHECK (std::strcmp (engineui::engineCountLabel (k), "4 ENGINES") == 0);
 
     // One voice on another engine is already "mixed", with two engines
