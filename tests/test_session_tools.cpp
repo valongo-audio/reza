@@ -47,6 +47,28 @@ TEST (kit_baselines_tell_unsaved_changes)
     CHECK (baselines.isModified ("Classic Club", saved));
 }
 
+TEST (kit_that_came_over_link_stays_unfiled_until_loaded_or_saved)
+{
+    const auto mine = factory_kits::byId ("classic-club")->build();
+    KitBaselines baselines;
+    baselines.markClean ("Dark Techno", mine);
+    CHECK (! baselines.isUnfiled ("Dark Techno"));
+
+    // Another kit arrives under the name of one that was loaded before: it is not that file's kit.
+    baselines.markUnfiled ("Dark Techno");
+    CHECK (baselines.isUnfiled ("Dark Techno"));
+    CHECK (baselines.isModified ("Dark Techno", mine));
+    CHECK (! baselines.isUnfiled ("Classic Club"));
+
+    baselines.markClean ("Dark Techno", mine); // loaded from its file, or saved
+    CHECK (! baselines.isUnfiled ("Dark Techno"));
+    CHECK (! baselines.isModified ("Dark Techno", mine));
+
+    baselines.markUnfiled ("Dark Techno");
+    baselines.clear();
+    CHECK (! baselines.isUnfiled ("Dark Techno"));
+}
+
 TEST (ab_compare_slot_switching_and_copy)
 {
     const auto initSnap = factory_kits::byId ("classic-club")->build();

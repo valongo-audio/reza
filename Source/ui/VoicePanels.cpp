@@ -562,6 +562,9 @@ EnginePanel::EnginePanel (std::function<juce::String (float)> tuneFormatter)
     auto& drive  = knobs.add (*this, std::make_unique<RotaryKnob> ("Drive",    0.0f, 100.0f,  0.0f, false, false), VP::Drive);
     auto& filter = knobs.add (*this, std::make_unique<RotaryKnob> ("Filter", -100.0f, 100.0f, 0.0f, true,  false), VP::Filter);
 
+    for (auto* k : { &tune, &decay, &tone, &punch, &drive, &filter })
+        k->setCcBadgeAside (true); // the CC strip would cost 11 px of dial at the default size
+
     tune.setValueFormatter (std::move (tuneFormatter));
     tune.setNumericUnitKind (reza::NumericUnitKind::Semitones);
     filter.setValueFormatter ([] (float f) { return formatFilterReadout (f); });
@@ -721,7 +724,7 @@ void EnginePanel::resized()
     if (syn)
         deck.setBounds (area.removeFromTop (synui::deckHeight (area.getWidth())));
     else
-        scope.setBounds (area.removeFromTop (76));
+        scope.setBounds (area.removeFromTop (68));
     area.removeFromTop (6);
     microBarBounds = area.removeFromBottom (kMicroBarH);
     area.removeFromBottom (6);
@@ -730,11 +733,11 @@ void EnginePanel::resized()
     // 3x2 grid, capped so a large window never creates oversized knobs
     const int kCols = 3, kRows = 2;
     const int kW = std::min (128, area.getWidth() / kCols);
-    const int kH = std::min (116, area.getHeight() / kRows);
+    const int kH = std::min (104, area.getHeight() / kRows);
     const int gx = area.getX() + (area.getWidth() - kW * kCols) / 2;
     const int gy = area.getY() + (area.getHeight() - kH * kRows) / 2;
     for (int i = 0; i < 6; ++i)
-        grid[static_cast<std::size_t> (i)]->setBounds (gx + (i % kCols) * kW + 2, gy + (i / kCols) * kH + 2, kW - 4, kH - 4);
+        grid[static_cast<std::size_t> (i)]->setBounds (gx + (i % kCols) * kW + 2, gy + (i / kCols) * kH + 1, kW - 4, kH - 2);
 }
 
 // ===============================================================================================================

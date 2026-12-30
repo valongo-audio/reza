@@ -83,6 +83,10 @@ public:
         const float radius = 6.0f;
         const bool isOn = button.getToggleState();
 
+        const bool bare = static_cast<bool> (button.getProperties().getWithDefault ("bare", false));
+        if (bare && ! (shouldDrawButtonAsHighlighted || shouldDrawButtonAsDown))
+            return; // only the icon until the pointer is over it
+
         juce::Colour fill = isOn
             ? button.findColour (juce::TextButton::buttonOnColourId)
             : button.findColour (juce::TextButton::buttonColourId);
@@ -96,7 +100,7 @@ public:
         g.fillRoundedRectangle (bounds, radius);
 
         const bool isSegmentOff = (! isOn) && static_cast<bool> (button.getProperties().getWithDefault ("segmentPill", false));
-        if (! isSegmentOff)
+        if (! isSegmentOff && ! bare)
         {
             g.setColour (isOn ? fill.brighter (0.25f) : Palette::borderBright);
             g.drawRoundedRectangle (bounds, radius, 1.0f);

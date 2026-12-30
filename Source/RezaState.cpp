@@ -53,7 +53,8 @@ bool parseCcMapBody (MiniXmlParser& parser, std::vector<dsp::CcEntry>& out)
 }
 } // namespace
 
-std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitName, const CcSettings& cc)
+std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitName, const CcSettings& cc, bool unfiled,
+                               const std::string& kitFile)
 {
     std::ostringstream oss;
     oss.imbue (std::locale::classic());
@@ -61,7 +62,12 @@ std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitNa
     oss << "<REZA version=\"" << kStateVersion << "\">\n";
     oss << "  <GLOBAL midiChannel=\"" << snap.midiChannel
         << "\" kitName=\"" << escapeXmlAttr (kitName)
-        << "\" ccvoice=\"" << cc.ccVoice << "\"/>\n";
+        << "\" ccvoice=\"" << cc.ccVoice << '"';
+    if (unfiled)
+        oss << " unfiled=\"1\"";
+    if (! kitFile.empty())
+        oss << " kitFile=\"" << escapeXmlAttr (kitFile) << '"';
+    oss << "/>\n";
 
     if (! cc.entries.empty())
     {
@@ -106,7 +112,7 @@ std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitNa
     return oss.str();
 }
 
-bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::string& outKitName, CcSettings* outCc)
+bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::string& outKitName, CcSettings* outCc, bool* outUnfiled, std::string* outKitFile)
 {
     MiniXmlParser parser (xml);
 
@@ -123,11 +129,13 @@ bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::str
 
     KitSnapshot tempSnap = KitSnapshot::makeDefault();
     std::string tempKitName;
+    std::string tempKitFile;
 
     bool seenGlobal = false;
     bool seenMaster = false;
     bool seenCcMap = false;
     CcSettings tempCc;
+    int tempUnfiled = 0;
     std::array<bool, kNumVoices> seenVoices {};
 
     // 2. Parse children until </REZA>
@@ -179,9 +187,15 @@ bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::str
             if (! requireIntAttr (tag, "ccvoice", 0, kNumVoices - 1, ccVoice))
                 return false;
 
+            if (tag.attrs.find ("unfiled") != tag.attrs.end()
+                && ! requireIntAttr (tag, "unfiled", 0, 1, tempUnfiled))
+                return false;
+
             tempSnap.midiChannel = midiCh;
             tempCc.ccVoice = ccVoice;
             tempKitName = kitIt->second;
+            if (const auto fileIt = tag.attrs.find ("kitFile"); fileIt != tag.attrs.end())
+                tempKitFile = fileIt->second;
             seenGlobal = true;
         }
         else if (tag.name == "MASTER")
@@ -269,6 +283,10 @@ bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::str
     outKitName = std::move (tempKitName);
     if (outCc != nullptr)
         *outCc = std::move (tempCc);
+    if (outKitFile != nullptr)
+        *outKitFile = tempKitFile;
+    if (outUnfiled != nullptr)
+        *outUnfiled = tempUnfiled != 0;
     return true;
 }
 

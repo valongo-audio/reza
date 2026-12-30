@@ -156,7 +156,7 @@ Loop the pattern above at 125–130 bpm. If you can, add a closed hat (F#1) on e
 5. **Let the open hat breathe.** Select **Open Hat** and lower **Decay** to 30: it closes sooner and sits tighter in the tempo. Every closed hat still cuts it off: they share **choke group 1**.
 6. **Add some room to the clap.** Select **Clap** and raise **ROOM** (bottom of the editor) to 25 %. Nothing happens yet because *Classic Club* has the room return at 0. In the Master Rack open **SPACE** and raise **RETURN** to 30 %. The clap gains a small room; the rest of the kit stays dry.
 7. **Glue the kit.** Open **BUSS** in the Master Rack. Raise **GLUE** to 25 % and **DRIVE** to 15 % in **SOFT** mode. Turn **CLIP** on so accents stay under −0.5 dBFS.
-8. **Save it as yours.** Click the kit name → **Save Kit As…** and name it. It now appears in the browser with the *USER* tag.
+8. **Save it as yours.** Click **☰ → Save as…** and name it. Saved in the Kits folder, it appears in the browser with the *USER* tag.
 
 You have touched the three layers of Reza: **the voice** (six knobs), **the kit** (choke, room, volumes) and **the bus** (Drum Buss). The rest of this guide explains each layer in detail.
 
@@ -471,11 +471,13 @@ Three ways to rebuild the chain with your own plug-ins, from least to most:
 
 Click the kit name. At the top: live search by name, genre, character or engine (`techno`, `house`, `rumble`, `Warm`…), a **Genre** dropdown (`Genre: All`), source filters (*ALL, FACTORY, YOURS, FAVORITES*) and, on the right, engine filters (*ENGINE: ALL, CLUB, WARM, PCM, SNAP, REZA, MIX*; `MIX` are kits that mix engines). Search, genre, source and engine filters combine. One click auditions a kit without closing (with the pattern running); double-click, `Enter` or **Load** keeps the selected kit and closes; `↑ ↓` walk the list; **Cancel**, `Esc` or `×` closes and restores the kit you had before opening the browser. The star marks a favourite.
 
-At the bottom: **Save Kit As…** (writes a `.rezakit`), **Delete** (your own kits only), **Open Folder…**, **Cancel** and **Load**.
+At the bottom: **Save Kit As…** (the same as **☰ → Save as…**), **Delete** (your own kits only), **Open Folder…**, **Cancel** and **Load**.
+
+**The ☰ menu**, at the top left next to the REZA name, has **New kit** (*Init Club*), **Open…** (a `.rezakit` from any folder), **Save**, **Save as…** and **Open folder**. **Save** overwrites the kit's own file without asking, wherever it is; without one it is **Save as…**. The DAW project remembers the file. Samples you loaded are stored by their path: if a WAV is no longer there when the project opens, Reza says so.
 
 **Unsaved changes.** As soon as you touch something that is saved with the kit, its name carries ` *`. If you then load another kit, Reza asks:
 
-- **Save, then load:** saves and loads the other. If the kit is yours, its file is overwritten; if it is a factory kit, Reza asks for a name (*Save Kit As…*).
+- **Save, then load:** saves and loads the other. If the kit has a file, it is overwritten; otherwise (a factory, new, diced or Pazo kit) Reza asks where (*Save as…*).
 - **Discard changes:** loads the other and drops the changes (*Undo* can still recover them).
 - **Cancel:** you stay where you were.
 

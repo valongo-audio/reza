@@ -103,6 +103,8 @@ public:
 
     /** An assignable knob always keeps the strip of the CCnn pill under its label, so the dial never jumps. */
     void setCcAssignable (bool shouldBeAssignable) { ccAssignable = shouldBeAssignable; repaint(); }
+    /** Draws the CCnn pill beside the dial instead of reserving a strip under the label, so the dial gets that height. */
+    void setCcBadgeAside (bool shouldBeAside) { ccBadgeAside = shouldBeAside; repaint(); }
 
     /** Message thread. Repaints only when something changed (always while learning, for the pulse). */
     void setCcState (const CcKnobState& s);
@@ -144,6 +146,7 @@ private:
     reza::NumericUnitKind unitKind = reza::NumericUnitKind::Percent;
     CcKnobState ccState;
     bool ccAssignable = false;
+    bool ccBadgeAside = false;
 
     juce::Colour accentColour = Palette::accentCoral;
     std::function<juce::String (float)> formatter;

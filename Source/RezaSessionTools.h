@@ -19,6 +19,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 
@@ -247,14 +248,27 @@ public:
     // Host parameters move in steps of 0.01, so anything closer than this is the same setting.
     static constexpr float kValueTolerance = 1.0e-3f;
 
-    void clear() { baselines.clear(); }
+    void clear()
+    {
+        baselines.clear();
+        unfiled.clear();
+    }
 
-    void markClean (const std::string& kitName, const KitSnapshot& snap) { baselines[kitName] = snap; }
+    void markClean (const std::string& kitName, const KitSnapshot& snap)
+    {
+        baselines[kitName] = snap;
+        unfiled.erase (kitName);
+    }
+
+    // A kit that came over Link under another name than the loaded one: no file holds it yet, whatever files
+    // have that name. It stays so until a kit of that name is loaded or saved.
+    void markUnfiled (const std::string& kitName) { unfiled.insert (kitName); }
+    bool isUnfiled (const std::string& kitName) const { return unfiled.count (kitName) != 0; }
 
     bool isModified (const std::string& kitName, const KitSnapshot& live) const
     {
         const auto it = baselines.find (kitName);
-        if (it == baselines.end())
+        if (isUnfiled (kitName) || it == baselines.end())
             return true;
 
         const auto& saved = it->second;
@@ -275,6 +289,7 @@ public:
 
 private:
     std::map<std::string, KitSnapshot> baselines;
+    std::set<std::string> unfiled;
 };
 
 // ============================================================================

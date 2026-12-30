@@ -423,7 +423,8 @@ const juce::String RezaAudioProcessor::getProgramName (int index)
 void RezaAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     const auto snap = captureHostSnapshot();
-    const std::string xml = reza::serializeStateXml (snap, currentKitName, captureCcSettings());
+    const std::string xml = reza::serializeStateXml (snap, currentKitName, captureCcSettings(), isKitUnfiled(),
+                                                      getCurrentKitFile().getFullPathName().toStdString());
     destData.replaceAll (xml.data(), xml.size());
 }
 
@@ -436,8 +437,10 @@ void RezaAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
     reza::KitSnapshot snap;
     std::string kitName;
     reza::CcSettings cc;
+    bool unfiled = false;
+    std::string kitFile;
 
-    if (! reza::deserializeStateXml (xml, snap, kitName, &cc))
+    if (! reza::deserializeStateXml (xml, snap, kitName, &cc, &unfiled, &kitFile))
         return; // Strict validation: reject entire block and keep previous state intact
 
     applyKitSnapshot (snap, kitName);
@@ -452,14 +455,33 @@ void RezaAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
     undoHistory.clear();
     abCompare.reset (captureHostSnapshot(), currentKitName);
 
-    // The project does not store the saved version of its kit: look it up by name (factory, then the user's own file).
-    // A kit found in neither place shows as unsaved.
+    missingSamples.clear();
+    for (const auto& path : snap.samplePaths)
+    {
+        const auto text = juce::String::fromUTF8 (path.c_str());
+        if (juce::File::isAbsolutePath (text) && ! juce::File (text).existsAsFile())
+            missingSamples.addIfNotAlreadyThere (text);
+    }
+
+    kitFiles.clear();
+    if (juce::File::isAbsolutePath (juce::String::fromUTF8 (kitFile.c_str())))
+        kitFiles[currentKitName] = kitFile;
+
+    // The project does not store the saved version of its kit: read it from the kit's own file, else look it up by
+    // name (factory, then the user's Kits folder). A kit found nowhere shows as unsaved.
     kitBaselines.clear();
     for (const auto& kit : reza::factory_kits::all())
         if (currentKitName == kit.name)
             markKitClean (currentKitName, kit.build());
 
-    if (isKitModified())
+    if (const auto file = getCurrentKitFile(); file.existsAsFile())
+    {
+        reza::KitSnapshot saved;
+        std::string savedName;
+        if (reza::ui::loadUserKitFile (file, saved, savedName))
+            markKitClean (currentKitName, saved);
+    }
+    else if (isKitModified())
     {
         reza::KitSnapshot saved;
         std::string savedName;
@@ -469,6 +491,10 @@ void RezaAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
             markKitClean (currentKitName, saved);
         }
     }
+
+    // After the lookup: a file with this name is another kit.
+    if (unfiled)
+        kitBaselines.markUnfiled (currentKitName);
 
     noteStateChanged();
 }
@@ -546,13 +572,30 @@ void RezaAudioProcessor::applyKitSnapshot (const reza::KitSnapshot& snap, const 
     noteStateChanged();
 }
 
-void RezaAudioProcessor::loadKit (const reza::KitSnapshot& snap, const std::string& kitName)
+void RezaAudioProcessor::loadKit (const reza::KitSnapshot& snap, const std::string& kitName, const juce::File& file)
 {
     if (! snap.isValid())
         return;
 
     applyKitSnapshot (snap, kitName);
     markKitClean (currentKitName, snap);
+    if (file == juce::File())
+        kitFiles.erase (currentKitName);
+    else
+        kitFiles[currentKitName] = file.getFullPathName().toStdString();
+}
+
+juce::File RezaAudioProcessor::getCurrentKitFile() const
+{
+    const auto it = kitFiles.find (currentKitName);
+    return it == kitFiles.end() ? juce::File() : juce::File (juce::String::fromUTF8 (it->second.c_str()));
+}
+
+juce::StringArray RezaAudioProcessor::takeMissingSamples()
+{
+    auto taken = missingSamples;
+    missingSamples.clear();
+    return taken;
 }
 
 void RezaAudioProcessor::markKitClean (const std::string& kitName, reza::KitSnapshot saved)
@@ -577,6 +620,11 @@ reza::KitSnapshot RezaAudioProcessor::captureKit()
 bool RezaAudioProcessor::isKitModified()
 {
     return kitBaselines.isModified (currentKitName, captureKit());
+}
+
+bool RezaAudioProcessor::isKitUnfiled() const
+{
+    return kitBaselines.isUnfiled (currentKitName);
 }
 
 bool RezaAudioProcessor::loadVoiceSample (int voiceIndex, const std::string& filePath)
@@ -932,9 +980,16 @@ bool RezaAudioProcessor::applyPazoPatch (const reza::KitSnapshot& snap, const st
     if (! snap.isValid())
         return false;
 
+    const std::string previousName = currentKitName;
     beginUndoTransaction ("Pazo");
     applyKitSnapshot (snap, kitName);
     commitUndoTransaction();
+    // Same name: a retouch of the loaded kit. Another name: a kit that no file holds yet.
+    if (currentKitName != previousName)
+    {
+        kitBaselines.markUnfiled (currentKitName);
+        kitFiles.erase (currentKitName);
+    }
     notifyKitRoutingChanged();
     return true;
 }

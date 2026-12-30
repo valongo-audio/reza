@@ -560,7 +560,7 @@ void RotaryKnob::paint (juce::Graphics& g)
     // The CCnn pill sits under the label; assignable knobs always keep the strip.
     const float badgeH = 10.0f;
     juce::Rectangle<float> badgeArea;
-    if (miniCap <= 0.0f && (ccAssignable || ccState.cc >= 0))
+    if (miniCap <= 0.0f && ! ccBadgeAside && (ccAssignable || ccState.cc >= 0))
         badgeArea = bounds.removeFromTop (badgeH + 1.0f);
     auto dialArea = bounds.reduced (2.0f, 1.0f);
 
@@ -690,11 +690,15 @@ void RotaryKnob::paint (juce::Graphics& g)
                     juce::Justification::centredLeft, false);
     }
 
-    // CCnn badge (chosen variant A): pill under the label; lit while a CC has just arrived
-    if (ccState.cc >= 0 && ! badgeArea.isEmpty())
+    // CCnn badge (chosen variant A): pill under the label, or beside the dial; lit while a CC has just arrived
+    if (ccState.cc >= 0 && (ccBadgeAside || ! badgeArea.isEmpty()))
     {
         const juce::String badgeText ("CC" + juce::String (ccState.cc));
-        const auto pillR = juce::Rectangle<float> (badgeArea.getCentreX() - 18.0f, badgeArea.getY() + 0.5f, 36.0f, badgeH);
+        const float asideW = 30.0f;
+        const auto pillR = ccBadgeAside
+            ? juce::Rectangle<float> (std::min (cx + radius * 0.75f, static_cast<float> (getWidth()) - asideW - 1.0f),
+                                      dialArea.getY(), asideW, badgeH)
+            : juce::Rectangle<float> (badgeArea.getCentreX() - 18.0f, badgeArea.getY() + 0.5f, 36.0f, badgeH);
         if (ccState.flash)
         {
             g.setColour (Palette::accentCoral.withAlpha (0.30f));

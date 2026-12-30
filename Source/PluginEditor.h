@@ -161,6 +161,9 @@ private:
     void showKitMenu();
     void openKitsFolderInFinder();
     void openVoicesFolderInFinder();
+    void showFileMenu();   // the header's menu button: the same commands as Trado and Casal
+    void newKit();
+    void openKitDialog();
     /** Opens "Save Kit As..."; onSaved runs only if the file was written. */
     void saveCurrentKitAsUserPreset (std::function<void()> onSaved = {});
     /** Saves over the user kit that is loaded, or asks for a file name when there is none (a factory kit). */
@@ -217,6 +220,7 @@ private:
     // ---- Header controls ----
     juce::TextButton kitViewBtn { "   KIT" };
     juce::TextButton mixerViewBtn { "   MIXER" };
+    juce::TextButton fileMenuBtn;
     juce::TextButton prevKitBtn { "<" };
     juce::TextButton kitMenuBtn;
     juce::String kitDisplayName;

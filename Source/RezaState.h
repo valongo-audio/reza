@@ -25,9 +25,12 @@ struct CcSettings
     std::vector<dsp::CcEntry> entries;
 };
 
-/** Serializes a KitSnapshot and kit name into strict <REZA version="1"> XML. The CC map is written as <CCMAP> when not empty. */
+/**
+ * Serializes a KitSnapshot and kit name into strict <REZA version="1"> XML. The CC map is written as <CCMAP> when not empty.
+ * `unfiled` is for the DAW project only: it writes unfiled="1" in <GLOBAL> (see KitBaselines::markUnfiled).
+ */
 std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitName = "Reza Signature",
-                               const CcSettings& cc = {});
+                               const CcSettings& cc = {}, bool unfiled = false, const std::string& kitFile = {});
 
 /**
  * Strictly parses and validates <REZA version="1"> XML.
@@ -35,9 +38,11 @@ std::string serializeStateXml (const KitSnapshot& snap, const std::string& kitNa
  * returns false and leaves outSnap, outKitName and outCc completely untouched.
  * `ccvoice` (0..15) is required in <GLOBAL>; <CCMAP> is optional (absent = empty map) and holds up to 32 unique
  * <CC cc kind param/> entries. `outCc` may be null when the caller does not take the controller settings.
+ * `unfiled` (0 or 1) is optional in <GLOBAL> and defaults to false; `outUnfiled` may be null.
+ * `kitFile` is optional too (the DAW project only): the .rezakit that Save writes; `outKitFile` may be null.
  */
 bool deserializeStateXml (const std::string& xml, KitSnapshot& outSnap, std::string& outKitName,
-                          CcSettings* outCc = nullptr);
+                          CcSettings* outCc = nullptr, bool* outUnfiled = nullptr, std::string* outKitFile = nullptr);
 
 /** Serializes a single VoiceSnapshot into strict <REZA_VOICE version="1"> XML (.rezavoice). */
 std::string serializeVoiceXml (const VoiceSnapshot& voice,

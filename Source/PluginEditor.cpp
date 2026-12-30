@@ -152,6 +152,12 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
     kitViewBtn.onClick   = [this] { setViewMode (ViewMode::Kit); };
     mixerViewBtn.onClick = [this] { setViewMode (ViewMode::Mixer); };
 
+    fileMenuBtn.setTooltip ("Kit menu: New, Open, Save, Save as");
+    fileMenuBtn.setColour (juce::TextButton::buttonColourId, Palette::bgControl);
+    fileMenuBtn.getProperties().set ("bare", true); // three lines, no box, as in Trado and Casal
+    fileMenuBtn.onClick = [this] { showFileMenu(); };
+    contentView.addAndMakeVisible (fileMenuBtn);
+
     prevKitBtn.setButtonText ("");
     prevKitBtn.setTooltip ("Previous factory kit");
     nextKitBtn.setButtonText ("");
@@ -752,7 +758,7 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
             if (! loadUserKitFile (file, snap, loadedName))
                 return;
             processorRef.beginUndoTransaction ("Load User Kit");
-            processorRef.loadKit (snap, loadedName.empty() ? fallbackName.toStdString() : loadedName);
+            processorRef.loadKit (snap, loadedName.empty() ? fallbackName.toStdString() : loadedName, file);
             processorRef.commitUndoTransaction();
             syncFromProcessor();
         });
@@ -813,6 +819,15 @@ RezaAudioProcessorEditor::RezaAudioProcessorEditor (RezaAudioProcessor& p)
     syncFromProcessor();
     contentView.addMouseListener (this, true); // any click cancels a CC learn
     startTimerHz (30);
+
+    if (const auto missing = processorRef.takeMissingSamples(); ! missing.isEmpty())
+        juce::MessageManager::callAsync ([self = juce::Component::SafePointer<RezaAudioProcessorEditor> (this), missing]
+        {
+            if (self != nullptr)
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Samples not found",
+                                                        "This project uses samples that are no longer there:\n" + missing.joinIntoString ("\n"),
+                                                        {}, self.getComponent());
+        });
 }
 
 RezaAudioProcessorEditor::~RezaAudioProcessorEditor()
@@ -1484,14 +1499,30 @@ void RezaAudioProcessorEditor::toggleSelectedVoiceLock()
     syncFromProcessor();
 }
 
+namespace
+{
+bool isFactoryKitName (const std::string& name)
+{
+    for (const auto& kit : reza::factory_kits::all())
+        if (name == kit.name)
+            return true;
+    return false;
+}
+} // namespace
+
 void RezaAudioProcessorEditor::saveCurrentKitAsUserPreset (std::function<void()> onSaved)
 {
-    auto dir = getUserKitsDirectory();
-    if (! dir.exists())
-        dir.createDirectory();
+    auto start = processorRef.getCurrentKitFile();
+    if (! start.existsAsFile())
+    {
+        const auto dir = getUserKitsDirectory();
+        if (! dir.exists())
+            dir.createDirectory();
+        const auto name = processorRef.getCurrentKitName();
+        start = getUserKitFile (juce::String (name) + (isFactoryKitName (name) ? " copy" : ""));
+    }
 
-    const auto defaultFile = getUserKitFile (juce::String (processorRef.getCurrentKitName()));
-    fileChooser = std::make_unique<juce::FileChooser> ("Save Reza Kit", defaultFile, "*.rezakit");
+    fileChooser = std::make_unique<juce::FileChooser> ("Save kit as", start, "*.rezakit");
     fileChooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
                                   | juce::FileBrowserComponent::warnAboutOverwriting,
                               [this, onSaved = std::move (onSaved)] (const juce::FileChooser& fc)
@@ -1506,7 +1537,7 @@ void RezaAudioProcessorEditor::saveCurrentKitAsUserPreset (std::function<void()>
         const std::string kitName = target.getFileNameWithoutExtension().toStdString();
         if (saveUserKitFile (target, snap, kitName))
         {
-            processorRef.loadKit (snap, kitName);
+            processorRef.loadKit (snap, kitName, target);
             refreshKitDisplay();
             if (presetBrowserOverlay != nullptr && presetBrowserOverlay->isVisible())
                 presetBrowserOverlay->refreshCatalogue();
@@ -1522,21 +1553,15 @@ void RezaAudioProcessorEditor::saveCurrentKitAsUserPreset (std::function<void()>
 
 void RezaAudioProcessorEditor::saveCurrentKit (std::function<void()> onSaved)
 {
-    const std::string name = processorRef.getCurrentKitName();
-    bool isFactoryName = false;
-    for (const auto& kit : reza::factory_kits::all())
-        isFactoryName = isFactoryName || name == kit.name;
-
-    // Overwrite silently only a file that is clearly this kit's own; anything else goes through the file chooser.
-    const auto file = getUserKitFile (juce::String (name));
-    KitSnapshot onDisk;
-    std::string onDiskName;
-    if (isFactoryName || ! loadUserKitFile (file, onDisk, onDiskName) || onDiskName != name)
+    // Save writes the kit's own file. A new, diced or factory kit, one from Pazo, or one whose file is gone asks where.
+    const auto file = processorRef.getCurrentKitFile();
+    if (! file.existsAsFile() || processorRef.isKitUnfiled())
     {
         saveCurrentKitAsUserPreset (std::move (onSaved));
         return;
     }
 
+    const std::string name = processorRef.getCurrentKitName();
     const auto snap = processorRef.captureKit();
     if (! saveUserKitFile (file, snap, name))
     {
@@ -1544,9 +1569,94 @@ void RezaAudioProcessorEditor::saveCurrentKit (std::function<void()> onSaved)
         return;
     }
 
-    processorRef.loadKit (snap, name);
+    processorRef.loadKit (snap, name, file);
+    refreshKitDisplay();
     if (onSaved)
         onSaved();
+}
+
+void RezaAudioProcessorEditor::newKit()
+{
+    for (int i = 0; i < processorRef.getNumPrograms(); ++i)
+    {
+        if (processorRef.getProgramName (i) != "Init Club")
+            continue;
+
+        requestKitChange ("Init Club", [this, i]
+        {
+            processorRef.beginUndoTransaction ("New Kit");
+            processorRef.setCurrentProgram (i);
+            processorRef.commitUndoTransaction();
+            syncFromProcessor();
+        });
+        return;
+    }
+}
+
+void RezaAudioProcessorEditor::openKitDialog()
+{
+    const auto current = processorRef.getCurrentKitFile();
+    fileChooser = std::make_unique<juce::FileChooser> ("Open kit", current.existsAsFile() ? current : getUserKitsDirectory(), "*.rezakit");
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                              [this] (const juce::FileChooser& fc)
+    {
+        const auto file = fc.getResult();
+        if (file == juce::File())
+            return;
+
+        const auto fail = [this, file]
+        {
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Open kit",
+                                                    "This is not a Reza kit that can be read:\n" + file.getFullPathName(), {}, this);
+        };
+        KitSnapshot probe;
+        std::string probeName;
+        if (! loadUserKitFile (file, probe, probeName))
+            return fail();
+
+        requestKitChange (file.getFileNameWithoutExtension(), [this, file, fail]
+        {
+            KitSnapshot snap;
+            std::string loadedName;
+            if (! loadUserKitFile (file, snap, loadedName))
+                return fail();
+            processorRef.beginUndoTransaction ("Open Kit");
+            processorRef.loadKit (snap, file.getFileNameWithoutExtension().toStdString(), file);
+            processorRef.commitUndoTransaction();
+            syncFromProcessor();
+        });
+    });
+}
+
+void RezaAudioProcessorEditor::showFileMenu()
+{
+    const auto name = processorRef.getCurrentKitName();
+    juce::PopupMenu menu;
+    menu.addItem (100, "Kit: " + juce::String (name)
+                           + (processorRef.getCurrentKitFile() == juce::File() && isFactoryKitName (name) ? " (factory)" : ""), false);
+    menu.addSeparator();
+    menu.addItem (1, "New kit");
+    menu.addItem (2, "Open...");
+    menu.addSeparator();
+    menu.addItem (3, "Save");
+    menu.addItem (4, "Save as...");
+    menu.addSeparator();
+    menu.addItem (5, "Open folder");
+
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&fileMenuBtn).withDeletionCheck (*this),
+                        [this] (int chosen)
+    {
+        if (chosen == 1)
+            newKit();
+        else if (chosen == 2)
+            openKitDialog();
+        else if (chosen == 3)
+            saveCurrentKit ({});
+        else if (chosen == 4)
+            saveCurrentKitAsUserPreset();
+        else if (chosen == 5)
+            openKitsFolderInFinder();
+    });
 }
 
 void RezaAudioProcessorEditor::showKitSaveError (const juce::File& file)
@@ -2520,7 +2630,7 @@ void RezaAudioProcessorEditor::syncFromProcessor()
     {
         const auto& samplePath = bank.getSamplePath (selectedVoice);
         const juce::String nextName = samplePath.empty() ? juce::String()
-                                                         : juce::String (reza::formatSampleBadgeLabel (samplePath));
+                                                         : juce::String (reza::formatSampleBadgeLabel (samplePath)) + (hasSample ? "" : " (missing)");
         const int nextMix = static_cast<int> (std::lround (bank.getVoice (selectedVoice, VoiceParam::SampleMix)));
         if (nextName != sampleSummaryName || nextMix != sampleSummaryMix || hasSample != sampleSummaryHas)
         {
@@ -2704,7 +2814,7 @@ void RezaAudioProcessorEditor::paintContent (juce::Graphics& g)
     g.drawHorizontalLine (headerBounds.getBottom() - 1, 0.0f, static_cast<float> (contentView.getWidth()));
 
     // Silkscreen REZA brand mark
-    auto brandArea = headerBounds.withWidth (146).reduced (12, 0);
+    auto brandArea = headerBounds.withTrimmedLeft (46).withWidth (122); // after the File menu
     g.setColour (Palette::accentCoral);
     g.fillEllipse (static_cast<float> (brandArea.getX()),
                    static_cast<float> (brandArea.getCentreY() - 4), 8.0f, 8.0f);
@@ -2956,6 +3066,12 @@ void RezaAudioProcessorEditor::paintOverContent (juce::Graphics& g)
                     juce::Justification::centredLeft, true);
     }
 
+    {
+        const auto m = fileMenuBtn.getBounds().toFloat().withSizeKeepingCentre (14.0f, 10.0f);
+        g.setColour (Palette::textSecondary);
+        for (int line = 0; line < 3; ++line)
+            g.fillRoundedRectangle (m.getX(), m.getY() + 4.25f * static_cast<float> (line), m.getWidth(), 1.5f, 0.75f);
+    }
     drawChevronIcon      (g, prevKitBtn.getBounds().toFloat(), Palette::textSecondary, false);
     drawChevronIcon      (g, nextKitBtn.getBounds().toFloat(), Palette::textSecondary, true);
     drawDiceIcon         (g, kitDiceBtn.getBounds().toFloat(), Palette::accentCoral);
@@ -3174,7 +3290,9 @@ void RezaAudioProcessorEditor::layoutContent()
         const int hY = headerBounds.getY() + 11;
         const int hH = 30;
 
-        modePillBounds = { 148, hY, 124, hH };
+        fileMenuBtn.setBounds (10, hY, 28, hH); // the menu at the left of the name, like Trado and Casal
+
+        modePillBounds = { 180, hY, 124, hH };
         kitViewBtn.setBounds   (modePillBounds.getX() + 2,  hY + 2, 53, hH - 4);
         mixerViewBtn.setBounds (modePillBounds.getX() + 56, hY + 2, 66, hH - 4);
 
@@ -3184,9 +3302,9 @@ void RezaAudioProcessorEditor::layoutContent()
         globalEngineBtn.setBounds (scaleBtn.getX() - 6 - 150, hY, 150, hH);
 
         const int extraW = std::max (0, headerBounds.getWidth() - 980);
-        const int kitMenuW = std::min (250, 172 + extraW / 2);
+        const int kitMenuW = std::min (250, 160 + extraW / 2);
 
-        const int kitStartX = 280;
+        const int kitStartX = 312;
         prevKitBtn.setBounds (kitStartX, hY, 24, hH);
         kitMenuBtn.setBounds (prevKitBtn.getRight() + 3, hY, kitMenuW, hH);
         nextKitBtn.setBounds (kitMenuBtn.getRight() + 3, hY, 24, hH);

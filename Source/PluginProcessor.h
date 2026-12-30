@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <JuceHeader.h>
 #include "RezaFactoryKits.h"
 #include "RezaLink.h"
@@ -73,11 +74,17 @@ public:
     void setParamFromUi (int index, float plainValue);
     void applyKitSnapshot (const reza::KitSnapshot& snap, const std::string& kitName);
     /** Applies a kit that comes from the library or a file: it becomes the saved version of that name. */
-    void loadKit (const reza::KitSnapshot& snap, const std::string& kitName);
+    void loadKit (const reza::KitSnapshot& snap, const std::string& kitName, const juce::File& file = {});
+    /** The .rezakit the current kit was loaded from or saved to: what Save writes. File() when it has none. */
+    juce::File getCurrentKitFile() const;
+    /** Samples of the loaded project whose WAV/AIFF is no longer there; answers once after each project load. */
+    juce::StringArray takeMissingSamples();
     /** The live kit, with pending host parameter changes included. */
     reza::KitSnapshot captureKit();
     /** True when the live kit differs from the last loaded or saved version (message thread only). */
     bool isKitModified();
+    /** True while the live kit came over Link under a new name: saving must ask for a file (message thread only). */
+    bool isKitUnfiled() const;
     void setAllVoicesModel (reza::Model model);
     std::string getCurrentKitName() const;
     bool isOutputBusActiveInHost (int busIndex) const noexcept;
@@ -172,6 +179,8 @@ private:
     reza::KitSnapshot captureHostSnapshot();
     reza::CcSettings captureCcSettings() const;
     void markKitClean (const std::string& kitName, reza::KitSnapshot saved);
+    std::map<std::string, std::string> kitFiles; // kit name -> its file, keyed like the baselines so Undo and A/B keep it
+    juce::StringArray missingSamples;
     void drainAuditionQueue() noexcept;
 
     void timerCallback() override;

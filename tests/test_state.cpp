@@ -712,3 +712,47 @@ TEST (state_syn_knobs_roundtrip_and_reject_out_of_range)
     std::string untouchedVoiceName;
     CHECK (! deserializeVoiceXml (noSyn, untouchedVoice, untouchedVoiceName));
 }
+
+TEST (state_keeps_the_unfiled_mark_of_a_project)
+{
+    const auto snap = KitSnapshot::makeDefault();
+    KitSnapshot out;
+    std::string name;
+    bool unfiled = true;
+
+    // Kit files and Link patches carry no mark
+    const auto plain = serializeStateXml (snap, "Dark Techno");
+    CHECK (plain.find ("unfiled") == std::string::npos);
+    CHECK (deserializeStateXml (plain, out, name, nullptr, &unfiled));
+    CHECK (! unfiled);
+
+    auto marked = serializeStateXml (snap, "Dark Techno", {}, true);
+    CHECK (deserializeStateXml (marked, out, name, nullptr, &unfiled));
+    CHECK (unfiled);
+    CHECK (name == "Dark Techno");
+
+    const std::string attr = "unfiled=\"1\"";
+    const auto at = marked.find (attr);
+    CHECK (at != std::string::npos);
+    marked.replace (at, attr.size(), "unfiled=\"2\"");
+    unfiled = false;
+    CHECK (! deserializeStateXml (marked, out, name, nullptr, &unfiled));
+    CHECK (! unfiled);
+}
+
+TEST (state_keeps_the_kit_file_of_a_project)
+{
+    const auto snap = KitSnapshot::makeDefault();
+    KitSnapshot out;
+    std::string name;
+    std::string file = "previous";
+
+    const std::string plain = serializeStateXml (snap, "Mine");
+    CHECK (plain.find ("kitFile") == std::string::npos);
+    CHECK (deserializeStateXml (plain, out, name, nullptr, nullptr, &file));
+    CHECK (file.empty());
+
+    const std::string path = "/Somewhere & \"else\"/Mine.rezakit";
+    CHECK (deserializeStateXml (serializeStateXml (snap, "Mine", {}, false, path), out, name, nullptr, nullptr, &file));
+    CHECK (file == path);
+}

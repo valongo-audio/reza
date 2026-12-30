@@ -10,7 +10,6 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <cstring>
 #include <functional>
 #include <set>
 #include <string>
@@ -21,9 +20,9 @@ namespace reza::ui
 
 /**
  * Neo-Analog modal Kit Browser overlay:
- * Live search (name/genre/character/engine/draft), genre filter dropdown (19 genres),
+ * Live search (name/genre/character/engine), genre filter dropdown (19 genres),
  * source chips (ALL / FACTORY / YOURS / FAVORITES), engine chips (ALL / CLUB / WARM / PCM / SNAP / REZA / MIX),
- * aligned columns (Kit + DRAFT badge | Genre | Character | Engine | Source, em-dash for empty cells),
+ * aligned columns (Kit | Genre | Character | Engine | Source, em-dash for empty cells),
  * persistent star favorites, live audition on click/Up/Down, and Cancel (restores prior kit) vs Load.
  */
 class PresetBrowserOverlay final : public juce::Component,
@@ -239,7 +238,6 @@ public:
             e.tags = juce::String::fromUTF8 (factoryKitStyleTags (i));
             e.key = "factory:" + std::string (fk.name);
             e.engineTag = fk.engine != nullptr ? fk.engine : "";
-            e.isDraft = fk.status != nullptr && std::strcmp (fk.status, "draft") == 0;
             allEntries.push_back (std::move (e));
 
             if (fk.genreId != nullptr && fk.genreId[0] != '\0')
@@ -447,7 +445,6 @@ private:
     struct Entry
     {
         bool isFactory = true;
-        bool isDraft = false;
         int factoryIndex = -1;
         juce::String name;
         std::string genreId;
@@ -594,7 +591,6 @@ private:
             if (query.isNotEmpty())
             {
                 const juce::String searchable = (e.name + " " + e.genreName + " " + e.tags + " " + e.engineTag
-                                                 + (e.isDraft ? " draft" : "")
                                                  + (e.isFactory ? " factory" : " yours user")).toLowerCase();
                 if (! searchable.contains (query))
                     continue;
@@ -771,32 +767,10 @@ private:
         // 1. Star favorite icon (x: 10..34)
         drawStar (g, juce::Point<float> (22.0f, static_cast<float> (height) * 0.5f), 6.0f, isFav);
 
-        // 2. Kit Name + optional DRAFT badge
-        {
-            const juce::Font nameFont (juce::FontOptions (12.6f, juce::Font::bold));
-            const int draftW = e.isDraft ? 44 : 0;
-            const int availNameW = cols.nameW - draftW;
-            const int measuredW = static_cast<int> (std::ceil (juce::GlyphArrangement::getStringWidth (nameFont, e.name)));
-            const int drawnNameW = std::min (availNameW, measuredW + 2);
-
-            g.setColour (isActive ? Palette::accentCoral : Palette::textPrimary);
-            g.setFont (nameFont);
-            g.drawText (e.name, cols.nameX, 0, availNameW, height, juce::Justification::centredLeft, true);
-
-            if (e.isDraft)
-            {
-                const juce::Rectangle<float> dr (static_cast<float> (cols.nameX + drawnNameW + 5),
-                                                 static_cast<float> (height - 15) * 0.5f,
-                                                 36.0f, 15.0f);
-                g.setColour (Palette::ledAmber.withAlpha (0.16f));
-                g.fillRoundedRectangle (dr, 3.5f);
-                g.setColour (Palette::ledAmber.withAlpha (0.75f));
-                g.drawRoundedRectangle (dr, 3.5f, 0.85f);
-                g.setColour (Palette::ledAmber);
-                g.setFont (juce::FontOptions (8.2f, juce::Font::bold));
-                g.drawText ("DRAFT", dr.toNearestInt(), juce::Justification::centred, false);
-            }
-        }
+        // 2. Kit Name
+        g.setColour (isActive ? Palette::accentCoral : Palette::textPrimary);
+        g.setFont (juce::FontOptions (12.6f, juce::Font::bold));
+        g.drawText (e.name, cols.nameX, 0, cols.nameW, height, juce::Justification::centredLeft, true);
 
         // 3. Genre column (em-dash when empty)
         g.setColour (e.genreName.isNotEmpty() ? Palette::textSecondary : Palette::textMuted);
