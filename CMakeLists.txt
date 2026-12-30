@@ -261,6 +261,14 @@ target_compile_definitions(reza_tests PRIVATE REZA_SOURCE_DIR="${CMAKE_CURRENT_S
 
 add_test(NAME reza_tests COMMAND reza_tests)
 
+# The paths handed to the host's drag & drop (V137). Its own binary: it needs juce_core, and reza_tests links no JUCE.
+add_executable(reza_drag_tests common/test_main.cpp tests/test_externaldrag.cpp)
+target_include_directories(reza_drag_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/common)
+target_compile_definitions(reza_drag_tests PRIVATE JUCE_USE_CURL=0)
+target_compile_options(reza_drag_tests PRIVATE ${REZA_WARNINGS})
+target_link_libraries(reza_drag_tests PRIVATE juce::juce_core)
+add_test(NAME reza_drag_tests COMMAND reza_drag_tests)
+
 # ---- Pure C++17 CLI WAV Audit Tool (zero JUCE dependency) ----
 add_executable(reza_render
     tools/reza_render.cpp

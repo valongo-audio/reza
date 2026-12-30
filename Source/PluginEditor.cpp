@@ -5,6 +5,7 @@
 #include "dsp/GearVisibility.h"
 #include "dsp/OfflineHitRenderer.h"
 #include "ui/UserPresets.h"
+#include "ValongoJucePaths.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2076,7 +2077,7 @@ void RezaAudioProcessorEditor::startVoiceWavDragExport (int voiceIndex, juce::Co
         return;
 
     juce::StringArray files;
-    files.add (wavFile.getFullPathName());
+    files.add (valongo::externalDragFileEntry (wavFile));
     juce::DragAndDropContainer::performExternalDragDropOfFiles (files, false, sourceComp != nullptr ? sourceComp : this);
 }
 

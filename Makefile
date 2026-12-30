@@ -38,7 +38,7 @@ build-universal:
 TEST_BUILD_DIR ?= $(BUILD_DIR)
 
 test: $(if $(filter $(BUILD_DIR),$(TEST_BUILD_DIR)),configure)
-	cmake --build $(TEST_BUILD_DIR) --target reza_tests
+	cmake --build $(TEST_BUILD_DIR) --target reza_tests reza_drag_tests
 ifeq ($(strip $(T)),)
 	ctest --test-dir $(TEST_BUILD_DIR) --output-on-failure -V
 else
