@@ -48,6 +48,74 @@ inline juce::String encodeFileUriListEntry (const juce::String& fullPath)
     return uri + "\r\n";
 }
 
+// Parse a text/uri-list payload (RFC 2483 / RFC 3986) into local POSIX paths.
+// Mirrors parseXdndFileUriList in cmake/patches/juce-linux-xdnd.patch so the logic is unit-tested on every OS.
+inline juce::StringArray parseFileUriList (const juce::String& payload)
+{
+    juce::StringArray result;
+    juce::StringArray rawLines;
+    rawLines.addLines (payload);
+
+    for (auto line : rawLines)
+    {
+        line = line.trimCharactersAtEnd ("\r");
+
+        if (line.isEmpty() || line.startsWithChar ('#'))
+            continue;
+
+        if (! line.startsWithIgnoreCase ("file://"))
+            continue;
+
+        auto afterScheme = line.substring (7);
+
+        if (afterScheme.startsWithIgnoreCase ("localhost/"))
+            afterScheme = afterScheme.substring (9);
+        else if (! afterScheme.startsWithChar ('/'))
+            continue;
+
+        juce::Array<char> decoded;
+        const char* p = afterScheme.toRawUTF8();
+        const auto len = afterScheme.getNumBytesAsUTF8();
+        bool hasNul = false;
+
+        for (size_t i = 0; i < len; ++i)
+        {
+            if (p[i] == '%' && i + 2 < len)
+            {
+                const auto h1 = juce::CharacterFunctions::getHexDigitValue ((juce::juce_wchar) (juce::uint8) p[i + 1]);
+                const auto h2 = juce::CharacterFunctions::getHexDigitValue ((juce::juce_wchar) (juce::uint8) p[i + 2]);
+
+                if (h1 >= 0 && h2 >= 0)
+                {
+                    const auto byte = (char) ((h1 << 4) | h2);
+
+                    if (byte == 0)
+                    {
+                        hasNul = true;
+                        break;
+                    }
+
+                    decoded.add (byte);
+                    i += 2;
+                    continue;
+                }
+            }
+
+            decoded.add (p[i]);
+        }
+
+        if (hasNul || decoded.isEmpty())
+            continue;
+
+        const auto path = juce::String::fromUTF8 (decoded.getRawDataPointer(), decoded.size());
+
+        if (path.isNotEmpty())
+            result.add (path);
+    }
+
+    return result;
+}
+
 // What juce::DragAndDropContainer::performExternalDragDropOfFiles has to receive for one file. On Linux JUCE writes
 // "file://" + path as it is, without the final CRLF, and REAPER refuses it; an entry that is already a URI passes untouched.
 // One file per drag: JUCE joins entries with CRLF, so several of these would leave empty lines in the list.

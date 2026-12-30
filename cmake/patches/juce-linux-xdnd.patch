@@ -1,0 +1,676 @@
+diff --git a/modules/juce_gui_basics/native/juce_DragAndDrop_linux.cpp b/modules/juce_gui_basics/native/juce_DragAndDrop_linux.cpp
+index 739caff..067f65e 100644
+--- a/modules/juce_gui_basics/native/juce_DragAndDrop_linux.cpp
++++ b/modules/juce_gui_basics/native/juce_DragAndDrop_linux.cpp
+@@ -38,6 +38,72 @@ namespace juce
+ static Cursor createDraggingHandCursor();
+ ComponentPeer* getPeerFor (::Window);
+ 
++static StringArray parseXdndFileUriList (const String& payload)
++{
++    StringArray result;
++    StringArray rawLines;
++    rawLines.addLines (payload);
++
++    for (auto line : rawLines)
++    {
++        line = line.trimCharactersAtEnd ("\r");
++
++        if (line.isEmpty() || line.startsWithChar ('#'))
++            continue;
++
++        if (! line.startsWithIgnoreCase ("file://"))
++            continue;
++
++        auto afterScheme = line.substring (7);
++
++        if (afterScheme.startsWithIgnoreCase ("localhost/"))
++            afterScheme = afterScheme.substring (9);
++        else if (! afterScheme.startsWithChar ('/'))
++            continue;
++
++        Array<char> decoded;
++        const char* p = afterScheme.toRawUTF8();
++        const auto len = afterScheme.getNumBytesAsUTF8();
++        bool hasNul = false;
++
++        for (size_t i = 0; i < len; ++i)
++        {
++            if (p[i] == '%' && i + 2 < len)
++            {
++                const auto h1 = CharacterFunctions::getHexDigitValue ((juce_wchar) (uint8) p[i + 1]);
++                const auto h2 = CharacterFunctions::getHexDigitValue ((juce_wchar) (uint8) p[i + 2]);
++
++                if (h1 >= 0 && h2 >= 0)
++                {
++                    const auto byte = (char) ((h1 << 4) | h2);
++
++                    if (byte == 0)
++                    {
++                        hasNul = true;
++                        break;
++                    }
++
++                    decoded.add (byte);
++                    i += 2;
++                    continue;
++                }
++            }
++
++            decoded.add (p[i]);
++        }
++
++        if (hasNul || decoded.isEmpty())
++            continue;
++
++        const auto path = String::fromUTF8 (decoded.getRawDataPointer(), decoded.size());
++
++        if (path.isNotEmpty())
++            result.add (path);
++    }
++
++    return result;
++}
++
+ //==============================================================================
+ class X11DragState
+ {
+@@ -53,35 +119,61 @@ public:
+     //==============================================================================
+     void handleExternalSelectionClear()
+     {
+-        if (dragging)
++        if (dragging || awaitingDropFinish)
+             externalResetDragAndDrop();
+     }
+ 
+     void handleExternalSelectionRequest (const XEvent& evt)
+     {
+-        auto targetType = evt.xselectionrequest.target;
++        const auto targetType = evt.xselectionrequest.target;
++        const auto destProp   = (evt.xselectionrequest.property != None)
++                                    ? evt.xselectionrequest.property
++                                    : targetType;
++
++        auto* display = getDisplay();
++        const auto& atoms = getAtoms();
+ 
+         XEvent s;
++        zerostruct (s);
+         s.xselection.type      = SelectionNotify;
++        s.xselection.display   = evt.xselectionrequest.display != nullptr ? evt.xselectionrequest.display : display;
+         s.xselection.requestor = evt.xselectionrequest.requestor;
+         s.xselection.selection = evt.xselectionrequest.selection;
+         s.xselection.target    = targetType;
+         s.xselection.property  = None;
+         s.xselection.time      = evt.xselectionrequest.time;
+ 
+-        auto* display = getDisplay();
++        XWindowSystemUtilities::ScopedXLock xLock;
+ 
+-        if (allowedTypes.contains (targetType))
++        if (evt.xselectionrequest.selection == atoms.XdndSelection && destProp != None)
+         {
+-            s.xselection.property = evt.xselectionrequest.property;
+-
+-            X11Symbols::getInstance()->xChangeProperty (display, evt.xselectionrequest.requestor, evt.xselectionrequest.property,
+-                                                        targetType, 8, PropModeReplace,
+-                                                        reinterpret_cast<const unsigned char*> (textOrFiles.toRawUTF8()),
+-                                                        (int) textOrFiles.getNumBytesAsUTF8());
++            if (targetType == atoms.targets)
++            {
++                Array<Atom> supported;
++                supported.add (atoms.targets);
++
++                for (auto a : allowedTypes)
++                    if (a != None && ! supported.contains (a))
++                        supported.add (a);
++
++                s.xselection.property = destProp;
++                X11Symbols::getInstance()->xChangeProperty (display, evt.xselectionrequest.requestor, destProp,
++                                                            XA_ATOM, 32, PropModeReplace,
++                                                            reinterpret_cast<const unsigned char*> (supported.getRawDataPointer()),
++                                                            supported.size());
++            }
++            else if (allowedTypes.contains (targetType))
++            {
++                s.xselection.property = destProp;
++                X11Symbols::getInstance()->xChangeProperty (display, evt.xselectionrequest.requestor, destProp,
++                                                            targetType, 8, PropModeReplace,
++                                                            reinterpret_cast<const unsigned char*> (textOrFiles.toRawUTF8()),
++                                                            (int) textOrFiles.getNumBytesAsUTF8());
++            }
+         }
+ 
+-        X11Symbols::getInstance()->xSendEvent (display, evt.xselectionrequest.requestor, True, 0, &s);
++        X11Symbols::getInstance()->xSendEvent (display, evt.xselectionrequest.requestor, False, 0, &s);
++        X11Symbols::getInstance()->xFlush (display);
+     }
+ 
+     void handleExternalDragAndDropStatus (const XClientMessageEvent& clientMsg)
+@@ -110,10 +202,16 @@ public:
+     void handleExternalDragButtonReleaseEvent()
+     {
+         if (dragging)
++        {
++            XWindowSystemUtilities::ScopedXLock xLock;
+             X11Symbols::getInstance()->xUngrabPointer (getDisplay(), CurrentTime);
++        }
++
++        dragging = false;
+ 
+         if (canDrop)
+         {
++            awaitingDropFinish = true;
+             sendExternalDragAndDropDrop();
+         }
+         else
+@@ -157,53 +255,74 @@ public:
+ 
+     void handleDragAndDropPosition (const XClientMessageEvent& clientMsg, ComponentPeer* peer)
+     {
+-        if (dragAndDropSourceWindow == 0)
++        if (peer == nullptr || dragAndDropSourceWindow == 0)
+             return;
+ 
+         dragAndDropSourceWindow = (::Window) clientMsg.data.l[0];
++        windowH = (::Window) peer->getNativeHandle();
+ 
+-        if (windowH == 0)
+-            windowH = (::Window) peer->getNativeHandle();
++        const auto packedPos = (uint32) clientMsg.data.l[2];
++        const auto rootX = (int) (int16) (packedPos >> 16);
++        const auto rootY = (int) (int16) (packedPos & 0xffffu);
+ 
+         const auto& displays = Desktop::getInstance().getDisplays();
+-        const auto logicalPos = displays.physicalToLogical (Point ((int) clientMsg.data.l[2] >> 16,
+-                                                                   (int) clientMsg.data.l[2] & 0xffff).toFloat());
++        const auto logicalPos = displays.physicalToLogical (Point (rootX, rootY).toFloat());
+         const auto dropPos = detail::ScalingHelpers::screenPosToLocalPos (peer->getComponent(), logicalPos).roundToInt();
+ 
+         const auto& atoms = getAtoms();
++        dragAndDropPendingAction = atoms.XdndActionCopy;
+ 
+-        auto targetAction = atoms.XdndActionCopy;
+-
+-        for (int i = numElementsInArray (atoms.allowedActions); --i >= 0;)
++        if (dragAndDropCurrentMimeType == 0)
+         {
+-            if ((Atom) clientMsg.data.l[4] == atoms.allowedActions[i])
+-            {
+-                targetAction = atoms.allowedActions[i];
+-                break;
+-            }
++            lastDragAccepted = false;
++            sendDragAndDropStatus (false, None);
++            return;
+         }
+ 
+-        sendDragAndDropStatus (true, targetAction);
++        dragInfo.position = dropPos;
+ 
+-        if (dragInfo.position != dropPos)
++        if (! selectionReceived)
+         {
+-            dragInfo.position = dropPos;
++            pendingPositionStatus = true;
+ 
+-            if (dragInfo.isEmpty())
+-                updateDraggedFileList (clientMsg, (::Window) peer->getNativeHandle());
++            if (! selectionRequested)
++            {
++                const auto ts = (::Time) clientMsg.data.l[3];
++                updateDraggedFileList (ts != 0 ? ts : CurrentTime, windowH);
++            }
+ 
+-            if (! dragInfo.isEmpty())
+-                peer->handleDragMove (dragInfo);
++            return;
+         }
++
++        lastDragAccepted = ! dragInfo.isEmpty() && peer->handleDragMove (dragInfo);
++        sendDragAndDropStatus (lastDragAccepted, lastDragAccepted ? dragAndDropPendingAction : None);
+     }
+ 
+     void handleDragAndDropDrop (const XClientMessageEvent& clientMsg, ComponentPeer* peer)
+     {
+-        if (dragInfo.isEmpty())
++        if (peer == nullptr || dragAndDropSourceWindow == 0)
++            return;
++
++        dragAndDropSourceWindow = (::Window) clientMsg.data.l[0];
++        windowH = (::Window) peer->getNativeHandle();
++
++        if (dragAndDropCurrentMimeType == 0)
++        {
++            sendDragAndDropFinish (false, None);
++            resetDragAndDrop();
++            return;
++        }
++
++        if (! selectionReceived)
+         {
+             // no data, transaction finished in handleDragAndDropSelection()
+             finishAfterDropDataReceived = true;
+-            updateDraggedFileList (clientMsg, (::Window) peer->getNativeHandle());
++
++            if (! selectionRequested)
++            {
++                const auto ts = (::Time) clientMsg.data.l[2];
++                updateDraggedFileList (ts != 0 ? ts : CurrentTime, windowH);
++            }
+         }
+         else
+         {
+@@ -213,10 +332,16 @@ public:
+ 
+     void handleDragAndDropEnter (const XClientMessageEvent& clientMsg, ComponentPeer* peer)
+     {
+-        dragInfo.clear();
+-        srcMimeTypeAtomList.clear();
++        if (peer == nullptr)
++            return;
++
++        if (dragAndDropSourceWindow != 0)
++            peer->handleDragExit (dragInfo);
++
++        resetDragAndDrop();
++
++        windowH = (::Window) peer->getNativeHandle();
+ 
+-        dragAndDropCurrentMimeType = 0;
+         auto dndCurrentVersion = (static_cast<unsigned long> (clientMsg.data.l[1]) & 0xff000000) >> 24;
+ 
+         if (dndCurrentVersion < 3 || dndCurrentVersion > XWindowSystemUtilities::Atoms::DndVersion)
+@@ -271,12 +396,17 @@ public:
+             }
+         }
+ 
++        // Prefer text/uri-list over plain text when a source offers both.
++        if (srcMimeTypeAtomList.contains (atoms.allowedMimeTypes[3]))
++            dragAndDropCurrentMimeType = atoms.allowedMimeTypes[3];
++
+         for (int i = 0; i < srcMimeTypeAtomList.size() && dragAndDropCurrentMimeType == 0; ++i)
+             for (int j = 0; j < numElementsInArray (atoms.allowedMimeTypes); ++j)
+                 if (srcMimeTypeAtomList[i] == atoms.allowedMimeTypes[j])
+                     dragAndDropCurrentMimeType = atoms.allowedMimeTypes[j];
+ 
+-        handleDragAndDropPosition (clientMsg, peer);
++        if (dragAndDropCurrentMimeType != 0)
++            updateDraggedFileList (CurrentTime, windowH);
+     }
+ 
+     void handleDragAndDropExit()
+@@ -289,56 +419,75 @@ public:
+ 
+     void handleDragAndDropSelection (const XEvent& evt)
+     {
++        if (evt.xselection.selection != getAtoms().XdndSelection || dragAndDropSourceWindow == 0)
++            return;
++
+         dragInfo.clear();
+ 
+         if (evt.xselection.property != None)
+         {
+-            StringArray lines;
++            MemoryBlock dropData;
+ 
++            for (;;)
+             {
+-                MemoryBlock dropData;
++                XWindowSystemUtilities::GetXProperty prop (getDisplay(),
++                                                           evt.xany.window,
++                                                           evt.xselection.property,
++                                                           (long) (dropData.getSize() / 4),
++                                                           65536,
++                                                           false,
++                                                           AnyPropertyType);
+ 
+-                for (;;)
+-                {
+-                    XWindowSystemUtilities::GetXProperty prop (getDisplay(),
+-                                                               evt.xany.window,
+-                                                               evt.xselection.property,
+-                                                               (long) (dropData.getSize() / 4),
+-                                                               65536,
+-                                                               false,
+-                                                               AnyPropertyType);
+-
+-                    if (! prop.success)
+-                        break;
++                if (! prop.success)
++                    break;
+ 
+-                    dropData.append (prop.data, (size_t) (prop.actualFormat / 8) * prop.numItems);
++                dropData.append (prop.data, (size_t) (prop.actualFormat / 8) * prop.numItems);
+ 
+-                    if (prop.bytesLeft <= 0)
+-                        break;
+-                }
+-
+-                lines.addLines (dropData.toString());
++                if (prop.bytesLeft <= 0)
++                    break;
+             }
+ 
+-            if (XWindowSystemUtilities::Atoms::isMimeTypeFile (getDisplay(), dragAndDropCurrentMimeType))
+-            {
+-                for (const auto& line : lines)
+-                {
+-                    const auto escaped = line.replace ("+", "%2B").replace ("file://", String(), true);
+-                    dragInfo.files.add (URL::removeEscapeChars (escaped));
+-                }
++            const auto payload = dropData.toString();
+ 
+-                dragInfo.files.trim();
+-                dragInfo.files.removeEmptyStrings();
+-            }
++            if (XWindowSystemUtilities::Atoms::isMimeTypeFile (getDisplay(), dragAndDropCurrentMimeType))
++                dragInfo.files = parseXdndFileUriList (payload);
+             else
++                dragInfo.text = payload;
++
++            selectionReceived = true;
++
++            if (pendingPositionStatus)
+             {
+-                dragInfo.text = lines.joinIntoString ("\n");
++                pendingPositionStatus = false;
++
++                if (auto* peer = getPeerFor (windowH))
++                    lastDragAccepted = ! dragInfo.isEmpty() && peer->handleDragMove (dragInfo);
++                else
++                    lastDragAccepted = false;
++
++                sendDragAndDropStatus (lastDragAccepted, lastDragAccepted ? dragAndDropPendingAction : None);
+             }
+ 
+             if (finishAfterDropDataReceived)
+                 handleDragAndDropDataReceived();
+         }
++        else
++        {
++            selectionRequested = false;
++
++            if (finishAfterDropDataReceived)
++            {
++                sendDragAndDropFinish (false, None);
++                resetDragAndDrop();
++            }
++            else if (pendingPositionStatus)
++            {
++                selectionReceived     = true;
++                pendingPositionStatus = false;
++                lastDragAccepted      = false;
++                sendDragAndDropStatus (false, None);
++            }
++        }
+     }
+ 
+     void externalResetDragAndDrop()
+@@ -349,21 +498,35 @@ public:
+             X11Symbols::getInstance()->xUngrabPointer (getDisplay(), CurrentTime);
+         }
+ 
+-        NullCheckedInvocation::invoke (completionCallback);
++        dragging           = false;
++        awaitingDropFinish = false;
++        expectingStatus    = false;
++        canDrop            = false;
++        silentRect         = {};
++        targetWindow       = None;
+ 
+-        dragging = false;
++        auto cb = std::move (completionCallback);
++        NullCheckedInvocation::invoke (cb);
+     }
+ 
+     bool externalDragInit (::Window window, bool text, const String& str, std::function<void()>&& cb)
+     {
++        if (awaitingDropFinish)
++            externalResetDragAndDrop();
++
+         windowH            = window;
+         isText             = text;
+         textOrFiles        = str;
+         targetWindow       = windowH;
+         completionCallback = std::move (cb);
++        expectingStatus    = false;
++        canDrop            = false;
++        awaitingDropFinish = false;
++        silentRect         = {};
+ 
+         auto* display = getDisplay();
+ 
++        allowedTypes.clear();
+         allowedTypes.add (XWindowSystemUtilities::Atoms::getCreating (display, isText ? "text/plain" : "text/uri-list"));
+ 
+         auto pointerGrabMask = (unsigned int) (Button1MotionMask | ButtonReleaseMask);
+@@ -404,6 +567,9 @@ private:
+     //==============================================================================
+     void sendDragAndDropMessage (XClientMessageEvent& msg)
+     {
++        if (dragAndDropSourceWindow == None)
++            return;
++
+         auto* display = getDisplay();
+ 
+         msg.type      = ClientMessage;
+@@ -414,10 +580,14 @@ private:
+ 
+         XWindowSystemUtilities::ScopedXLock xLock;
+         X11Symbols::getInstance()->xSendEvent (display, dragAndDropSourceWindow, False, 0, (XEvent*) &msg);
++        X11Symbols::getInstance()->xFlush (display);
+     }
+ 
+     bool sendExternalDragAndDropMessage (XClientMessageEvent& msg)
+     {
++        if (targetWindow == None)
++            return false;
++
+         auto* display = getDisplay();
+ 
+         msg.type      = ClientMessage;
+@@ -427,7 +597,9 @@ private:
+         msg.data.l[0] = (long) windowH;
+ 
+         XWindowSystemUtilities::ScopedXLock xLock;
+-        return X11Symbols::getInstance()->xSendEvent (display, targetWindow, False, 0, (XEvent*) &msg) != 0;
++        const bool ok = X11Symbols::getInstance()->xSendEvent (display, targetWindow, False, 0, (XEvent*) &msg) != 0;
++        X11Symbols::getInstance()->xFlush (display);
++        return ok;
+     }
+ 
+     void sendExternalDragAndDropDrop()
+@@ -486,7 +658,7 @@ private:
+ 
+         msg.message_type = getAtoms().XdndStatus;
+         msg.data.l[1]    = (acceptDrop ? 1 : 0) | 2; // 2 indicates that we want to receive position messages
+-        msg.data.l[4]    = (long) dropAction;
++        msg.data.l[4]    = acceptDrop ? (long) dropAction : (long) None;
+ 
+         sendDragAndDropMessage (msg);
+     }
+@@ -500,27 +672,32 @@ private:
+         sendExternalDragAndDropMessage (msg);
+     }
+ 
+-    void sendDragAndDropFinish()
++    void sendDragAndDropFinish (bool accepted, Atom performedAction)
+     {
+         XClientMessageEvent msg;
+         zerostruct (msg);
+ 
+         msg.message_type = getAtoms().XdndFinished;
++        msg.data.l[1]    = accepted ? 1 : 0;
++        msg.data.l[2]    = accepted ? (long) performedAction : (long) None;
++
+         sendDragAndDropMessage (msg);
+     }
+ 
+-    void updateDraggedFileList (const XClientMessageEvent& clientMsg, ::Window requestor)
++    void updateDraggedFileList (::Time timestamp, ::Window requestor)
+     {
+         jassert (dragInfo.isEmpty());
+ 
+         if (dragAndDropSourceWindow != None && dragAndDropCurrentMimeType != None)
+         {
++            selectionRequested = true;
+             auto* display = getDisplay();
+ 
+             XWindowSystemUtilities::ScopedXLock xLock;
+             X11Symbols::getInstance()->xConvertSelection (display, getAtoms().XdndSelection, dragAndDropCurrentMimeType,
+                                                           XWindowSystemUtilities::Atoms::getCreating (display, "JXSelectionWindowProperty"),
+-                                                          requestor, (::Time) clientMsg.data.l[2]);
++                                                          requestor, timestamp);
++            X11Symbols::getInstance()->xFlush (display);
+         }
+     }
+ 
+@@ -551,8 +728,12 @@ private:
+                                                    false,
+                                                    AnyPropertyType);
+ 
+-        if (prop.success && prop.data != nullptr && prop.actualFormat == 32 && prop.numItems == 1)
+-            return jmin ((int) prop.data[0], (int) XWindowSystemUtilities::Atoms::DndVersion);
++        if (prop.success && prop.data != nullptr && prop.actualFormat == 32 && prop.numItems >= 1)
++        {
++            unsigned long ver = 0;
++            memcpy (&ver, prop.data, sizeof (ver));
++            return jmin ((int) ver, (int) XWindowSystemUtilities::Atoms::DndVersion);
++        }
+ 
+         return -1;
+     }
+@@ -577,13 +758,16 @@ private:
+     void handleDragAndDropDataReceived()
+     {
+         ComponentPeer::DragInfo dragInfoCopy (dragInfo);
++        const auto action = dragAndDropPendingAction != None ? dragAndDropPendingAction : getAtoms().XdndActionCopy;
+ 
+-        sendDragAndDropFinish();
+-        resetDragAndDrop();
++        bool accepted = false;
+ 
+         if (! dragInfoCopy.isEmpty())
+             if (auto* peer = getPeerFor (windowH))
+-                peer->handleDragDrop (dragInfoCopy);
++                accepted = peer->handleDragDrop (dragInfoCopy);
++
++        sendDragAndDropFinish (accepted, accepted ? action : None);
++        resetDragAndDrop();
+     }
+ 
+     void resetDragAndDrop()
+@@ -591,8 +775,13 @@ private:
+         dragInfo.clear();
+         dragInfo.position = Point<int> (-1, -1);
+         dragAndDropCurrentMimeType = 0;
++        dragAndDropPendingAction = 0;
+         dragAndDropSourceWindow = 0;
+         srcMimeTypeAtomList.clear();
++        selectionRequested = false;
++        selectionReceived = false;
++        pendingPositionStatus = false;
++        lastDragAccepted = false;
+         finishAfterDropDataReceived = false;
+     }
+ 
+@@ -600,9 +789,11 @@ private:
+     ::Window windowH = 0, targetWindow = 0, dragAndDropSourceWindow = 0;
+ 
+     int xdndVersion = -1;
+-    bool isText = false, dragging = false, expectingStatus = false, canDrop = false, finishAfterDropDataReceived = false;
++    bool isText = false, dragging = false, awaitingDropFinish = false, expectingStatus = false, canDrop = false,
++         selectionRequested = false, selectionReceived = false, pendingPositionStatus = false, lastDragAccepted = false,
++         finishAfterDropDataReceived = false;
+ 
+-    Atom dragAndDropCurrentMimeType;
++    Atom dragAndDropCurrentMimeType = 0, dragAndDropPendingAction = 0;
+     Array<Atom> allowedTypes, srcMimeTypeAtomList;
+ 
+     ComponentPeer::DragInfo dragInfo;
+diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
+index f2e0fea..438ad72 100644
+--- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
++++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
+@@ -2787,6 +2787,26 @@ void XWindowSystem::deleteKeyProxy (::Window keyProxy) const
+     {}
+ }
+ 
++static String encodeFileUriListPath (const String& rawPath)
++{
++    static constexpr char hex[] = "0123456789ABCDEF";
++    String uri ("file://");
++
++    for (const char* p = rawPath.toRawUTF8(); *p != 0; ++p)
++    {
++        const auto byte = (unsigned char) *p;
++        const bool plain = (byte >= 'A' && byte <= 'Z') || (byte >= 'a' && byte <= 'z') || (byte >= '0' && byte <= '9')
++                           || byte == '-' || byte == '.' || byte == '_' || byte == '~' || byte == '/';
++
++        if (plain)
++            uri << (char) byte;
++        else
++            uri << '%' << hex[byte >> 4] << hex[byte & 15];
++    }
++
++    return uri;
++}
++
+ bool XWindowSystem::externalDragFileInit (LinuxComponentPeer* peer, const StringArray& files, bool, std::function<void()>&& callback) const
+ {
+     auto& dragState = dragAndDropStateMap[peer];
+@@ -2796,15 +2816,24 @@ bool XWindowSystem::externalDragFileInit (LinuxComponentPeer* peer, const String
+ 
+     StringArray uriList;
+ 
+-    for (auto& f : files)
++    for (const auto& f : files)
+     {
+-        if (f.matchesWildcard ("?*://*", false))
+-            uriList.add (f);
++        const auto cleaned = f.trimCharactersAtEnd ("\r\n");
++
++        if (cleaned.isEmpty())
++            continue;
++
++        if (cleaned.matchesWildcard ("?*://*", false))
++            uriList.add (cleaned);
+         else
+-            uriList.add ("file://" + f);
++            uriList.add (encodeFileUriListPath (cleaned));
+     }
+ 
+-    return dragState.externalDragInit ((::Window) peer->getNativeHandle(), false, uriList.joinIntoString ("\r\n"), std::move (callback));
++    if (uriList.isEmpty())
++        return false;
++
++    return dragState.externalDragInit ((::Window) peer->getNativeHandle(), false,
++                                       uriList.joinIntoString ("\r\n") + "\r\n", std::move (callback));
+ }
+ 
+ bool XWindowSystem::externalDragTextInit (LinuxComponentPeer* peer, const String& text, std::function<void()>&& callback) const
+@@ -3931,6 +3960,9 @@ void XWindowSystem::handleClientMessageEvent (LinuxComponentPeer* peer, XClientM
+     }
+     else if (clientMsg.message_type == atoms.XdndEnter)
+     {
++        if (peer->getParentWindow() != 0)
++            peer->updateWindowBounds();
++
+         dragAndDropStateMap[peer].handleDragAndDropEnter (clientMsg, peer);
+     }
+     else if (clientMsg.message_type == atoms.XdndLeave)
+diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
+index 295c0ee..e4e4192 100644
+--- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
++++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
+@@ -92,7 +92,7 @@ namespace XWindowSystemUtilities
+         static String getName (::Display*, Atom);
+         static bool isMimeTypeFile (::Display*, Atom);
+ 
+-        static constexpr unsigned long DndVersion = 3;
++        static constexpr unsigned long DndVersion = 5;
+ 
+         Atom protocols, protocolList[3], changeState, state, userTime, activeWin, pid, windowType, windowState,
+              windowStateHidden, windowStateMaximisedHorz, windowStateMaximisedVert,

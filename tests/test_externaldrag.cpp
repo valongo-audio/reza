@@ -26,3 +26,31 @@ TEST (externaldrag_leaves_the_path_as_it_is_off_linux)
     CHECK (valongo::externalDragFileEntry (file) == file.getFullPathName());
 }
 #endif
+
+TEST (urilist_parses_crlf_lf_comments_schemes_and_percent_encoding)
+{
+    const juce::String payload =
+        "# comment line\r\n"
+        "\r\n"
+        "file:///tmp/Trado-export/test/Prueba%20release%20-%2001%20Intro%20%282b%29.mid\r\n"
+        "http://example.com/ignored.mid\r\n"
+        "file://remote-host/share/ignored.wav\r\n"
+        "FILE://localhost/tmp/a+b%20c%231%3F.wav\n"
+        "file:///tmp/Canci%C3%B3n%20%C3%B1.casalsong\r\n"
+        "file:///tmp/bad%00null.wav\r\n";
+
+    const auto parsed = valongo::parseFileUriList (payload);
+    CHECK (parsed.size() == 3);
+    CHECK (parsed[0] == "/tmp/Trado-export/test/Prueba release - 01 Intro (2b).mid");
+    CHECK (parsed[1] == "/tmp/a+b c#1?.wav");
+    CHECK (parsed[2] == juce::String::fromUTF8 ("/tmp/Canci\xc3\xb3n \xc3\xb1.casalsong"));
+}
+
+TEST (urilist_roundtrips_encoded_entries)
+{
+    const juce::String original = juce::String::fromUTF8 ("/tmp/100% #1? (2b)/Canci\xc3\xb3n + \xc3\xb1.mid");
+    const auto encoded = valongo::encodeFileUriListEntry (original);
+    const auto parsed = valongo::parseFileUriList (encoded);
+    CHECK (parsed.size() == 1);
+    CHECK (parsed[0] == original);
+}

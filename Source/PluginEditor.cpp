@@ -2037,17 +2037,22 @@ juce::File RezaAudioProcessorEditor::renderVoiceHitToTempWav24 (int voiceIndex)
     if (voiceIndex < 0 || voiceIndex >= kNumVoices)
         return {};
 
-    auto tempDir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Reza_AudioDrag");
-    if (! tempDir.exists() && ! tempDir.createDirectory())
+    auto baseDir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Reza_AudioDrag");
+    if (! baseDir.exists() && ! baseDir.createDirectory())
         return {};
 
-    // Clean up stale drag temp WAVs older than 1 hour so temp directory stays tidy.
+    // Clean up stale drag temp folders/WAVs older than 1 hour so temp directory stays tidy
+    // while never deleting a just-dropped WAV before the host finishes reading it.
     const auto cutoff = juce::Time::getCurrentTime() - juce::RelativeTime::hours (1.0);
-    for (const auto& oldFile : tempDir.findChildFiles (juce::File::findFiles, false, "*.wav"))
+    for (const auto& oldEntry : juce::RangedDirectoryIterator (baseDir, false, "*", juce::File::findFilesAndDirectories))
     {
-        if (oldFile.getLastModificationTime() < cutoff)
-            oldFile.deleteFile();
+        if (oldEntry.getFile().getLastModificationTime() < cutoff)
+            oldEntry.getFile().deleteRecursively();
     }
+
+    const auto tempDir = baseDir.getChildFile (juce::Uuid().toString());
+    if (! tempDir.createDirectory())
+        return {};
 
     const auto snap = processorRef.captureKit();
     const double sr = processorRef.getSampleRate() > 1000.0 ? processorRef.getSampleRate() : 48000.0;
