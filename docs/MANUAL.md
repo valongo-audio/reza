@@ -38,21 +38,20 @@ Reza is the instrument; the hand that plays it lives somewhere else.
 
 **What Reza does not do:**
 
-- Trado is Reza’s sequencing partner for grooves, fills and full arrangements. Reza also responds to MIDI from your DAW.
-- The optional Sample Layer plays WAV or AIFF files you load; some engines also use embedded CC0 sample tables.
-- Kits saved by an earlier version of Reza do not load: Reza rejects a file whose version it does not know and leaves your kit untouched (see [Troubleshooting](#troubleshooting)).
+- It has no sequencer of its own: grooves, fills and full arrangements come from Trado, your DAW or a controller.
+- It has no sample library: the optional Sample Layer plays the WAV or AIFF files you load.
 
 ### Core terms
 
 | Term | What it means in Reza |
 | --- | --- |
 | **Instance** | One copy of Reza inserted on a DAW track. Each instance has its own kit and settings. |
-| **Voice (slot)** | One of the 16 instruments (Kick A, Snare A, Clap…). It has a fixed number (0–15), a pad and a MIDI note. |
+| **Voice (slot)** | One of the 16 instruments (Kick A, Snare A, Clap…). It has a fixed number (1–16), a pad and a MIDI note. |
 | **Bank** | Voices are shown eight at a time: **Bank A** (1–8) and **Bank B** (9–16). |
-| **Pad** | The card of each voice on screen. Click it to play; right-click to select it without sounding. |
+| **Pad** | The card of each voice on screen. Click it to play; right-click to select it without sounding and open its menu. |
 | **Engine** | How a voice is synthesized: `CLUB`, `WARM`, `PCM`, `SNAP` or `REZA`. Each voice picks its own. |
 | **Kit** | The 16 voices with all their settings plus the Drum Buss. Saved as `.rezakit`. |
-| **Voice preset** | A single voice saved as `.rezavoice`: its sound without its note, volume or output. |
+| **Voice preset** | A single voice saved as `.rezavoice`: its sound without its note, mix settings or output. |
 | **Hit** | What sounds when a note arrives. Reza ignores note length: every hit lasts as long as its *Decay* says. |
 | **Velocity** | Note strength, 1–127. In Reza it changes level, brightness, attack and length (see [Dynamics](#dynamics)). |
 | **Ghost note** | A very soft hit (velocity 15–40) that you feel more than you hear. It gives a groove its sway. |
@@ -73,7 +72,7 @@ Reza is the instrument; the hand that plays it lives somewhere else.
 
 ### macOS installer (`.pkg`)
 
-Reza comes in the same macOS installer as Trado, Casal and Pazo. Check the download page for the current package and version. In the *Customize* step it appears as two Reza components, **VST3** and **Audio Unit**. **Both are checked by default**, like Trado and Casal: untick the format your DAW does not use. Either choice also copies the factory kits and voices as files to `~/Library/Application Support/Valongo Audio/Reza/Kits/Factory` and `…/Voices/Factory`, where Pazo finds them (Reza itself has them built in), and puts Reza's licenses in `/Library/Application Support/Valongo Audio/Docs/Reza`. Then restart your DAW and rescan plug-ins.
+Reza comes in the same macOS installer as Trado, Casal and Pazo. In the *Customize* step it appears as two Reza components, **VST3** and **Audio Unit**. **Both are checked by default**, like Trado and Casal: untick the format your DAW does not use. Either choice also copies the factory kits and voices as files to `~/Library/Application Support/Valongo Audio/Reza/Kits/Factory` and `…/Voices/Factory`, where Pazo finds them (Reza itself has them built in). Then restart your DAW and rescan plug-ins.
 
 | Bundle | Folder (installer) |
 | --- | --- |
@@ -82,22 +81,13 @@ Reza comes in the same macOS installer as Trado, Casal and Pazo. Check the downl
 
 ### Windows installer
 
-Reza is part of the Trado & Casal setup, `Trado-Casal-Windows-x64-beta<number>.exe`, on the [releases page](https://github.com/valongo-audio/trado-casal/releases). It is **not code-signed**: check its SHA-256 and, if Microsoft Defender SmartScreen warns, choose **More info → Run anyway**. Choose **Custom** to untick what you do not want. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3`, copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\Kits\Factory` and `…\Voices\Factory`, and puts Reza's licenses in `C:\ProgramData\Valongo Audio\Docs\Reza`.
+Reza is part of the Trado & Casal setup, `Trado-Casal-Windows-x64-beta<number>.exe`, on the [releases page](https://github.com/valongo-audio/trado-casal/releases). It is **not code-signed**: check its SHA-256 and, if Microsoft Defender SmartScreen warns, choose **More info → Run anyway**. Choose **Custom** to untick what you do not want. It installs `Reza.vst3` in `C:\Program Files\Common Files\VST3` and copies the factory kits and voices to `%APPDATA%\Valongo Audio\Reza\Kits\Factory` and `…\Voices\Factory`.
 
 ### Linux install script
 
 Unpack `Trado-Casal-Linux-x86_64-beta<number>.tar.gz` from the [releases page](https://github.com/valongo-audio/trado-casal/releases) and run `./install-linux.sh` without `sudo`. It installs Trado, Casal and Reza together: `Reza.vst3` goes to `~/.vst3`, and the factory kits and voices to `~/.local/share/Valongo Audio/Reza/Kits/Factory` and `…/Voices/Factory`.
 
 Then restart your DAW and rescan plug-ins. The checksum check and how to uninstall are in the [README](https://github.com/valongo-audio/trado-casal#how-to-get-started).
-
-### Build from source
-
-On macOS, `make build` compiles and installs both formats for the current Mac in your user folders (see the [README](../README.md)); then restart your DAW and rescan plug-ins.
-
-| Bundle | Folder (`make build`) |
-| --- | --- |
-| `Reza.vst3` | `~/Library/Audio/Plug-Ins/VST3` |
-| `Reza.component` (AU instrument, type `aumu`) | `~/Library/Audio/Plug-Ins/Components` |
 
 Reza is always an instrument: put it on an instrument track and send it MIDI.
 
@@ -132,7 +122,7 @@ The 16 voices listen to General MIDI notes (C1 = 36):
 | 7 · Rimshot | 37 (C#1) | 15 · Shaker | 70 (A#3) |
 | 8 · Crash | 49 (C#2) | 16 · Mid Tom | 47 (B1) |
 
-Each voice answers **only its own note**. Free notes (41, 43, 50…) stay silent unless you assign them to a voice in **Settings** (gear icon) or with MIDI Learn. The default input channel is *Omni* (all channels).
+Each voice answers **only its own note**; if two voices share a note, both sound. Free notes (41, 43, 50…) stay silent unless you assign them to a voice in **Settings** (gear icon) or with MIDI Learn. The default input channel is *Omni* (all channels).
 
 > **Use case: a MIDI file with the toms on other notes.** Many drum loops put the low tom on 41 and the mid tom on 45. In Reza the low tom is 45 and the mid tom 47: either move the notes in the piano roll, or set Low Tom to 41 and Mid Tom to 45 in **Settings**.
 
@@ -141,28 +131,28 @@ Each voice answers **only its own note**. Free notes (41, 43, 50…) stay silent
 ### Your first hit in one minute
 
 1. Insert Reza on an instrument track.
-2. Click the **kit name** (top centre) and choose ***Classic Club***, or step to it with the `‹ ›` arrows.
+2. Click the **kit name** in the top bar and choose ***Classic Club***, or step to it with the `‹ ›` arrows.
 3. Click the **Kick A** pad. The height of your click is the velocity: near the top is soft, near the bottom is hard.
 4. In your DAW, draw a kick (C1) on every quarter note and a snare (D1) on beats 2 and 4. Press play.
 
-### Guided tour: ten minutes with *Classic Club*
+### Guided tour: ten minutes with *Init Club*
 
-Loop the pattern above at 125–130 bpm. If you can, add a closed hat (F#1) on every eighth note and an open hat (A#1) on the off-beat of each beat.
+Load the neutral kit with **☰ → New kit** (*Init Club*) and loop the pattern above at 125–130 bpm. If you can, add a closed hat (F#1) on every eighth note and an open hat (A#1) on the off-beat of each beat.
 
-1. **Hear it as it is.** *Classic Club* has every synthesis knob at 50 %, *Humanize* at 0, no room and a neutral Drum Buss (no compression or saturation; only *CLIP* is on, so nothing passes −0.5 dBFS). Only the voice **volumes** are balanced. Everything you do from here is yours.
-2. **Set up a comparison.** In the top bar, next to undo, are **`A | B | ⇥`**. You are on *A*. Press the third button to copy A into B, then go back to *A*. *B* is now your reference (see [Compare](#compare-a--b--)).
-3. **Give the kick body.** Right-click **Kick A** to select it without sounding. In the editor on the right, raise **Decay** to 75: the tail grows and the kick sustains between quarter notes. Raise **Punch** to 70 for more click at the start. Lower **Tone** to 30: the pitch sweep shortens and the kick sounds tighter and darker. Toggle *B* and back to *A* to hear what you did.
+1. **Hear it as it is.** *Init Club* has *Tune* at 0, *Decay*, *Tone* and *Punch* at 50 %, *Humanize* at 0, no room and a neutral Drum Buss (no compression or saturation; only *CLIP* is on, so nothing passes −0.5 dBFS). Only the voice **volumes** are balanced and two toms are panned. Everything you do from here is yours.
+2. **Set up a comparison.** In the top bar, next to undo, are **`A | B | ⇥`**. You are on *A*. Press the third button to copy A into B; you stay on *A*. *B* is now your reference (see [Compare](#compare-a--b--)).
+3. **Give the kick body.** Right-click **Kick A** to select it without sounding (click away to close the menu that opens). In the editor on the right, raise **Decay** to 75: the tail grows and the kick sustains between quarter notes. Raise **Punch** to 70 for more click at the start. Lower **Tone** to 30: the pitch sweep shortens and the kick sounds tighter and darker. Toggle *B* and back to *A* to hear what you did.
 4. **Open the snare wires.** Select **Snare A**. A snare has a tonal body and a noise part for the wires. **Tone** lengthens the noise (try 70), **Punch** raises its level (try 65). Go too far and the snare covers the hats.
 5. **Let the open hat breathe.** Select **Open Hat** and lower **Decay** to 30: it closes sooner and sits tighter in the tempo. Every closed hat still cuts it off: they share **choke group 1**.
-6. **Add some room to the clap.** Select **Clap** and raise **ROOM** (bottom of the editor) to 25 %. Nothing happens yet because *Classic Club* has the room return at 0. In the Master Rack open **SPACE** and raise **RETURN** to 30 %. The clap gains a small room; the rest of the kit stays dry.
-7. **Glue the kit.** Open **BUSS** in the Master Rack. Raise **GLUE** to 25 % and **DRIVE** to 15 % in **SOFT** mode. Turn **CLIP** on so accents stay under −0.5 dBFS.
-8. **Save it as yours.** Click **☰ → Save as…** and name it. Saved in the Kits folder, it appears in the browser with the *USER* tag.
+6. **Add some room to the clap.** Select **Clap** and raise **ROOM** (bottom of the editor) to 25 %. Nothing happens yet because *Init Club* has the room return at 0. In the Master Rack open **SPACE** and raise **RETURN** to 30 %. The clap gains a small room; the rest of the kit stays dry.
+7. **Glue the kit.** Open **BUSS** in the Master Rack. Raise **GLUE** to 25 % and **DRIVE** to 15 % in **SOFT** mode. **CLIP** is already on, so accents stay under −0.5 dBFS.
+8. **Save it as yours.** Click **☰ → Save as…** and name it. Saved in the Kits folder, it appears in the browser with the *YOURS* tag.
 
 You have touched the three layers of Reza: **the voice** (six knobs), **the kit** (choke, room, volumes) and **the bus** (Drum Buss). The rest of this guide explains each layer in detail.
 
 ## Interface
 
-The window is dark and resizable. Change the scale with the percentage button in the top bar (85–150 %); the choice is remembered for new instances.
+The window is dark and resizable. Change the scale with the percentage button in the top bar (85, 100, 125 or 150 %); the choice is remembered for new instances.
 
 ![KIT view](img/reza-kit.png)
 
@@ -173,19 +163,19 @@ The window is dark and resizable. Change the scale with the percentage button in
 | Control | What it does |
 | --- | --- |
 | **KIT \| MIXER** | Switches between the pads-and-editor view (KIT) and the 16-channel console (MIXER). |
-| **‹ Name ›** | The current kit; ` *` marks unsaved changes, and on the right a badge says how many engines it uses (`4 ENGINES`; hidden in a narrow window). The arrows step through the factory kits; clicking the name opens the browser. |
-| **Dice** (*Kit Dice*) | Generates a variation of every unlocked voice and of the Drum Buss. It also rolls SCULPT: off on most voices, one or more blocks on the rest, with ranges per voice family. |
+| **‹ Name ›** | The current kit; ` *` marks unsaved changes, and on the right a badge says how many engines it uses (`4 ENGINES`; hidden when it does not fit). The arrows step through the factory kits; clicking the name opens the browser. |
+| **Dice** (*Kit Dice*) | Generates a variation of every unlocked voice, engines included, and of the Drum Buss. It also rolls SCULPT: off on most voices, one or more blocks on the rest. See [Dice, lock and undo](#dice-lock-and-undo). |
 | **↶ ↷** | Undo and redo (48 steps). |
 | **A \| B \| ⇥** | Two compare slots, each holding its own version of the kit; the third button copies the current one into the other. |
 | **`KIT ●●●●● MIXED ▾`** | Engine pill of the kit: one dot per engine (`CLUB` coral, `WARM` amber, `PCM` blue, `SNAP` steel, `REZA` violet), lit if any voice uses it. It names the engine if all 16 voices agree and says `MIXED` otherwise. Clicking opens a menu that puts all 16 voices on one engine (one undo step). |
 | **%** | Window scale. |
-| **Gear** | *Settings*: input MIDI channel, note of each voice, choke groups; and the *MIDI CC* page with the CC map (see [Playing Reza](#playing-reza)). |
+| **Gear** | *Settings*, with two pages. **KIT & MIDI**: input MIDI channel, window scale, and the note and choke group of each voice (*Reset GM Defaults* restores *Omni* and the original notes and choke groups). **MIDI CC**: the CC map (see [Playing Reza](#playing-reza)). |
 
 ### Left panel: banks, Humanize and pads
 
 - **BANK A 1–8 / BANK B 9–16:** which eight pads you see. If a voice in the other bank is soloed or muted, its button shows it.
-- **HUMANIZE:** the analog life of the whole kit, from 0 % (exact, always the same) to 100 % (every hit slightly different in pitch, colour and attack). *Classic Club* has it at 0.
-- **Pads:** each shows the engine, `M` (mute), `S` (solo), a button to drag the hit to the DAW as a WAV, the instrument icon, the note, the output and the level in dB with a meter. An amber padlock means the voice is locked.
+- **HUMANIZE:** the analog life of the whole kit, from 0 % (exact, always the same) to 100 % (every hit slightly different in pitch, colour and attack). It works together with the *Humanize* of each voice: if either is at 0, the voice does not vary.
+- **Pads:** each shows the engine, `M` (mute), `S` (solo), a button to drag the hit to the DAW as a WAV, the instrument icon, the note, the output and the level in dB with a meter. An amber padlock means the voice is locked. Right-click a pad for its menu: copy, paste or swap the voice, *Init Voice*, lock, MIDI Learn, voice presets and WAV export.
 - **Three micro-LEDs** under the engine: **SC** lights if SCULPT changes that voice (click to open its SCULPT tab), **SM** if its sample layer sounds (click to open its SAMPLE tab), and **FX** if its Channel EQ or Channel Comp act (click to open its CHANNEL STRIP).
 
 ### Right panel: the voice editor
@@ -194,7 +184,7 @@ The window is dark and resizable. Change the scale with the percentage button in
 - **Tabs:** **ENGINE**, **SCULPT •** (the design layer) and **SAMPLE •** (the sample layer). The dot lights when that layer changes the sound.
 - **Tools:** oscilloscope, the **micro-bar** of fine controls at the bottom of ENGINE, drag-the-hit-as-WAV, voice presets, **lock** and the voice **dice**.
 - **ENGINE:** the display (envelope and waveform of the last hit) and six knobs: **TUNE** (with the resulting note, e.g. `A0 · +1.0 st`), **DECAY**, **TONE**, **PUNCH**, **DRIVE** and **FILTER**.
-- **Footer:** **VOL**, **PAN**, **ROOM** (send to the room) and **OUT** (Main or a direct out).
+- **Footer:** **VOL**, **PAN**, **ROOM** (send to the room) and **OUT**, which shows where the voice goes (Main or a direct out) and opens the MIXER, where you change it.
 
 #### Expanded view (⤢)
 
@@ -210,7 +200,7 @@ The expanded view is not saved: the editor always opens in the normal view.
 
 ### Master Rack (bottom)
 
-Three tabs: **BUSS** (the Drum Buss), **SPACE** (the room and *Snare Buzz*) and **MACRO** (global macros and kit tuning). **OUTPUT**, **CLIP**, the **GR** compression meter and the L/R meters are always visible. See [Mixing](#mixing).
+Three tabs: **BUSS** (the Drum Buss), **SPACE** (the room and *Snare Buzz*) and **MACRO** (global macros and kit tuning). **OUTPUT**, **CLIP**, the **GR** compression meter and the L/R meters are always visible. The dot on **SPACE** or **MACRO** lights when the room or a macro is acting. See [Mixing](#mixing).
 
 ## The five engines
 
@@ -220,48 +210,48 @@ Each voice chooses its engine; a kit can use one engine for all 16 voices or mix
 | --- | --- | --- |
 | **CLUB** | coral | A hybrid club-machine character. Kick, snare, clap, rimshot and toms are analog-style circuits; hats and cymbals play 6-bit sample tables through a variable-clock reader and an analog-style VCA and filter. |
 | **WARM** | amber | Warm analog circuits for every voice: a long, round kick sweep, a snare with wire layers, a soft clap, a thick tom. |
-| **PCM** | blue | A sample-playing character: each voice plays one 8-bit sample table read at a fixed clock, shaped by a VCA (hold and exponential Decay), a Tone filter and Drive. |
-| **SNAP** | steel | The WARM circuits with their own values: higher, shorter and tighter. |
+| **PCM** | blue | A sample-playing character: each voice plays one 8-bit sample table, shaped by *Decay*, a *Tone* filter and *Drive*. |
+| **SNAP** | steel | The WARM circuits, tuned higher, shorter and tighter. |
 | **REZA** | violet | The free synth: a tonal body with a modulated pitch plus filtered noise. See [The REZA engine](#the-reza-engine). |
 
 Some voices do not exist on every classic engine: **Conga, Cowbell and Shaker** (and the cymbals on some engines) are invented in the engine's style so that every engine covers all 16 voices.
 
 ### The sample tables
 
-`CLUB` hats and cymbals and the whole `PCM` engine play sample tables embedded at build time. They are public-domain (CC0 1.0) files, listed in [library/roms/SOURCES.md](../library/roms/SOURCES.md). You can build Reza without them (`-DREZA_ROMS_DIR=OFF`): the voices then fall back to a synthesized stand-in so the plug-in still works.
+`CLUB` hats and cymbals and the whole `PCM` engine play built-in sample tables. They are public-domain (CC0 1.0) files, listed in [library/roms/SOURCES.md](../library/roms/SOURCES.md).
 
 > **Theory: why 6 bits is audible.** A 6-bit signal has only 64 volume steps (a CD has 65,536). The steps add a fine, grainy noise to the sound, and in a tail, when a cymbal is already quiet, the waveform sits on very few steps and "rasps". That grain is the character of the `CLUB` hats and cymbals.
 
 ### Controls that change with the engine
 
-The six main knobs are the same on every engine, but their exact role depends on the voice:
+The six main knobs are the same on every engine, but their exact role depends on the voice and the engine (for `REZA`, see [The Synth Deck header](#the-synth-deck-header)):
 
 | Voice | Knob | What it moves |
 | --- | --- | --- |
-| Kick | **Tone** | Length of the pitch sweep (and a little brightness). |
-| Kick | **Punch** | The click of the beater. |
-| Kick, Snare, Toms | **Tune** | Pitch, in semitones (±12). The toms follow a narrower tuning law, so ±12 gives about −6.6 / +4.75 semitones. |
-| Snare | **Tone** | How long the wire noise lasts. |
+| Kick | **Tone** | On `CLUB`, length of the pitch sweep (and a little brightness); on `WARM`, `SNAP` and `PCM`, brightness. |
+| Kick | **Punch** | The click of the beater; on `WARM` and `SNAP`, also how far the pitch drops. |
+| Kick, Snare, Toms | **Tune** | Pitch, in semitones (±12). On `CLUB`, snares and toms cover a narrower range: on the toms, ±12 gives about −6.6 / +4.75 semitones. |
+| Snare | **Tone** | On `CLUB`, how long the wire noise lasts; on `WARM` and `SNAP`, how much the shell rings; on `PCM`, brightness. |
 | Snare | **Punch** | How much wire noise there is. |
-| Hats, Cymbals | **Decay** | Length of the tail (on the closed hat and the cymbals, the useful range is mostly 0–50). |
-| Hats, Cymbals | **Tune** | Reading speed of the table: brightness and pitch. |
+| Hats, Cymbals | **Decay** | Length of the tail (on the `CLUB` closed hat and cymbals, the useful range is mostly 0–50). |
+| Hats, Cymbals | **Tune** | Pitch and brightness together. |
 
 ## The 16 voices
 
-Every factory kit starts with *Tune* 0 and *Decay*, *Tone* and *Punch* at 50 %. Double-click a knob to return it there. Right-click (or `Shift` + double-click) lets you type a value.
+The neutral position is *Tune* 0 and *Decay*, *Tone* and *Punch* at 50 %, as in the *Init* kits. Double-click a knob to return it there. Right-click (or `Shift` + double-click) lets you type a value.
 
 | Voice (note) | Character | Notes |
 | --- | --- | --- |
-| **Kick A (36)** | Short click, a fast pitch sweep down to the body, and a body that holds for an instant before falling. | *Tune* sets the body note (the display names it), *Decay* the tail, *Tone* the sweep length, *Punch* the click. |
+| **Kick A (36)** | Short click, a fast pitch sweep down to the body, and a body that holds for an instant before falling. | *Tune* sets the body note (the display names it), *Decay* the tail, *Tone* the sweep length or the brightness, *Punch* the click. |
 | **Kick B (35)** | The second kick, tuned slightly lower. | Same knobs as Kick A. |
-| **Snare A (38)** | Two tonal bodies plus filtered wire noise with its own envelope. | *Tone* = wire length, *Punch* = wire level, *Decay* = body and wires together. |
-| **Snare B (40)** | The second snare, tuned slightly higher. | Same knobs as Snare A. |
+| **Snare A (38)** | Two tonal bodies plus filtered wire noise with its own envelope. | *Tone* = wire length (`CLUB`) or colour, *Punch* = wire level, *Decay* = body and wires together. |
+| **Snare B (40)** | The second snare, tuned slightly higher (lower on `REZA`). | Same knobs as Snare A. |
 | **Clap (39)** | A burst of noise slaps followed by a two-slope tail. | *Decay* = tail, *Tone* = brightness. |
-| **Rimshot (37)** | Three resonators excited by a pulse and clipped. | Short, hard and bright. |
+| **Rimshot (37)** | A hard, resonant stick click. | Short and bright. |
 | **Closed Hat (42)** | Short metallic tick. | Chokes the Open Hat. |
 | **Open Hat (46)** | Longer metallic ring. | Choked by the Closed Hat. |
 | **Low, Mid, High Tom (45, 47, 48)** | Pitched tones with a slight drop and a stick knock. | *Tune* is the register. |
-| **Crash (49)** | Bright cymbal with a splash. | A long tail; *Decay* mostly shortens it. |
+| **Crash (49)** | Bright cymbal with a splash. | A long tail; on `CLUB`, *Decay* mostly shortens it. |
 | **Ride (51)** | Cymbal with a bell ping. | |
 | **Conga, Cowbell, Shaker (63, 56, 70)** | Percussion voices invented in each engine's style. | Colour voices rather than imitations. |
 
@@ -273,15 +263,15 @@ Every factory kit starts with *Tune* 0 and *Decay*, *Tone* and *Punch* at 50 %. 
 
 A one-row **micro-bar** under the six knobs holds the fine controls of the selected voice. Drag a pill left and right (`Shift` or `Cmd` for fine steps; `Ctrl` on Windows and Linux), double-click to reset, right-click for numeric entry and MIDI Learn. Only the controls that affect that voice appear: `SWEEP` (*Pitch Dep*, `DEP` in compact view), `P.TIME` (*Pitch Time*, `TIM`), `B/N` (*Body/Noise*, showing `BAL` at centre and `B xx%` / `N xx%` off-centre), `VEL` (*Vel Curve*, `0%` at neutral) and `HUMAN` (*Humanize*, `HUM`). A pill lights amber (violet with `REZA`) when it is away from its default.
 
-| Control | Range (neutral) | On | What it does |
+| Control | Range (default) | On | What it does |
 | --- | --- | --- | --- |
-| **Humanize** | 0–100 % (0 in *Classic Club*) | All | Per-hit variation of that voice. Combined with the global *HUMANIZE*: if either is 0 the voice does not vary. |
+| **Humanize** | 0–100 % (20) | All | Per-hit variation of that voice. Combined with the global *HUMANIZE*: if either is 0 the voice does not vary. |
 | **Vel Curve** | −100…+100 % (0) | All | Velocity response: negative compresses (ghost notes rise), positive expands (ghost notes drop). |
 | **Pitch Dep** | 0–200 % (100) | Kicks, snares, toms, Conga | Depth of the pitch drop. |
-| **Pitch Time** | 25–250 % (100) | Kicks, snares, toms, Conga, Cowbell | Length of the pitch drop. |
+| **Pitch Time** | 25–250 % (100) | Kicks, snares, toms, Conga, Cowbell; Rimshot on `WARM` and `SNAP` | Length of the pitch drop. |
 | **Body/Noise** | −100…+100 % (`BAL`) | Kicks, snares | On the kick, body (`B`) versus click (`N`); on the snare, fewer or more wires. |
 
-Hats, cymbals, Clap, Rimshot and Shaker only have *Humanize* and *Vel Curve*.
+Hats, cymbals, Clap and Shaker only have *Humanize* and *Vel Curve*, and so does every voice on `PCM`. On `REZA`, all five controls act on all 16 voices (see [The Synth Deck header](#the-synth-deck-header)).
 
 - **Humanize.** *Use case:* a sixteenth-note hat that sounds stiff even with velocities: *Humanize* 30 on Closed Hat and global *HUMANIZE* at 30 %. Keep kicks at 0: a sub that changes pitch on every hit shows in the mix.
 - **Vel Curve.** *Use case:* your snare ghost notes vanish: *Vel Curve* −40 on Snare A lifts soft hits without growing the accents.
@@ -324,7 +314,7 @@ In Reza, velocity is more than volume. A soft hit is **quieter, darker, shorter 
 
 > **Use case: a snare groove with ghosts.** Snare A on steps 5 and 13 at 120, and ghosts at 30 on steps 8, 10 and 15. The snare drags and pushes toward the next hit. If the ghosts vanish, try *Vel Curve* −30; if they are too loud, drop them to 20.
 
-**Rolls** (very close hits on the same voice) do not cut each other: kicks and closed hats make a 2 ms transition between hits (so bass and hiss do not pile up) and the other voices let two hits overlap. A thirty-second-note snare roll sounds whole.
+**Rolls** (very close hits on the same voice) do not cut each other: kicks, Closed Hat and Shaker pass smoothly from one hit to the next (so bass and hiss do not pile up) and the other voices let two hits overlap. A thirty-second-note snare roll sounds whole.
 
 ## Mixing
 
@@ -364,14 +354,14 @@ In **CHANNEL STRIP** (MIXER view) the signal of a voice runs: *Filter* → **CHA
 | **VOL / LEVEL** | −∞…+6 dB | Voice volume. |
 | **PAN** | L100…R100 (C) | Pan. |
 | **ROOM / SEND** | 0–100 % (0) | Send to the room. |
-| **OUT** | MAIN / D1–D16 | Where the voice goes (see [Multi-out](#multi-out-17-stereo-buses)). |
+| **OUT** | MAIN / D1–D16 | Where the voice goes. Choose it in the MIXER (see [Multi-out](#multi-out-17-stereo-buses)). |
 | **M / S** | — | Click-free mute and solo. |
 
 ![CHANNEL STRIP](img/reza-mixer-strip.png)
 
-*CHANNEL STRIP of Snare A: **CHANNEL EQ** (the curve is drawn live with the same maths as the DSP) and **CHANNEL COMP** (vertical **GR** bar) at the top; **DJ FILTER**, **ROOM SEND** and **OUTPUT & METER** below. The rail on the left selects the voice, with its engine badge.*
+*CHANNEL STRIP of Snare A: **CHANNEL EQ** (the curve is drawn live) and **CHANNEL COMP** (vertical **GR** bar) at the top; **DJ FILTER**, **ROOM SEND** and **OUTPUT & METER** below. The rail on the left selects and plays the voice. At the top you can step to the previous or next voice, play it, mute or solo it and choose its output.*
 
-The **power buttons of EQ and Comp** are not parameters: turning one **off** puts the block in neutral (HPF off and the three gains at 0 dB; *Thresh* off and *Makeup* at 0 dB) in **one undo step**; turning it on again restores the earlier values while the editor stays open. After the editor closes, *Undo* is the only way back.
+Turning a **power button of EQ or Comp** **off** puts the block in neutral (HPF off and the three gains at 0 dB; *Thresh* off and *Makeup* at 0 dB) in **one undo step**; turning it on again restores the earlier values while the editor stays open. After the editor closes, *Undo* is the only way back.
 
 - **EQ.** *Use case:* a muddy snare: *HPF* 110 Hz and *MID* −3 dB at 400 Hz clean it without touching the body. A kick that vanishes on small speakers: *LOW 95* +2 dB and a gentle *PUNCH* compressor.
 - **Comp.** *Use case:* a clap that jumps out: *THRESH* −14 dB, *RATIO* 4:1 and *FAST* tame it; watch **GR** (3–6 dB is enough). To add body to a snare: *PUNCH*, *THRESH* −18 dB, *MAKEUP* +2.5 dB.
@@ -381,7 +371,7 @@ The **power buttons of EQ and Comp** are not parameters: turning one **off** put
 
 ![MIXER view](img/reza-mixer.png)
 
-*The MIXER view: the 16 voices at once, each with its engine badge, a fader with meter and a small **GR** bar, pan, mute, solo, output and the **EQ**, **CMP** and **RM** (room) pills, lit when the block acts. **All → MAIN** and **All → Direct 1:1** move every output at once, **Reset Mix** restores volume, pan, room, mute and solo, and **CHANNEL STRIP** (or the icon of each strip) opens the full strip of the selected voice.*
+*The MIXER view: the 16 voices at once, each with its engine badge, a fader with meter and a small **GR** bar, pan, mute, solo, output and the **EQ**, **CMP** and **RM** (room) pills, lit when the block acts; click one to open the full strip. **All → MAIN** and **All → Direct 1:1** move every output at once, **Reset Mix** restores volume, pan, room, mute and solo, and **CHANNEL STRIP** (or the icon of each strip) opens the full strip of the selected voice.*
 
 ### Choke
 
@@ -395,24 +385,24 @@ Voices in the same **choke group** (1–4) cut each other with a 3 ms fade. In t
 
 An internal room reverb. Every voice sends with its **ROOM**; the room returns before the Drum Buss.
 
-| Control | Range (default in a new kit) | What it does |
+| Control | Range (default) | What it does |
 | --- | --- | --- |
 | **SIZE** | 0–100 % (38) | Size and length: from a dry booth (about 0.25 s) to a long plate (about 1.5 s). |
 | **DAMP** | 0–100 % (45) | How much the highs die in the tail: bright at 0, dark wood at 100. |
 | **HPF** | 60–1200 Hz (180) | Removes lows from what enters the room so the kick does not muddy the reverb. |
-| **RETURN** | 0–100 % (35) | Room level. *Classic Club* has it at 0 (room off). |
+| **RETURN** | 0–100 % (35) | Room level. At 0 the room is off, as in the *Init* kits. |
 | **DUCK** | 0–100 % (0) | Every kick hit (Kick A and Kick B) pulls the room down and lets it come back as the kick fades: an internal sidechain, up to −15 dB at 100 %. |
 | **SNARE BUZZ** | 0–100 % (0) | The wires of Snare A vibrate when kicks and toms sound, like a real kit. |
 
 > **Use case: a room around the kit.** *RETURN* 25, *SIZE* 30, *DAMP* 55 and *ROOM* 15 % on snare, clap and toms (kick and hats at 0). The kit gains depth and keeps its punch.
 
-> **Use case: a breathing techno rumble.** In *Rumble Bunker*, raise **DUCK** to 50–70 %: the big, dark room dips on every kick and swells in between.
+> **Use case: a breathing techno rumble.** *Rumble Bunker* has **DUCK** at 65 %: the big, dark room dips on every kick and swells in between. Set it to 0 to hear the difference, then try 50–70 % in your own kits.
 
 > **Use case: Snare Buzz in a slow track.** 15–25 %: in the gaps between snare hits, each kick leaves a faint wire buzz. Barely audible, but the kit stops sounding like separate voices.
 
 ### BUSS: the Drum Buss
 
-Everything sent to *Main* passes through this chain: **Glue → Drive → Trans → Boom → Tilt**, with **Mix** to blend it in parallel and **Output** and **Clip** at the end. In *Classic Club* everything is neutral except *Clip*, which is on.
+Everything sent to *Main* passes through this chain: **Glue → Drive → Trans → Boom → Tilt**, with **Mix** to blend it in parallel and **Output** and **Clip** at the end. In the *Init* kits everything is neutral except *Clip*, which is on.
 
 | Control | Range | What it does |
 | --- | --- | --- |
@@ -423,7 +413,7 @@ Everything sent to *Main* passes through this chain: **Glue → Drive → Trans 
 | **TILT** | −100…+100 % | Tilt EQ (±6.5 dB around 950 Hz): darkens or brightens everything. |
 | **MIX** | 0–100 % (100) | Blend of the chain with the dry signal: parallel compression. |
 | **CLIP** | Off / On | Soft-clips peaks; ceiling at −0.5 dBFS. |
-| **OUTPUT** | −60…+6 dB | Final level. |
+| **OUTPUT** | −60…+6 dB | Final level, before *Clip*. |
 
 - **GLUE.** *Use case:* the kit sounds like loose voices: 20–30 %, with *GR* not beyond −3 dB on accents.
 - **DRIVE.** *Use case:* industrial techno: *HARD* 35. Lo-fi or warm house: *SOFT* 20. Saturation without losing kick weight: *CRUNCH*.
@@ -431,7 +421,7 @@ Everything sent to *Main* passes through this chain: **Glue → Drive → Trans 
 - **BOOM.** *Use case:* a kick fine on headphones but weak on big monitors: 15–20.
 - **MIX.** *Use case:* *GLUE* 60 and *DRIVE* 40 sound good but too much: *MIX* 45 keeps the original dynamics.
 
-> **Use case: the finished-record bus.** *GLUE* 30, *DRIVE* 25 *HARD*, *TRANS* +15, *BOOM* 10, *CLIP* on. Press *A/B* against the neutral version to hear what the bus does.
+> **Use case: the finished-record bus.** *GLUE* 30, *DRIVE* 25 *HARD*, *TRANS* +15, *BOOM* 10, *CLIP* on. Copy the kit to B before you start and press *A/B* to hear what the bus does.
 
 ### MACRO: global macros and kit tuning
 
@@ -440,20 +430,20 @@ Everything sent to *Main* passes through this chain: **Glue → Drive → Trans 
 | Control | Range | What it does |
 | --- | --- | --- |
 | **DECAY / TONE / PUNCH** | −100…+100 % | Shift the *Decay*, *Tone* or *Punch* of all 16 voices at once, respecting what each one has. |
-| **KIT TUNE** + **KEY** | ±12 st | Tunes the whole kit. **KEY** picks the note by name (C, D…), taking the kick as the reference. |
+| **KIT TUNE** + **KEY** | ±12 st | Tunes the whole kit. **KEY** picks the note by name (C, D…), taking Kick A as the reference; its menu also resets the tuning. |
 | **TONAL / ALL** | — | *TONAL*: only voices with a clear note (kicks, snares, toms, rim, conga, cowbell). *ALL*: also clap, hats, cymbals and shaker. |
 | **↺** | — | Resets the macros to 0. |
 
 > **Use case: a break that dries up and returns.** Automate *Macro DECAY* from 0 to −60 over the two bars before the break: the whole kit shortens at once, and returning to 0 on the drop makes everything breathe again.
 
-> **Use case: the kit in the key of the track.** The track is in G: press *KEY*, pick *G* with *TONAL*. Kick, snares and toms move together and keep their intervals; hats and cymbals stay put.
+> **Use case: the kit in the key of the track.** The track is in G: press *KEY*, pick *G* with *TONAL*. Kick, snares and toms move together; hats and cymbals stay put.
 
 ### Multi-out (17 stereo buses)
 
 - **Main** (channels 1–2): the voices set to *MAIN*, with room and Drum Buss.
 - **D1–D16** (channels 3–34): one direct out per voice, **without the Drum Buss** but with its *Drive*, *Filter*, *Vol*, *Pan*, mute and solo.
 
-Pick the output of each voice with **OUT** (footer of the editor); in MIXER, *All → Direct 1:1* separates them all. If you choose an output your DAW has not enabled yet, Reza sends the voice to *Main* and the button reads `(Main)`: you never lose the sound. Enable the outputs as described in [DAW setup](#macos-and-daw-setup).
+Pick the output of each voice in the MIXER, with the pill at the foot of its strip or at the top right of CHANNEL STRIP (the **OUT** button of the voice editor takes you there); *All → Direct 1:1* separates them all. If you choose an output your DAW has not enabled yet, the menu marks it `[DAW off]`, the pill turns amber and Reza sends the voice to *Main*: you never lose the sound. Enable the outputs as described in [DAW setup](#macos-and-daw-setup).
 
 > **Use case: compress the kick with your own compressor.** Kick A to D1, everything else on *Main*. In the DAW, put your compressor on the D1 track, with a sidechain from the bass if you like. The rest of the kit stays glued by the Drum Buss.
 
@@ -473,7 +463,9 @@ Click the kit name. At the top: live search by name, genre, character or engine 
 
 At the bottom: **Save Kit As…** (the same as **☰ → Save as…**), **Delete** (your own kits only), **Open Folder…**, **Cancel** and **Load**.
 
-**The ☰ menu**, at the top left next to the REZA name, has **New kit** (*Init Club*), **Open…** (a `.rezakit` from any folder), **Save**, **Save as…** and **Open folder**. **Save** overwrites the kit's own file without asking, wherever it is; without one it is **Save as…**. The DAW project remembers the file. Samples you loaded are stored by their path: if a WAV is no longer there when the project opens, Reza says so.
+**The ☰ menu**, at the top left next to the REZA name, has **New kit** (*Init Club*), **Open…** (a `.rezakit` from any folder), **Save**, **Save as…** and **Open folder**. **Save** overwrites the kit's own file without asking, wherever it is; a kit without a file (factory, new, diced or sent by Pazo) goes to **Save as…**, which asks for a name and folder and warns you before replacing a file. The DAW project remembers the file. Samples you loaded are stored by their path: if a WAV is no longer there when the project opens, Reza says so.
+
+Your kits live in `~/Library/Application Support/Valongo Audio/Reza/Kits` on macOS, `%APPDATA%\Valongo Audio\Reza\Kits` on Windows and `~/.local/share/Valongo Audio/Reza/Kits` on Linux, with your voices in the `Voices` folder beside it. The browser lists the kits in that folder; open any other with **☰ → Open…**.
 
 **Unsaved changes.** As soon as you touch something that is saved with the kit, its name carries ` *`. If you then load another kit, Reza asks:
 
@@ -491,19 +483,19 @@ A few kits worth opening, and what to look at in them (open one and look at the 
 | --- | :---: | --- |
 | *Reza Signature* | 126 | The startup kit: mixed engines, with SCULPT, Channel EQ/Comp, a booth-sized room and the Master Rack. |
 | *Classic Club* | 126 | The `CLUB` engine with a modern finish: subtle SCULPT, Channel EQ/Comp and a discreet room. The neutral version is *Init Club*. |
-| *Detroit Techno* | 132 | A pushed `CLUB` kit: long-sweep kick with a hard attack, short dry tuned-up hats and a bright ride up front. |
-| *Rumble Bunker* | 140 | Hard-techno rumble: Kick B answers the **same note** as Kick A (36), goes through a low-pass filter and sends almost everything to a big dark room. |
+| *Detroit Techno* | 132 | A pushed `CLUB` kit: long-sweep kick with a hard attack, short dry tuned-up hats and a bright ride. |
+| *Rumble Bunker* | 142 | Hard-techno rumble: Kick B answers the **same note** as Kick A (36), goes through a low-pass filter and sends almost everything to a big dark room. |
 | *Tape Dub* | 116 | Dub techno across the engines: kicks with *Sub* and a low-pass filter, rim, clap and Snare B through a dark filter deep in the room (*Size* 80 %), negative Tilt and parallel soft saturation. |
 | *Acid Wire* | 128 | `SNAP` as an acid showcase: short dry hits, *Fold* with *Filter Env* and resonance on snares and toms. Crash and Ride choke each other (group 2). |
-| *Deep Warmth* | 120 | Late-night deep house with 16 `WARM` voices: a soft deep kick, low-passed snares and a dark Tilt. |
+| *Deep Warmth* | 120 | Late-night deep house with 16 `WARM` voices: a soft deep kick, a low-passed snare and clap, and a dark Tilt. |
 | *Electro Machine* | 130 | Futuristic electro with 16 `WARM` voices, dry (room at 0 %): zapping Kick B, toms with *Pitch Depth* 160 % and a Cowbell up front. |
-| *Breakbeat Crunch* | 136 | Breaks and jungle with 16 `PCM` voices: *Bits* on kick, snares and metals, high *Glue* and *Drive* with *Mix* at 74 %. |
+| *Breakbeat Crunch* | 136 | Breaks and jungle with 16 `PCM` voices: *Bits* on kick, hats and cymbals, dark low-passed snares, high *Glue* and *Drive* with *Mix* at 74 %. |
 | *Sub Authority* | 140 | Trap with 16 `WARM` voices: a long chromatic Kick B on note **84** that covers notes 72–96 without clashing with the rest of the GM map. |
 | *Neon PCM* | 112 | Synthwave with 16 `PCM` voices: big snare and clap in a bright plate-style room (*Size* 68 %, *Damp* 14 %) and *Excite* on the cymbals. |
 | *Iron Foundry* | 130 | Industrial and EBM across the engines: `COLOR: Metal` on snares, toms, rim and cowbell, *Comp Fast* and a cold concrete room. |
 | *Martian Signals* | 105 | A sound lab: laser Kick A, toms with a resonant filter sweep, cymbals with `COLOR: Bits`, and a Kick B played chromatically on notes 72–96 (root 84). |
 
-The expanded bank adds four kits per new genre. These eight examples show the range of the new designs.
+Eight more that mix the engines, `REZA` included:
 
 | Kit | BPM | What to explore |
 | --- | :---: | --- |
@@ -518,9 +510,9 @@ The expanded bank adds four kits per new genre. These eight examples show the ra
 
 ### Voice presets
 
-In the editor, the voice-preset button opens **Factory** (132 voices sorted by type, spread across the five engines, with four SCULPT archetypes: *Hard Floor Club*, *Laser Zap Warm*, *Acid Reso Snap* and *Dusty PCM Kick*) and your own `.rezavoice` files. Loading a voice changes its sound (synthesis, SCULPT and sample layer) without touching its note, volume or the rest of the kit.
+In the editor, the voice-preset button opens **Factory** (132 voices sorted by type, spread across the five engines, with four SCULPT archetypes: *Hard Floor Club*, *Laser Zap Warm*, *Acid Reso Snap* and *Dusty PCM Kick*) and your own `.rezavoice` files, and lets you save, delete, copy, paste or initialize the voice. Loading a voice plays it and changes its sound (synthesis, micro-bar, SCULPT and sample layer) without touching its note, volume, pan, room, EQ, Comp, output or the rest of the kit.
 
-> **Use case: take your kick to another kit.** In *Classic Club*, right-click Kick A → *Save Voice Preset…*. Load another kit and, on its Kick A, load that preset.
+> **Use case: take your kick to another kit.** In *Classic Club*, right-click Kick A → *Save Voice Preset...*. Load another kit and, on its Kick A, load that preset. For a quick move, use *Copy Voice* and *Paste Voice* in the same menu.
 
 ### Compare: A | B | ⇥
 
@@ -530,33 +522,35 @@ Two complete kit slots. Pressing *A* or *B* switches between them instantly, eac
 
 ### Dice, lock and undo
 
-- **Kit dice:** a variation of every unlocked voice, with values inside musical ranges for the six synthesis knobs and the micro-bar controls (except *Humanize*); with `REZA`, `Tune` and the pitch mode come from the ranges of the voice family. It also moves *GLUE*, *DRIVE* and its mode, *TRANS*, *BOOM* and *TILT*. It respects volumes, pans, notes, choke, outputs, sample layers, *MIX*, *OUTPUT*, *CLIP* and *HUMANIZE*.
-- **Voice dice:** only the selected voice (if not locked); it also plays it.
-- **Lock:** protects a voice from the dice.
+- **Kit dice:** a variation of every unlocked voice. Each roll combines two or three engines and picks values inside musical ranges for the six synthesis knobs, SCULPT and the micro-bar controls (except *Humanize*). It also moves *GLUE*, *DRIVE* and its mode, *TRANS*, *BOOM* and *TILT*. It respects volumes, pans, EQ, Comp, room, notes, choke, outputs, sample layers, macros, *MIX*, *OUTPUT*, *CLIP* and *HUMANIZE*. The kit name gains `(Rnd)`.
+- **Voice dice:** only the selected voice (if not locked), with any of the five engines; it also plays it.
+- **Lock:** protects a voice from the dice. Locks last while the plug-in window is open.
 - **↶ ↷:** undo and redo any edit, including a dice roll or a change sent live from Pazo.
 
 > **Use case: find a new kit and keep kick and snare.** Lock Kick A and Snare A of *Classic Club* and roll the dice several times: they stay, the rest of the kit changes. When you like something, save it under another name.
 
 ### Sample Layer
 
-Any voice can add a sample (`.wav` / `.aif`, dragged onto the editor or with **Load WAV / AIFF…**) mixed with the synthesis: **Mix** (0 = synthesis only, 100 = sample only), **Pitch**, **Filter**, **Start**, **Decay**, **REV** (reverse), **Ø** (invert phase) and **CHROM** (follow the MIDI note). The sample goes through the same channel strip. Dropping a file on a pad (KIT view) highlights the pad, loads the sample into that voice and selects it; elsewhere it loads into the selected voice. A broken or missing file leaves the voice as it was.
+Any voice can add a sample (`.wav`, `.aif` or `.aiff`, dragged onto the editor or chosen with the file button of the *SAMPLE* tab) mixed with the synthesis: **Mix** (0 = synthesis only, 100 = sample only), **Pitch**, **Filter**, **Start**, **Decay**, **REV** (reverse), **PHASE** (invert phase), **CHROM** (follow the MIDI note) and **CLR** (remove the sample). If *Mix* is at 0 when you load a sample, it moves to 50 % so that you hear it. The sample goes through the same channel strip. Dropping a file on a pad (KIT view) highlights the pad, loads the sample into that voice and selects it; elsewhere it loads into the selected voice. A broken or missing file leaves the voice as it was.
 
-Reza ships no samples of its own: the layer only loads your files. The kit stores the path of the file, not a copy; if you move it the layer shows *Missing*.
+With **CHROM** on, the voice also answers the notes around its own and plays them in tune, synthesis included, even without a sample. The button beside it sets how far the range reaches: from ±3 to ±24 semitones, ±12 by default. A note assigned to another voice always plays that other voice.
 
-> **Use case: an acoustic layer under the kick.** Kick A with *Mix* 20 and an acoustic kick of your own: the synth gives click and sub, the sample a little skin and room. If it loses bass when mixed, try **Ø**: the two layers were out of phase.
+Reza ships no samples of its own: the layer only loads your files. The kit stores the path of the file, not a copy; if you move it the layer shows *Missing* and the file name.
+
+> **Use case: an acoustic layer under the kick.** Kick A with *Mix* 20 and an acoustic kick of your own: the synth gives click and sub, the sample a little skin and room. If it loses bass when mixed, try **PHASE**: the two layers were out of phase.
 
 ### Kits and voices with Pazo
 
-You can create and tweak kits (`.rezakit`) and voices (`.rezavoice`) with **Pazo**, the local MCP server of Valongo Audio, save them in `Kits/` or `Voices/` and load them from the browser (or edit live over Pazo Link). Reza validates the file and, if anything is wrong, rejects it whole without touching your kit.
+You can create and tweak kits (`.rezakit`) and voices (`.rezavoice`) with [Pazo](https://valongoaudio.com/docs/pazo/) by describing them to your AI app. Saved in your `Kits` or `Voices` folder, they appear in the browser and in the voice-preset menu; Pazo can also edit the open kit (see [Pazo live](#pazo-live)).
 
 ## Playing Reza
 
-- **On-screen pads:** click to play (soft at the top, hard at the bottom); right-click to select without sounding.
+- **On-screen pads:** click to play (soft at the top, hard at the bottom); right-click to select without sounding and open the voice menu.
 - **Keyboard or MIDI pads:** each voice listens to its note (see [Default notes](#default-notes)). Pick the channel in *Settings* (*Omni* by default).
 - **MIDI Learn for notes:** right-click a pad → *MIDI Learn (Next NoteOn)* and press the key or pad you want.
 - **Knobs with CC:** right-click a knob → *MIDI Learn…* and move a CC (see below).
 - **Pitch Bend:** bends only the voices with *Chromatic* on.
-- **Export a hit:** right-click a pad → *Export WAV (24-bit)…*, or drag the button in the pad's corner to the DAW. *Include Master Drum Buss* decides whether the WAV carries the bus.
+- **Export a hit:** right-click a pad → *Export WAV (24-bit)...*, or drag the button in the pad's corner, or the one in the voice editor, to the DAW. The WAV is a hard hit of up to 3.5 seconds at the session's sample rate. *Include Master Drum Buss* (in the pad menu, or by clicking the button in the voice editor) decides whether it carries the bus; it is on by default.
 - **Automation:** all 821 parameters (50 per voice, engine included, and 21 on the master) can be automated from the DAW.
 
 > **Use case: play the fills from a controller.** MIDI Learn the three toms and the crash to four pads of your controller and record the fills by hand on top of the pattern: pad velocity changes brightness and pitch drop, so the fill sounds played.
@@ -566,7 +560,7 @@ You can create and tweak kits (`.rezakit`) and voices (`.rezavoice`) with **Pazo
 The wheel moves only voices with *Chromatic* on (the **CHROM** button of the *SAMPLE* tab; it works even if the voice has no sample). It bends the synthesis and the sample layer, whether the voice sounds from its own note or another note inside its *Chromatic* range. With *Omni*, there is a single wheel for the whole plug-in and the last message wins, whatever channel it came from.
 
 - **Range:** fixed at **±2 semitones**. It is not a knob, it is not saved with the kit and Reza ignores the RPN 0 message some gear uses to change the range.
-- **Equivalence:** bending `N` semitones sounds like the *Chromatic* note `N` semitones from the root, so a 2-semitone glide ends exactly on the pitch of the target note. Toms do not tune in plain semitones and move about −0.9 / +0.9 semitones at ±2.
+- **Equivalence:** bending `N` semitones sounds like the *Chromatic* note `N` semitones from the root, so a 2-semitone glide ends exactly on the pitch of the target note. The exception is the snares on `CLUB`, which move about half as far.
 - **Tails:** on each voice, only the **last hit** follows the wheel. Earlier hits stay at the pitch they had.
 - **Back to centre:** the wheel recentres on *Reset All Controllers* (CC 121) and when the DAW restarts audio. Moves are smoothed: no jumps or clicks.
 
@@ -576,7 +570,7 @@ The wheel moves only voices with *Chromatic* on (the **CHROM** button of the *SA
 
 A CC (0–127) can move a Reza knob: Trado's CC lanes or your controller's knobs. There are up to 32 links, one CC per knob and one knob per CC.
 
-- **Target voice:** voice links (`Decay`, `Tone`, `Filter`, `Drive`…) move the **selected voice** (the last one you right-clicked or chose in KIT view). *MASTER* links move the bus. *Mute*, *Solo*, switches and engine selectors cannot be linked.
+- **Target voice:** voice links (`Decay`, `Tone`, `Filter`, `Drive`…) move the **selected voice** (the last one you chose, in KIT or MIXER). *MASTER* links move the bus. *Mute*, *Solo*, switches and engine selectors cannot be linked.
 - **Learning a CC:** right-click a knob of the selected voice (KIT view) or of the *MASTER* → *MIDI Learn…*. The knob shows `LEARN…` in coral; move the CC and it is linked. `Esc` or another click cancels. *Clear MIDI Learn* removes the link. Mixer strips cannot be assigned, and CC 120, 121 and 123 stay reserved (*All Sound Off*, *Reset All Controllers*, *All Notes Off*).
 - **What you see:** a `CC74` badge under the knob label that flashes with every message, and a thin coral arc with the value the CC sends. Touching the knob with the mouse, or DAW automation, releases the CC.
 - **Settings → MIDI CC:**
@@ -598,7 +592,7 @@ If your DAW has an MCP server connected to your AI app, Pazo can use it to add a
 
 ### Trado
 
-[Trado](https://valongoaudio.com/docs/trado/) and Reza work together without configuration: Trado includes a **Reza** note map (`kits/reza.xml`) with **16 rows**, one per voice.
+[Trado](https://valongoaudio.com/docs/trado/) and Reza work together without configuration: Trado includes a **Reza** note map with **16 rows**, one per voice.
 
 1. Put Trado in front of Reza (see each guide's DAW setup), on the same channel or with Reza on *Omni*.
 2. In Trado: gear icon → *Note map* → **Reza**.
@@ -618,22 +612,24 @@ If your DAW has an MCP server connected to your AI app, Pazo can use it to add a
 
 > **Use case: a Trado song played by Reza.** Load a house or techno song in Trado and *Classic Club* in Reza. Drummer's velocities (strong beats, soft off-beats, ghost notes) become brightness and length in Reza: the pattern sounds played without touching a knob. Raise Trado's *Swing* to 54–56.
 
-### Pazo live (Pull/Push)
+<span id="pazo-live-pullpush"></span>
+
+### Pazo live
 
 If you work with [Pazo](https://valongoaudio.com/docs/pazo/) on an open DAW session, there is no need to export or reload `.rezakit` files by hand:
 
-- **Automatic connection:** every Reza instance announces itself on the suite's shared bus with its track name, loaded kit, play state and revision (`edit_rev`). There is no switch, and nothing is written to disk unless asked.
-- **Read and apply changes (`pazo-link` Pull/Push):** on request, Pazo can read the kit open in memory (*Pull*) and send settings or a new kit straight to the open instance (*Push*) without cutting the audio. Your CC map is kept.
-- **Protection against simultaneous edits:** if you touch a knob or change kit while Pazo prepares its push, Reza sees the revision changed and rejects the patch without overwriting what you did.
+- **Automatic connection:** Pazo finds every open Reza by its track name and loaded kit. There is nothing to switch on.
+- **Read and apply changes:** ask, and Pazo reads the open kit and sends settings or a new kit straight to it without cutting the audio. Your CC map is kept, and nothing is saved to disk unless you ask.
+- **Your edits come first:** if you touch a knob or change kit while Pazo prepares a change, Reza rejects that change and keeps what you did. Ask Pazo again.
 - **One-step undo (`↶`):** every change received from Pazo is a single undo step labelled **`Pazo`** (tooltip `Undo: Pazo`). Because Reza hands keyboard focus to the DAW, `Cmd+Z` (`Ctrl+Z` on Windows and Linux) acts on the DAW; press **`↶`** in Reza's bar to undo the Reza change.
 
 ## The REZA engine
 
-**REZA** is the fifth engine of every voice: a tonal body with modulated pitch plus filtered noise, mixed together. It has no circuit per instrument; the same synthesis serves all 16 voices and what changes between a kick and a hat is its **factory profile** (base frequency, sweep depth, decay, noise cutoff…). With every knob at its default, each voice sounds like its family; the knobs move the sound *around* that profile. In the host the engine is named `SYN` (`<Voice> SYN <Knob>`).
+**REZA** is the fifth engine of every voice: a tonal body with modulated pitch plus filtered noise, mixed together. The same synthesis serves all 16 voices, and what changes between a kick and a hat is its **factory profile** (base frequency, sweep depth, decay, noise cutoff…). With every knob at its default, each voice sounds like its family; the knobs move the sound *around* that profile. For automation, the DAW lists its own controls as *Reza Wave*, *Reza Mod*, *Reza Noise Filter*, *Reza Noise Reso* and *Reza Noise Gate* after the voice name (for example, *Kick A Reza Wave*).
 
 ### Choosing it
 
-The engine selector has five segments; **REZA** is the fifth, in violet, after a separator. It also appears in the *Kit Model* menu (right-click the kit name), in the browser chip and in the badge of each voice. The **Init Reza** kit has all 16 voices on REZA with everything neutral. Switching a single voice from another engine to REZA already sounds fine without touching anything else.
+The engine selector has five segments; **REZA** is the fifth, in violet, after a separator. To put the whole kit on it, use the **KIT** engine pill in the top bar. The **Init Reza** kit has all 16 voices on REZA with everything neutral. Switching a single voice from another engine to REZA already sounds fine without touching anything else.
 
 ### The Synth Deck header
 
@@ -670,16 +666,16 @@ In the **Factory** submenu of the voice-preset button, these eight illustrate th
 
 ### Good to know
 
-- The dice picks `Tune` inside the range of the voice family (`±3` to `±6` semitones) and the pitch mode with weights per family: kicks almost always fall, metals prefer `SINE`, the shaker `RND`, and only toms often rise. Wave, filter, `RESO` and `GATE` are not rolled.
+- The dice moves `Tune` by up to `±3` to `±6` semitones, depending on the voice, and chooses the pitch mode to suit it: kicks almost always fall, metals prefer `SINE`, the shaker `RND`, and only toms often rise. Wave, filter, `RESO` and `GATE` are not rolled.
 - Moving a kick from another engine to REZA, `Punch 50` gives a sweep of about `1.3` octaves; for a long weird-kick sweep use `Punch 100` and *MOD RANGE* `100–200 %`.
 - Rising toms (`RISE`) want a high `Punch`: `Punch` is not bipolar.
-- REZA retriggers continuously, like `WARM` and `SNAP`: a hit on top of another does not cut the tail.
+- On kicks, snares, toms and Conga, a hit on top of another does not cut the tail.
 
 ## Sound controls in depth
 
 Every control in Reza is an audio concept you will find in almost any instrument or effect. A short reference, with the Reza number first:
 
-- **Pitch envelope** (*Pitch Dep*, *Pitch Time*, kick *Tone*): the pitch of a kick or tom falls after the hit. Depth is how far, time is how fast. A short fast fall sounds like "tuk"; a long fall like "piuum".
+- **Pitch envelope** (*Pitch Dep*, *Pitch Time*, kick *Tone* on `CLUB`): the pitch of a kick or tom falls after the hit. Depth is how far, time is how fast. A short fast fall sounds like "tuk"; a long fall like "piuum".
 - **Velocity curve** (*Vel Curve*): maps incoming velocity to loudness. Negative values lift soft hits, positive values widen the gap between ghosts and accents. Other plug-ins call it *velocity sensitivity* or *vel curve*.
 - **Humanize:** controlled randomness in pitch, colour and attack. Real analog machines vary a little from hit to hit.
 - **Body vs noise** (*Body/Noise*, snare *Punch*): the tonal part ("pom") against the noisy part ("tsss"). It sets how a snare or kick cuts through.
@@ -704,12 +700,12 @@ Five exercises, one session each, at equal level:
 1. **Compression:** kick, snare and hats with *GLUE* at 0 and at 60, matching the level with *OUTPUT*. Listen to the snare attack and the hat rising between kicks; watch *GR*.
 2. **Saturation:** *DRIVE* 40 in *SOFT*, *CRUNCH* and *HARD* on the whole kit. What happens to the kick in each mode?
 3. **Transients:** *TRANS* at −60 and +60 on a sixteenth-note hat: attack and body separate.
-4. **Reverb:** the clap alone with *ROOM* 50; *SIZE* 20 and 80, each with *DAMP* 0 and 100. Four rooms from two knobs.
+4. **Reverb:** the clap alone with *ROOM* 50 and *RETURN* 35; *SIZE* 20 and 80, each with *DAMP* 0 and 100. Four rooms from two knobs.
 5. **Brightness:** *TILT* −50 and +50 at equal volume. The brighter one seems better at first; after a minute, decide which you really prefer.
 
 ## Recipes
 
-All start from a freshly loaded *Classic Club*. Press ⇥ first so the neutral kit is in B.
+All start from the neutral kit, *Init Club* (**☰ → New kit**). Press ⇥ first so it stays in B.
 
 ### 1. Warehouse techno (130–135 bpm)
 
@@ -724,7 +720,7 @@ All start from a freshly loaded *Classic Club*. Press ⇥ first so the neutral k
 
 1. **Kick A:** *Decay* 40, *Punch* 55.
 2. **Snare A** and **Clap** on 5 and 13: snare *Tone* 40, clap *Decay* 60 at −3 dB.
-3. **Open Hat** on the off-beats, *Decay* 35; **Closed Hat** on sixteenths at velocity 60–70 with *Humanize* 25.
+3. **Open Hat** on the off-beats, *Decay* 35; **Closed Hat** on sixteenths at velocity 60–70 with *Humanize* 25 and global *HUMANIZE* at 25 %.
 4. Swing 54–56 in Trado or your DAW.
 5. BUSS: *GLUE* 20, *DRIVE* 15 *SOFT*.
 
@@ -745,7 +741,7 @@ All start from a freshly loaded *Classic Club*. Press ⇥ first so the neutral k
 
 1. All three toms: *Decay* 75, *Punch* 85.
 2. Micro-bar: *Pitch Dep* 150, *Pitch Time* 160.
-3. *ROOM* 30 % on all three, *SIZE* 60.
+3. *ROOM* 30 % on all three; in SPACE, *RETURN* 30 and *SIZE* 60.
 4. Write a High → Mid → Low fill on the last beat.
 
 ### 6. Tune the kick and toms to the key
@@ -757,7 +753,7 @@ All start from a freshly loaded *Classic Club*. Press ⇥ first so the neutral k
 ### 7. Export your kit as samples
 
 1. Tweak the kit.
-2. Right-click each pad → *Export WAV (24-bit)…*, with or without *Include Master Drum Buss*.
+2. Right-click each pad → *Export WAV (24-bit)...*, with or without *Include Master Drum Buss*.
 3. You have a 16-sample kit made by you; if no voice has a sample layer, it is pure synthesis.
 
 ## Troubleshooting
@@ -770,28 +766,27 @@ All start from a freshly loaded *Classic Club*. Press ⇥ first so the neutral k
 
 ### Common problems
 
-- **Crash or Ride does not lengthen above *Decay* 50:** that is expected: from 50 to 100 they play whole; *Decay* only shortens.
-- **Closed hat barely changes above *Decay* 50:** its useful range is 0–50.
+- **On `CLUB`, Crash or Ride does not lengthen above *Decay* 50:** that is expected: from 50 to 100 they play whole; *Decay* only shortens.
+- **On `CLUB`, the closed hat barely changes above *Decay* 50:** its useful range is 0–50.
 - **Soft hats sound dull:** by design, soft hits are darker (see [Dynamics](#dynamics)). Raise their velocity or use a negative *Vel Curve*.
 - **The toms of a MIDI file sound in a different order:** the file uses 41/45/48 and Reza 45/47/48.
 - **The dice changed my kit:** the bar dice moves the voices and the Drum Buss. *↶* undoes it; use lock or the dice of each voice.
 - **A voice assigned to a direct out sounds on *Main*:** enable that bus in the DAW (see [Multi-out](#multi-out-17-stereo-buses)).
-- **The AU does not update after a rebuild:** `killall -9 AudioComponentRegistrar` (`make validate` does it) and restart the DAW.
-- **A `.rezakit` edited by hand or by an AI does not load:** Reza validates the whole file and, if anything is wrong, leaves your kit as it was. Check the format `version`, that every `<VOICE>` has its `model` attribute (`0` = `CLUB`, `1` = `WARM`, `2` = `PCM`, `3` = `SNAP`, `4` = `REZA`), the 16 `<VOICE>` entries and the `<MASTER>` attributes, and that no value carries units (`%`, `dB`) or is out of range. Kits saved by an earlier version do not load and there is no conversion.
+- **A `.rezakit` edited by hand or by an AI does not load:** Reza validates the whole file and, if anything is wrong, leaves your kit as it was. Check that the first tag is `<REZA version="1">`, that every `<VOICE>` has its `model` attribute (`0` = `CLUB`, `1` = `WARM`, `2` = `PCM`, `3` = `SNAP`, `4` = `REZA`), the 16 `<VOICE>` entries and the `<MASTER>` attributes, and that no value carries units (`%`, `dB`) or is out of range.
 
 ### What gets saved
 
-- **The DAW project saves:** the 16 voices with all their parameters, notes, choke, outputs and sample layers; the Drum Buss, the room, the macros and *HUMANIZE*; the MIDI channel, the CC map and the kit name.
-- **Not saved:** the view (KIT or MIXER), the visible bank, the selected voice, the selected tab (`ENGINE`, `SCULPT` or `SAMPLE`), the undo history and the B compare slot. The window scale is stored separately, for all instances.
+- **The DAW project saves:** the 16 voices with all their parameters, notes, choke, outputs and sample layers; the Drum Buss, the room, the macros and *HUMANIZE*; the MIDI channel, the CC map, the kit name and its file, and the selected voice.
+- **Not saved:** the view (KIT or MIXER), the selected tab (`ENGINE`, `SCULPT` or `SAMPLE`), the voice locks, the undo history and the other compare slot. The window scale is stored separately, for all instances.
 
 ## Mouse shortcuts
 
 | Gesture | Where | What it does |
 | --- | --- | --- |
 | Click | Pad | Plays and selects it; the height of the click is the velocity. |
-| Right-click | Pad | Selects it without sounding; voice menu (copy, paste, swap, MIDI Learn, export). |
-| Drag | Knob | Adjusts. With `Shift`, fine adjustment. |
+| Right-click | Pad | Selects it without sounding; voice menu (copy, paste, swap, init, lock, MIDI Learn, presets, export). |
+| Drag | Knob | Adjusts. With `Shift` or `Cmd` (`Ctrl` on Windows and Linux), fine adjustment. |
 | Double-click | Knob | Returns to the default value. |
 | Right-click or `Shift` + double-click | Knob | Type a value with units. |
 | Scroll wheel | Knob | Adjusts in steps; with `Shift`, fine steps. |
-| Drag to the DAW | Pad corner button | Drops the hit as a WAV on the timeline. |
+| Drag to the DAW | WAV button of a pad or of the voice editor | Drops the hit as a WAV on the timeline. |

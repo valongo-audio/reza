@@ -77,7 +77,7 @@ CMake fetches JUCE automatically on first configuration.
 
 ```sh
 make build            # builds and installs Reza.vst3 and Reza.component for this Mac's architecture
-make build-universal  # builds x86_64 + arm64 and checks both with lipo
+make build-universal  # builds and installs x86_64 + arm64 and checks both with lipo
 make test             # builds and runs the unit tests with ctest (does not install)
 make validate         # build + pluginval level 5 (VST3 and AU) + auval
 ```

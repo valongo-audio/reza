@@ -154,6 +154,70 @@ static bool checkUnsavedKitTracking()
     return ok;
 }
 
+// A menu opened by its real path (the plug-in's own button or callback), inside the editor so that it can be drawn without a screen. Only a
+// menu that got the plug-in's style opens there, so this fails if a launch loses it. `keys` drive it as a keyboard would.
+juce::Component* openMenuOf (juce::Component& editor)
+{
+    for (int i = editor.getNumChildComponents(); --i >= 0;)
+        if (auto* c = editor.getChildComponent (i); c->getName() == "menu" && c->isVisible())
+            return c;
+    return nullptr;
+}
+
+template <typename Target>
+Target* findChild (juce::Component& root, const std::function<bool (Target&)>& match)
+{
+    for (auto* child : root.getChildren())
+    {
+        if (auto* t = dynamic_cast<Target*> (child); t != nullptr && match (*t))
+            return t;
+        if (auto* found = findChild<Target> (*child, match))
+            return found;
+    }
+    return nullptr;
+}
+
+bool shootMenu (juce::AudioProcessorEditor& editor, const std::function<void()>& open, std::initializer_list<int> keys, const juce::File& file)
+{
+    auto& look = dynamic_cast<reza::ui::RezaLookAndFeel&> (editor.getLookAndFeel());
+    look.menuHost = &editor;
+    open();
+    const bool opened = openMenuOf (editor) != nullptr;
+    for (const int key : keys)
+        if (auto* menu = openMenuOf (editor))
+            menu->keyPressed (juce::KeyPress (key));
+    const bool saved = savePngFile (editor.createComponentSnapshot (editor.getLocalBounds(), true, 1.0f), file);
+    juce::PopupMenu::dismissAllActiveMenus();
+    look.menuHost = nullptr;
+    if (! opened)
+        std::cerr << "No styled menu for " << file.getFileName() << std::endl;
+    return opened && saved;
+}
+
+bool drawMenus (RezaAudioProcessor& processor, const juce::File& dir)
+{
+    bool ok = true;
+    const auto shot = [&] (const juce::String& name, const std::function<void (juce::AudioProcessorEditor&)>& open, std::initializer_list<int> keys)
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+        ok = shootMenu (*editor, [&] { open (*editor); }, keys, dir.getChildFile (name)) && ok;
+    };
+    const auto click = [] (juce::Component& editor, const juce::String& tooltipStart)
+    {
+        if (auto* b = findChild<juce::Button> (editor, [&] (juce::Button& x) { return x.getTooltip().startsWith (tooltipStart); }))
+            b->onClick();
+    };
+    using K = juce::KeyPress;
+    shot ("reza-menu-kit.png", [&] (juce::AudioProcessorEditor& e) { click (e, "Kit menu"); }, { K::downKey, K::downKey });
+    shot ("reza-menu-voice.png", [] (juce::AudioProcessorEditor& e)
+    {
+        if (auto* pad = findChild<reza::ui::VoicePadCard> (e, [] (reza::ui::VoicePadCard&) { return true; }))
+            pad->onContextMenu (0);
+    }, { K::downKey, K::downKey, K::rightKey });
+    shot ("reza-menu-scale.png", [&] (juce::AudioProcessorEditor& e) { click (e, "UI Scale"); }, { K::downKey });
+    return ok;
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
@@ -663,6 +727,9 @@ int main (int argc, char** argv)
         return 1;
 
     editor->setUiScale (1.00f, false);
+
+    if (! drawMenus (processor, outFile.getParentDirectory()))
+        return 1;
 
     return 0;
 }

@@ -265,6 +265,9 @@ target_compile_definitions(reza_tests PRIVATE REZA_SOURCE_DIR="${CMAKE_CURRENT_S
 
 add_test(NAME reza_tests COMMAND reza_tests)
 
+# Every menu opens with Reza's style (Source/ui/RezaLookAndFeel.h).
+add_test(NAME menu_style COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_CURRENT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/CheckMenus.cmake)
+
 # The paths handed to the host's drag & drop (V137). Its own binary: it needs juce_core, and reza_tests links no JUCE.
 add_executable(reza_drag_tests common/test_main.cpp tests/test_externaldrag.cpp)
 target_include_directories(reza_drag_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/common)

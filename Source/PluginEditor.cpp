@@ -935,8 +935,8 @@ void RezaAudioProcessorEditor::showCcKnobMenu (RotaryKnob& knob, reza::dsp::CcKi
     menu.addItem (clearItem);
 
     juce::Component::SafePointer<RotaryKnob> safeKnob (&knob);
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&knob).withDeletionCheck (*this),
-                        [this, safeKnob, kind, param, learningThis] (int result)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&knob).withDeletionCheck (*this),
+                                        [this, safeKnob, kind, param, learningThis] (int result)
     {
         if (result == 1)
         {
@@ -1445,8 +1445,8 @@ void RezaAudioProcessorEditor::showUiScaleMenu()
         menu.addItem (static_cast<int> (i) + 1, label, true, isCurrent);
     }
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&scaleBtn).withDeletionCheck (*this),
-                        [this] (int chosen)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&scaleBtn).withDeletionCheck (*this),
+                                        [this] (int chosen)
     {
         if (chosen >= 1 && chosen <= static_cast<int> (kAllowedUiScales.size()))
             setUiScale (kAllowedUiScales[static_cast<std::size_t> (chosen - 1)], true);
@@ -1644,8 +1644,8 @@ void RezaAudioProcessorEditor::showFileMenu()
     menu.addSeparator();
     menu.addItem (5, "Open folder");
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&fileMenuBtn).withDeletionCheck (*this),
-                        [this] (int chosen)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&fileMenuBtn).withDeletionCheck (*this),
+                                        [this] (int chosen)
     {
         if (chosen == 1)
             newKit();
@@ -1844,7 +1844,7 @@ void RezaAudioProcessorEditor::showVoicePresetMenu (int voiceIndex, juce::Compon
     if (anchor != nullptr)
         opts = opts.withTargetComponent (anchor);
 
-    menu.showMenuAsync (opts, [this, voiceIndex, userVoices] (int result)
+    reza::ui::menus::show (menu, *this, opts, [this, voiceIndex, userVoices] (int result)
     {
         if (result == 1)
         {
@@ -1955,8 +1955,8 @@ void RezaAudioProcessorEditor::showPadContextMenu (int voiceIndex)
     menu.addItem (7, "Export WAV (24-bit)...");
     menu.addItem (8, "Include Master Drum Buss in WAV Export", true, exportIncludeMasterBus);
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withDeletionCheck (*this),
-                        [this, voiceIndex, isLearningThis, userVoices] (int result)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withDeletionCheck (*this),
+                                        [this, voiceIndex, isLearningThis, userVoices] (int result)
     {
         if (result == 1)
         {
@@ -2136,7 +2136,7 @@ void RezaAudioProcessorEditor::showDragExportOptionsMenu (int voiceIndex, juce::
     if (anchor != nullptr)
         opts = opts.withTargetComponent (anchor);
 
-    menu.showMenuAsync (opts, [this, voiceIndex] (int result)
+    reza::ui::menus::show (menu, *this, opts, [this, voiceIndex] (int result)
     {
         if (result == 1)
         {
@@ -2297,8 +2297,8 @@ void RezaAudioProcessorEditor::showKitKeyMenu()
     menu.addSeparator();
     menu.addItem (1, "Reset Global Tune (0.0 st)");
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&masterKeySelectBtn).withDeletionCheck (*this),
-                        [this, kickModel, kickTune] (int result)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&masterKeySelectBtn).withDeletionCheck (*this),
+                                        [this, kickModel, kickTune] (int result)
     {
         if (result == 1)
         {
@@ -2341,13 +2341,13 @@ void RezaAudioProcessorEditor::showChromaticRangeMenu (juce::Component& anchor)
         menu.addItem (r, juce::String::fromUTF8 ("\xc2\xb1") + juce::String (r) + " st" + desc, true, curRange == r);
     }
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&anchor).withDeletionCheck (*this),
-                        [this] (int result)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&anchor).withDeletionCheck (*this),
+                                        [this] (int result)
     {
         if (result >= 1 && result <= 24)
         {
             processorRef.setParamFromUi (voiceParamIndex (selectedVoice, VoiceParam::SampleChromaticRange),
-                                         static_cast<float> (result));
+                                                         static_cast<float> (result));
             syncFromProcessor();
         }
     });
@@ -2426,8 +2426,8 @@ void RezaAudioProcessorEditor::showGlobalEngineMenu()
         menu.addItem (m + 1, juce::String::fromUTF8 (modelDisplayLabel (static_cast<Model> (m))), true, current);
     }
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&globalEngineBtn).withDeletionCheck (*this),
-                        [this] (int chosen)
+    reza::ui::menus::show (menu, *this, juce::PopupMenu::Options().withTargetComponent (&globalEngineBtn).withDeletionCheck (*this),
+                                        [this] (int chosen)
     {
         if (chosen >= 1 && chosen <= kNumModels)
         {

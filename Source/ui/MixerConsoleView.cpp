@@ -1,6 +1,7 @@
 #include "MixerConsoleView.h"
 #include "../PluginProcessor.h"
 #include "../RezaChannelStripUi.h"
+#include "RezaLookAndFeel.h"
 
 #include <algorithm>
 #include <cmath>
@@ -82,8 +83,8 @@ void showVoiceOutputMenu (RezaAudioProcessor& processor,
         menu.addItem (100 + b, label, true, curBus == b);
     }
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&target),
-                        [&processor, voiceIndex, cb = std::move (onChanged)] (int chosenId)
+    reza::ui::menus::show (menu, target, juce::PopupMenu::Options().withTargetComponent (&target),
+                                         [&processor, voiceIndex, cb = std::move (onChanged)] (int chosenId)
     {
         if (chosenId == 0)
             return;
