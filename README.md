@@ -71,6 +71,9 @@ If your DAW has an MCP server connected to your AI app, Pazo can use it to add a
 
 ## Build from source
 
+Plugin builds default to version `0.9.0` for development. Release builds set `VALONGO_RELEASE_TAG` before configuring CMake: for example `v1.0.0-beta.25` produces plugin version `0.9.25`. Beta numbers are limited to 1–255 for Audio Unit compatibility. This version alone does not identify a development commit.
+
+
 CMake fetches JUCE automatically on first configuration.
 
 **macOS.** Requirements: Xcode, `brew install cmake ninja`, and `pluginval` in `/Applications` for validation.

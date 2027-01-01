@@ -7,6 +7,23 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS deployment v
 
 project(Reza VERSION 1.0.0 LANGUAGES C CXX)
 
+# A release supplies the suite tag at build time; unlabelled development builds
+# use 0.9.0 and must not be mistaken for a published beta.
+set(VALONGO_RELEASE_TAG "$ENV{VALONGO_RELEASE_TAG}")
+if(VALONGO_RELEASE_TAG STREQUAL "")
+    set(PROJECT_VERSION "0.9.0")
+elseif(VALONGO_RELEASE_TAG MATCHES "^v?1\\.0\\.0-beta\\.([1-9][0-9]*)$")
+    set(_valongo_beta "${CMAKE_MATCH_1}")
+    if(_valongo_beta GREATER 255)
+        message(FATAL_ERROR "Beta number exceeds the Audio Unit version limit")
+    endif()
+    set(PROJECT_VERSION "0.9.${_valongo_beta}")
+else()
+    message(FATAL_ERROR "Invalid VALONGO_RELEASE_TAG: ${VALONGO_RELEASE_TAG}")
+endif()
+message(STATUS "Valongo plug-in version: ${PROJECT_VERSION}")
+
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
